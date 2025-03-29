@@ -27,6 +27,14 @@
 			<version>2.3.1</version>
 		</dependency>
 
+		<!-- support junit -->
+		<dependency>
+			<groupId>junit</groupId>
+			<artifactId>junit</artifactId>
+			<version>4.13.2</version>
+			<scope>test</scope>
+		</dependency>
+
 		<!-- support junit5 -->
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
@@ -56,6 +64,14 @@
 			<version>1.18.30</version>
 			<scope>provided</scope>
 		</dependency>
+
+		<!-- Project Lombok  -->
+		<dependency>
+			<groupId>org.hamcrest</groupId>
+			<artifactId>hamcrest-library</artifactId>
+			<version>2.2</version>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -66,7 +82,7 @@
 				<artifactId>maven-surefire-report-plugin</artifactId>
 				<version>3.0.0</version>
 				<configuration>
-					<testFailureIgnore>true</testFailureIgnore>
+					<!--<testFailureIgnore>true</testFailureIgnore>-->
 					<aggregate>true</aggregate>
 				</configuration>
 				<executions>
