@@ -26,8 +26,8 @@
     <dependencies>
         <dependency>
             <version>0.1.0</version>
-            <groupId>lapr4</groupId>
-            <artifactId>shodrone.app</artifactId>
+            <groupId> lapr4</groupId>
+            <artifactId>shodrone.core</artifactId>
         </dependency>
         <dependency>
             <version>0.1.0</version>

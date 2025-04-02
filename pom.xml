@@ -8,7 +8,7 @@
 	<artifactId>shodrone</artifactId>
 	<packaging>pom</packaging>
 	<modules>
-		<module>shodrone.app</module>
+		<module>shodrone.core</module>
 		<module>shodrone.bootstrap</module>
 		<module>shodrone.util.ci</module>
 	</modules>

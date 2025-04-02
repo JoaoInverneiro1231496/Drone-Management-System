@@ -20,7 +20,7 @@
     <dependencies>
         <dependency>
             <groupId>lapr4</groupId>
-            <artifactId>shodrone.app</artifactId>
+            <artifactId>shodrone.core</artifactId>
             <version>${project.parent.version}</version>
         </dependency>
     </dependencies>
