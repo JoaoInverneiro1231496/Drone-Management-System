@@ -2,7 +2,9 @@
 
 ## 1. Description of the Project
 
-*To Do*
+This project aims to develop software that facilitates the majority of **Shodrone**'s back-office operations.  
+
+**Shodrone** specializes in customized drone shows, offering a library of figures that enable clients to personalize their own shows.
 
 ## 2. Planning and Technical Documentation
 
@@ -10,7 +12,15 @@
 
 ## 3. How to Build
 
-*To Do*
+**Windows:**
+````bash
+build-all.bat
+````
+
+**Linux:**
+````bash
+./build-all.sh
+````
 
 ## 4. How to Execute Tests
 
@@ -18,7 +28,15 @@
 
 ## 5. How to Run
 
-*To Do*
+**Windows:**
+````bash
+run-bootstrap.bat
+````
+
+**Linux:**
+````bash
+./run-bootstrap.sh
+````
 
 ## 6. How to Install/Deploy into Another Machine (or Virtual Machine)
 
@@ -27,7 +45,6 @@
 ## 7. How to Generate PlantUML Diagrams
 
 To generate plantuml diagrams for documentation execute the script (for the moment, only for linux/unix/macos):
-
-    ./generate-plantuml-diagrams.sh
-
-
+````bash
+./generate-plantuml-diagrams.sh
+````
