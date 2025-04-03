@@ -52,7 +52,14 @@ run-app.bat
 
 ## 7. How to Generate PlantUML Diagrams
 
-To generate plantuml diagrams for documentation execute the script (for the moment, only for linux/unix/macos):
+To generate plantuml diagrams for documentation execute the script:
+
+**Windows:**
+````bash
+generate-plantuml-diagrams.bat
+````
+
+**Linux / Unix / MacOS:**
 ````bash
 ./generate-plantuml-diagrams.sh
 ````
