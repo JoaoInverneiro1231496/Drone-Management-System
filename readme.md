@@ -17,7 +17,7 @@ This project aims to develop software that facilitates the majority of **Shodron
 build-all.bat
 ````
 
-**Linux:**
+**Linux / Unix / MacOS:**
 ````bash
 ./build-all.sh
 ````
@@ -33,9 +33,17 @@ build-all.bat
 run-bootstrap.bat
 ````
 
-**Linux:**
+````bash
+run-app.bat
+````
+
+**Linux / Unix / MacOS:**
 ````bash
 ./run-bootstrap.sh
+````
+
+````bash
+./run-app.sh
 ````
 
 ## 6. How to Install/Deploy into Another Machine (or Virtual Machine)
