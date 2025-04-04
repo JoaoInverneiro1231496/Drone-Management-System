@@ -1,4 +1,122 @@
 @startuml
 
+package "User Management" {
+
+    Entity User {
+    }
+    class UserName << (V,#FFAAAA) >>{}
+    class UserEmail < ID > << (V,#FFAAAA) >>{}
+    class UserPassword << (V,#FFAAAA) >>{}
+    class UserPhoneNumber << (V,#FFAAAA) >>{}
+    class UserRole << (V,#FFAAAA) >>{}
+    class UserStatus << (V,#FFAAAA) >>{}
+}
+
+UserName - User
+User -- UserEmail
+User - UserRole
+UserPassword -- User
+UserPhoneNumber -- User
+UserStatus - User
+
+package "Costumer " {
+
+    Entity Costumer {}
+    class CostumerStatus << (V,#FFAAAA) >>{}
+    class CostumerId << (V,#FFAAAA) >>{}
+    class CostumerVATNumber << (V,#FFAAAA) >>{}
+    class CostumerAddress << (V,#FFAAAA) >>{}
+
+    Entity Representative {}
+    class RepresentativePosition << (V,#FFAAAA) >>{}
+
+}
+
+Costumer - CostumerId
+Costumer -- CostumerVATNumber
+Costumer -- CostumerAddress
+Costumer -- CostumerStatus
+
+Representative -- RepresentativePosition
+
+Representative - Costumer
+
+User - Representative
+
+package "ShowRequest " {
+
+    entity ShowRequest {}
+    class ShowRequestId << (V,#FFAAAA) >>{}
+    class ShowRequestStatus << (V,#FFAAAA) >>{}
+    class ShowRequestTime << (V,#FFAAAA) >>{}
+    class ShowRequestPlace << (V,#FFAAAA) >>{}
+    class ShowRequestDescriptionFile << (V,#FFAAAA) >>{}
+    class ShowRequestDuration << (V,#FFAAAA) >>{}
+    class ShowRequestDroneQtd << (V,#FFAAAA) >>{}
+
+}
+
+Costumer - ShowRequest
+
+ShowRequest -- ShowRequestId
+ShowRequest -- ShowRequestStatus
+ShowRequest -- ShowRequestTime
+ShowRequest --- ShowRequestPlace
+ShowRequest --- ShowRequestDescriptionFile
+ShowRequest ---- ShowRequestDuration
+ShowRequest ---- ShowRequestDroneQtd
+
+package "Figure " {
+
+    entity Figure {}
+    class FigureId << (V,#FFAAAA) >>{}
+    class FigureName << (V,#FFAAAA) >>{}
+    class FigureCategory << (V,#FFAAAA) >>{}
+    class FigureStatus << (V,#FFAAAA) >>{}
+    class FigureExclusivity << (V,#FFAAAA) >>{}
+    class FigureDate << (V,#FFAAAA) >>{}
+
+}
+
+FigureId - Figure
+Figure -- FigureName
+Figure -- FigureCategory
+Figure --- FigureStatus
+Figure --- FigureExclusivity
+Figure --- FigureDate
+
+User ----- Figure
+
+
+package "Drone " {
+
+entity DroneType {}
+
+entity Drone {}
+class DroneSerialNumber << (V,#FFAAAA) >>{}
+
+entity DroneModel {}
+class DroneModelLanguage << (V,#FFAAAA) >>{}
+
+class DroneStatus << (V,#FFAAAA) >>{}
+class DroneStatusDate << (V,#FFAAAA) >>{}
+class DroneStatusReason << (V,#FFAAAA) >>{}
+
+}
+
+DroneType --- DroneModel
+
+Drone -- DroneModel
+Drone -- DroneSerialNumber
+Drone - DroneStatus
+
+DroneModel -- DroneModelLanguage
+
+DroneStatus - DroneStatusDate
+DroneStatus -- DroneStatusReason
+
+Figure -- DroneType
+
+
 
 @enduml

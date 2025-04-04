@@ -26,13 +26,13 @@
     <dependencies>
         <dependency>
             <version>0.1.0</version>
-            <groupId>lapr4</groupId>
-            <artifactId>shodrone.app1</artifactId>
+            <groupId> lapr4</groupId>
+            <artifactId>shodrone.core</artifactId>
         </dependency>
         <dependency>
             <version>0.1.0</version>
             <groupId>lapr4</groupId>
-            <artifactId>shodrone.app2</artifactId>
+            <artifactId>shodrone.bootstrap</artifactId>
         </dependency>
     </dependencies>
 
