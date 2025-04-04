@@ -12,12 +12,12 @@ package "User Management" {
     class UserStatus << (V,#FFAAAA) >>{}
 }
 
-UserName - User
+User - UserName
 User -- UserEmail
-User - UserRole
+User -- UserRole
 UserPassword -- User
 UserPhoneNumber -- User
-UserStatus - User
+User -- UserStatus
 
 package "Costumer " {
 
@@ -32,39 +32,60 @@ package "Costumer " {
 
 }
 
-Costumer - CostumerId
-Costumer -- CostumerVATNumber
-Costumer -- CostumerAddress
-Costumer -- CostumerStatus
+CostumerId - Costumer
+CostumerVATNumber -- Costumer
+CostumerAddress -- Costumer
+CostumerStatus -- Costumer
 
-Representative -- RepresentativePosition
+RepresentativePosition -- Representative
 
-Representative - Costumer
+Costumer - Representative
 
 User - Representative
 
-package "ShowRequest " {
+package "Show/Aggregate" {
 
     entity ShowRequest {}
-    class ShowRequestId << (V,#FFAAAA) >>{}
     class ShowRequestStatus << (V,#FFAAAA) >>{}
-    class ShowRequestTime << (V,#FFAAAA) >>{}
+    class Time << (V,#FFAAAA) >>{}
     class ShowRequestPlace << (V,#FFAAAA) >>{}
     class ShowRequestDescriptionFile << (V,#FFAAAA) >>{}
     class ShowRequestDuration << (V,#FFAAAA) >>{}
-    class ShowRequestDroneQtd << (V,#FFAAAA) >>{}
+    class DroneQtd << (V,#FFAAAA) >>{}
+
+    entity ShowProposal {}
+    class ShowProposalStatus << (V,#FFAAAA) >>{}
+    class ShowProposalVideo << (V,#FFAAAA) >>{}
+    entity ShowProposalTemplate {}
+    class TemplateName << (V,#FFAAAA) >>{}
+    class TemplateFormat << (V,#FFAAAA) >>{}
+
+    entity Show {}
 
 }
 
-Costumer - ShowRequest
+Costumer -- ShowRequest
 
-ShowRequest -- ShowRequestId
 ShowRequest -- ShowRequestStatus
-ShowRequest -- ShowRequestTime
-ShowRequest --- ShowRequestPlace
-ShowRequest --- ShowRequestDescriptionFile
-ShowRequest ---- ShowRequestDuration
-ShowRequest ---- ShowRequestDroneQtd
+ShowRequest - Time
+ShowRequest -- DroneQtd
+ShowRequest - ShowRequestPlace
+ShowRequest -- ShowRequestDescriptionFile
+ShowRequestDuration - ShowRequest
+
+ShowRequest ----- ShowProposal
+ShowProposalStatus - ShowProposal
+ShowProposal -- ShowProposalVideo
+
+Time --- ShowProposal
+DroneQtd --- ShowProposal
+
+ShowProposal --- ShowProposalTemplate
+
+TemplateName - ShowProposalTemplate
+ShowProposalTemplate -- TemplateFormat
+
+ShowProposal ----- Show
 
 package "Figure " {
 
@@ -73,19 +94,53 @@ package "Figure " {
     class FigureName << (V,#FFAAAA) >>{}
     class FigureCategory << (V,#FFAAAA) >>{}
     class FigureStatus << (V,#FFAAAA) >>{}
+    class FigureKeyword << (V,#FFAAAA) >>{}
     class FigureExclusivity << (V,#FFAAAA) >>{}
-    class FigureDate << (V,#FFAAAA) >>{}
+    class FigureExclusivityDate << (V,#FFAAAA) >>{}
+
+    entity FigureDescription {}
+    class FigureVersion << (V,#FFAAAA) >>{}
+    class FigureCode << (V,#FFAAAA) >>{}
+    class Description << (V,#FFAAAA) >>{}
+
+    entity DSL {}
+    class DSLVersion << (V,#FFAAAA) >>{}
 
 }
 
 FigureId - Figure
 Figure -- FigureName
+Figure -- FigureKeyword
 Figure -- FigureCategory
-Figure --- FigureStatus
-Figure --- FigureExclusivity
-Figure --- FigureDate
+Figure -- FigureStatus
+Figure - FigureExclusivity
+FigureExclusivity - FigureExclusivityDate
 
-User ----- Figure
+
+Figure ---- FigureDescription
+FigureDescription -- FigureVersion
+FigureDescription -- FigureCode
+FigureDescription - Description
+
+FigureDescription - DSL
+DSLVersion - DSL
+
+User ---- Figure
+
+
+
+package "Plugin " {
+
+    entity RegisteredPlugin {}
+    class PluginName << (V,#FFAAAA) >>{}
+    class PluginFileName << (V,#FFAAAA) >>{}
+}
+
+DSL ---- RegisteredPlugin
+RegisteredPlugin -- PluginFileName
+RegisteredPlugin -- PluginName
+
+RegisteredPlugin - ShowProposalTemplate
 
 
 package "Drone " {
@@ -104,19 +159,27 @@ class DroneStatusReason << (V,#FFAAAA) >>{}
 
 }
 
-DroneType --- DroneModel
 
-Drone -- DroneModel
-Drone -- DroneSerialNumber
-Drone - DroneStatus
 
-DroneModel -- DroneModelLanguage
+DroneType -- DroneModel
 
-DroneStatus - DroneStatusDate
+DroneModel -- Drone
+Drone - DroneSerialNumber
+Drone -- DroneStatus
+
+DroneModel - DroneModelLanguage
+
+DroneStatus -- DroneStatusDate
 DroneStatus -- DroneStatusReason
 
 Figure -- DroneType
 
+hide A
+Figure - A
+A - ShowProposal
 
+Figure - ShowProposal
+
+Show - Drone
 
 @enduml
