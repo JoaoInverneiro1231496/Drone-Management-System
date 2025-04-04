@@ -12,12 +12,12 @@ package "User Management" {
     class UserStatus << (V,#FFAAAA) >>{}
 }
 
-User - UserName
-User -- UserEmail
-User -- UserRole
-UserPassword -- User
-UserPhoneNumber -- User
-User -- UserStatus
+User "1" - "1" UserName
+User "1" -- "1" UserEmail
+User "1" -- "1" UserRole
+UserPassword "1" -- "1" User
+UserPhoneNumber "1 " -- "1 " User
+User "1  " -- "1" UserStatus
 
 package "Costumer " {
 
@@ -32,26 +32,26 @@ package "Costumer " {
 
 }
 
-CostumerId - Costumer
-CostumerVATNumber -- Costumer
-CostumerAddress -- Costumer
-CostumerStatus -- Costumer
+CostumerId "1" - "1"Costumer
+CostumerVATNumber "1 " -- "1 " Costumer
+CostumerAddress "1" -- "1" Costumer
+CostumerStatus "1" -- "1" Costumer
 
-RepresentativePosition -- Representative
+RepresentativePosition "1 " -- "*" Representative
 
-Costumer - Representative
+Costumer "1" - "1..*" Representative
 
-User - Representative
+User "1" - "0..1" Representative
 
 package "Show/Aggregate" {
 
     entity ShowRequest {}
     class ShowRequestStatus << (V,#FFAAAA) >>{}
-    class Time << (V,#FFAAAA) >>{}
-    class ShowRequestPlace << (V,#FFAAAA) >>{}
+    class ShowDate << (V,#FFAAAA) >>{}
+    class ShowPlace << (V,#FFAAAA) >>{}
     class ShowRequestDescriptionFile << (V,#FFAAAA) >>{}
-    class ShowRequestDuration << (V,#FFAAAA) >>{}
-    class DroneQtd << (V,#FFAAAA) >>{}
+    class ShowDuration << (V,#FFAAAA) >>{}
+    class ShowDroneQtd << (V,#FFAAAA) >>{}
 
     entity ShowProposal {}
     class ShowProposalStatus << (V,#FFAAAA) >>{}
@@ -64,28 +64,28 @@ package "Show/Aggregate" {
 
 }
 
-Costumer -- ShowRequest
+Costumer "\n1   " -- "*" ShowRequest
 
-ShowRequest -- ShowRequestStatus
-ShowRequest - Time
-ShowRequest -- DroneQtd
-ShowRequest - ShowRequestPlace
-ShowRequest -- ShowRequestDescriptionFile
-ShowRequestDuration - ShowRequest
+ShowRequest "1" -- "1" ShowRequestStatus
+ShowRequest "1  " - "1" ShowDate
+ShowRequest "1" -- "1  " ShowDroneQtd
+ShowRequest "1" - "1" ShowPlace
+ShowRequest "1" -- "1" ShowRequestDescriptionFile
+ShowDuration "1" - "1" ShowRequest
 
-ShowRequest ----- ShowProposal
-ShowProposalStatus - ShowProposal
-ShowProposal -- ShowProposalVideo
+ShowRequest "1" ----- "*" ShowProposal
+ShowProposalStatus "1" - "1" ShowProposal
+ShowProposal "1" -- "1" ShowProposalVideo
 
-Time --- ShowProposal
-DroneQtd --- ShowProposal
+ShowDate "1" --- "1" ShowProposal
+ShowDroneQtd "1" --- "1" ShowProposal
 
-ShowProposal --- ShowProposalTemplate
+ShowProposal "*" --- "1 " ShowProposalTemplate
 
-TemplateName - ShowProposalTemplate
-ShowProposalTemplate -- TemplateFormat
+TemplateName "1" - "1" ShowProposalTemplate
+ShowProposalTemplate "1 " -- "1 " TemplateFormat
 
-ShowProposal ----- Show
+ShowProposal "1" ----- "0..1  " Show
 
 package "Figure " {
 
@@ -108,24 +108,24 @@ package "Figure " {
 
 }
 
-FigureId - Figure
-Figure -- FigureName
-Figure -- FigureKeyword
-Figure -- FigureCategory
-Figure -- FigureStatus
-Figure - FigureExclusivity
-FigureExclusivity - FigureExclusivityDate
+FigureId "1" - "1" Figure
+Figure "\n1" -- "1" FigureName
+Figure "1" -- "1..*   " FigureKeyword
+Figure "1" -- "1" FigureCategory
+Figure "1" -- "1" FigureStatus
+Figure "1" - "1" FigureExclusivity
+FigureExclusivity "1" - "2" FigureExclusivityDate
 
 
-Figure ---- FigureDescription
-FigureDescription -- FigureVersion
-FigureDescription -- FigureCode
-FigureDescription - Description
+Figure "1" ---- "1..* " FigureDescription
+FigureDescription "1" -- "1       " FigureVersion
+FigureDescription "1  " -- "1  " FigureCode
+FigureDescription "1" - "1" Description
 
-FigureDescription - DSL
-DSLVersion - DSL
+FigureDescription "1*" - "\n\n\n\n\n\n\n1" DSL
+DSLVersion "1" - "\n\n\n\n1" DSL
 
-User ---- Figure
+User "1" ---- "..* " Figure
 
 
 
@@ -136,11 +136,11 @@ package "Plugin " {
     class PluginFileName << (V,#FFAAAA) >>{}
 }
 
-DSL ---- RegisteredPlugin
-RegisteredPlugin -- PluginFileName
-RegisteredPlugin -- PluginName
+DSL "1 " ---- "1  " RegisteredPlugin
+RegisteredPlugin "1" -- "1" PluginFileName
+RegisteredPlugin "1  " -- "1 " PluginName
 
-RegisteredPlugin - ShowProposalTemplate
+RegisteredPlugin "1" - "1" ShowProposalTemplate
 
 
 package "Drone " {
@@ -161,16 +161,16 @@ class DroneStatusReason << (V,#FFAAAA) >>{}
 
 
 
-DroneType -- DroneModel
+DroneType "..*  " -- "1" DroneModel
 
-DroneModel -- Drone
-Drone - DroneSerialNumber
-Drone -- DroneStatus
+DroneModel "1 " -- "1 " Drone
+Drone "1" - "1" DroneSerialNumber
+Drone "1 " -- "1..* " DroneStatus
 
-DroneModel - DroneModelLanguage
+DroneModel "1..*" - "1" DroneModelLanguage
 
-DroneStatus -- DroneStatusDate
-DroneStatus -- DroneStatusReason
+DroneStatus "1 " -- "2 " DroneStatusDate
+DroneStatus "1" -- "1" DroneStatusReason
 
 Figure -- DroneType
 
@@ -180,6 +180,10 @@ A - ShowProposal
 
 Figure - ShowProposal
 
-Show - Drone
+Show -[hidden] Drone
+
+Show "1 " -- "*" ShowDrone
+
+Drone "*" - "1" ShowDrone
 
 @enduml
