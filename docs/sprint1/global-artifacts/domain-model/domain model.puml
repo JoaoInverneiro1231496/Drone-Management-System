@@ -43,7 +43,7 @@ Costumer "1" - "1..*" Representative
 
 User "1" - "0..1" Representative
 
-package "Show/Aggregate" {
+package "ShowAggregate" {
 
     entity ShowRequest {}
     class ShowRequestStatus << (V,#FFAAAA) >>{}
@@ -56,6 +56,8 @@ package "Show/Aggregate" {
     entity ShowProposal {}
     class ShowProposalStatus << (V,#FFAAAA) >>{}
     class ShowProposalVideo << (V,#FFAAAA) >>{}
+    class SimulationReport << (V,#FFAAAA) >>{}
+
     entity ShowProposalTemplate {}
     class TemplateName << (V,#FFAAAA) >>{}
     class TemplateFormat << (V,#FFAAAA) >>{}
@@ -67,14 +69,16 @@ package "Show/Aggregate" {
 Costumer "\n1   " -- "*" ShowRequest
 
 ShowRequest "1" -- "1" ShowRequestStatus
-ShowRequest "1  " - "1" ShowDate
+ShowRequest "1  " - "1  " ShowDate
 ShowRequest "1" -- "1  " ShowDroneQtd
 ShowRequest "1" - "1" ShowPlace
 ShowRequest "1" -- "1" ShowRequestDescriptionFile
 ShowDuration "1" - "1" ShowRequest
 
 ShowRequest "1" ----- "*" ShowProposal
-ShowProposalStatus "1" - "1" ShowProposal
+ShowProposalStatus "1      " - "1" ShowProposal
+ShowProposal "1" - "         1" SimulationReport
+
 ShowProposal "1" -- "1" ShowProposalVideo
 
 ShowDate "1" --- "1" ShowProposal
@@ -118,12 +122,12 @@ FigureExclusivity "1" - "2" FigureExclusivityDate
 
 
 Figure "1" ---- "1..* " FigureDescription
-FigureDescription "1" -- "1       " FigureVersion
+FigureDescription "1" -- "1" FigureVersion
 FigureDescription "1  " -- "1  " FigureCode
 FigureDescription "1" - "1" Description
 
-FigureDescription "1*" - "\n\n\n\n\n\n\n1" DSL
-DSLVersion "1" - "\n\n\n\n1" DSL
+FigureDescription "   1..*" - "1" DSL
+DSLVersion "1" - "1" DSL
 
 User "1" ---- "..* " Figure
 
@@ -159,15 +163,17 @@ class DroneStatusReason << (V,#FFAAAA) >>{}
 
 }
 
+entity ShowDrone {}
 
+entity ShowFigures {}
 
-DroneType "..*  " -- "1" DroneModel
+DroneType "              *" -- "1" DroneModel
 
 DroneModel "1 " -- "1 " Drone
 Drone "1" - "1" DroneSerialNumber
 Drone "1 " -- "1..* " DroneStatus
 
-DroneModel "1..*" - "1" DroneModelLanguage
+DroneModel "1..*" - "   1" DroneModelLanguage
 
 DroneStatus "1 " -- "2 " DroneStatusDate
 DroneStatus "1" -- "1" DroneStatusReason
@@ -178,12 +184,16 @@ hide A
 Figure - A
 A - ShowProposal
 
-Figure - ShowProposal
+Figure -[hidden] ShowProposal
+
+Figure "1" - "*" ShowFigures
+
+ShowFigures "\n\n\n\n\n\n\n\n1..*" - "1" ShowProposal
 
 Show -[hidden] Drone
 
 Show "1 " -- "*" ShowDrone
 
-Drone "*" - "1" ShowDrone
+Drone "1" - "*" ShowDrone
 
 @enduml
