@@ -1,25 +1,25 @@
 @startuml
 
+
+
 package "UserAggregate" {
 
     Entity User <<  root  >>{}
-    class UserEmail < ID > << (V,#FFAAAA) >>{}
+    class UserEmail << (V,#FFAAAA) >>{}
     class UserName << (V,#FFAAAA) >>{}
     class UserPassword << (V,#FFAAAA) >>{}
     class UserPhoneNumber << (V,#FFAAAA) >>{}
     class UserRole << (V,#FFAAAA) >>{}
     class UserStatus << (V,#FFAAAA) >>{}
 
-    Entity ShowDesigner {}
-    Entity CRMCollaborator {}
 }
 
 User "1" - "       1" UserEmail
 UserName "1       " - "1" User
 UserPassword "1" -- "1" User
-User "1" -- "1" UserPhoneNumber
-User "1" -- "1" UserRole
-User "1" -- "1" UserStatus
+UserPhoneNumber "1" -- "1" User
+UserRole "1" -- "1" User
+UserStatus "1" -- "1" User
 
 package "CostumerAggregate" {
 
@@ -37,7 +37,7 @@ CostumerAddress "1" -- "1" Costumer
 CostumerStatus "1" -- "1" Costumer
 
 RepresentativePosition "1  " -- "*" Representative
-Representative "1..*" - "1" Costumer
+Costumer "1" - "1..*" Representative
 
 package "ShowRequestAggregate" {
 
@@ -73,6 +73,8 @@ package "ShowProposalAggregate" {
     class ShowDroneQtd << (V,#FFAAAA) >>{}
 
     entity FigureList {}
+
+    entity DroneList {}
 }
 
 ShowProposalAggregate.ShowDate "1" -- "1" ShowProposal
@@ -84,7 +86,9 @@ ShowProposal "1" -- "1" ShowProposalStatus
 ShowProposal "1" -- "1" ShowProposalVideo
 ShowProposal "1" -- "1" ShowProposalAggregate.ShowDroneQtd
 
-FigureList "1..*" -- "1" ShowProposal
+FigureList "1" -- "1..*" ShowProposal
+
+ShowProposal "1" - "*" DroneList
 
 package "ShowProposalTemplateAggregate" {
 
@@ -100,12 +104,9 @@ package "ShowAggregate" {
 
     entity Show <<  root  >> {}
     class ShowDate << (V,#FFAAAA) >>{}
-
-    entity DroneList {}
 }
 
 Show "1" - "       1" ShowAggregate.ShowDate
-Show "1 " -- "           *" DroneList
 
 package "FigureAggregate" {
 
@@ -123,15 +124,15 @@ package "FigureAggregate" {
     class FigureTextDescription << (V,#FFAAAA) >>{}
 }
 
-FigureName "1" -- "1" Figure
-FigureKeyword "1..*" -- "1" Figure
-FigureStatus "1" -- "1" Figure
+Figure "1" -- "1" FigureName
+Figure "1" -- "1..*" FigureKeyword
+Figure "1" -- "1" FigureStatus
 Figure "1" -- "1" FigureCategory
 
 Figure "1" - "1" FigureExclusivity
-FigureExclusivity "1" -- "2" FigureExclusivityDate
+FigureExclusivity "1" - "2" FigureExclusivityDate
 
-Figure "1" --- "1..* " FigureDescription
+Figure "1" ---- "1..* " FigureDescription
 FigureDescription "1" -- "1" FigureVersion
 FigureDescription "1  " -- "1  " FigureCode
 FigureDescription "1" -- "1" FigureTextDescription
@@ -142,7 +143,7 @@ package "DSLAggregate" {
     class DSLVersion << (V,#FFAAAA) >>{}
 }
 
-DSL "1" - "       1" DSLVersion
+DSLVersion "1" - "1" DSL
 
 package "PluginAggregate" {
 
@@ -151,7 +152,7 @@ package "PluginAggregate" {
     class PluginFileName << (V,#FFAAAA) >>{}
 }
 
-PluginName "1       " - "1" Plugin
+Plugin "1" - "1" PluginName
 Plugin  "1" -- "1" PluginFileName
 
 
@@ -192,28 +193,33 @@ ProgrammingLanguage "1" - "      1" LanguageName
     The connections between packages:
 '/
 
-/'
-Figure "*" -- "1" Costumer
-'/
 
-Costumer "1" --- "*" ShowRequest
-ShowRequest "1" -- "*" ShowProposal
-ShowProposal "1" -- "0..1" Show
+Costumer "1" --- "*" Figure : \n\n\nrequests >
 
-ShowProposalTemplate "1" -- "*" ShowProposal
 
-DSL "1" - "1..*" FigureDescription
+ShowRequest "*" - "1" Costumer : requests <
+ShowRequest "1" -- "*" ShowProposal : \n\n\nderived from <
+ShowProposal "1" --- "0..1" Show : generates >
 
-DSL "*" --- "1  " Plugin
-ShowProposalTemplate "*" -- "1" Plugin
+User "1" - "*" ShowRequest : creates >
+User "1" ----- "*" Figure : creates >
 
-Figure "1" -- "*" FigureList
+ShowProposalTemplate "1" -- "*" ShowProposal : has <
 
-DroneList "*" -- "1" Drone
-DroneModel "1" - "*" Drone
+DSL "1" -- "1..*" FigureDescription : made from <
 
-ProgrammingLanguage "1" --- "*" DroneModel
+DSL "*" -- "1  " Plugin : analised by >
+ShowProposalTemplate "*" -- "1" Plugin: validated by >
 
-Plugin "1" -- "1" ProgrammingLanguage
+Figure "1" - "*" FigureList : \n\n\nhas <
+
+DroneList "*" ---- "1" Drone : has >
+Drone "*" -- "1" DroneModel : has >
+
+
+DroneModel "*" -- "1" ProgrammingLanguage : has >
+
+Plugin "1" -- "1" ProgrammingLanguage : analised by <
+
 
 @enduml
