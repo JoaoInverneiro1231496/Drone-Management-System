@@ -3,23 +3,21 @@
 package "UserAggregate" {
 
     Entity User <<  root  >>{}
-    class UserEmail < ID > << (V,#FFAAAA) >>{}
+    class UserEmail << (V,#FFAAAA) >>{}
     class UserName << (V,#FFAAAA) >>{}
     class UserPassword << (V,#FFAAAA) >>{}
     class UserPhoneNumber << (V,#FFAAAA) >>{}
     class UserRole << (V,#FFAAAA) >>{}
     class UserStatus << (V,#FFAAAA) >>{}
 
-    Entity ShowDesigner {}
-    Entity CRMCollaborator {}
 }
 
 User "1" - "       1" UserEmail
 UserName "1       " - "1" User
 UserPassword "1" -- "1" User
-User "1" -- "1" UserPhoneNumber
-User "1" -- "1" UserRole
-User "1" -- "1" UserStatus
+UserPhoneNumber "1   " -- "1" User
+UserRole "1" -- "1  " User
+UserStatus "1" -- "1" User
 
 package "CostumerAggregate" {
 
@@ -36,8 +34,8 @@ CostumerVATNumber "1" -- "1  " Costumer
 CostumerAddress "1" -- "1" Costumer
 CostumerStatus "1" -- "1" Costumer
 
-RepresentativePosition "1  " -- "*" Representative
-Representative "1..*" - "1" Costumer
+RepresentativePosition "1" -- "*" Representative
+Costumer "1" - "1..*" Representative : has >
 
 package "ShowRequestAggregate" {
 
@@ -53,7 +51,7 @@ package "ShowRequestAggregate" {
 }
 
 ShowRequestAggregate.ShowRequestStatus "1" -- "1" ShowRequest
-ShowRequestAggregate.ShowDate "1" - "1" ShowRequest
+ShowRequestAggregate.ShowDate "1       " - "1" ShowRequest
 ShowRequestDescriptionFile "1" -- "1" ShowRequest
 
 ShowRequest "1" -- "1" ShowRequestAggregate.ShowPlace
@@ -73,18 +71,22 @@ package "ShowProposalAggregate" {
     class ShowDroneQtd << (V,#FFAAAA) >>{}
 
     entity FigureList {}
+
+    entity DroneList {}
 }
 
 ShowProposalAggregate.ShowDate "1" -- "1" ShowProposal
 ShowProposalAggregate.ShowPlace "1" -- "1" ShowProposal
 SimulationReport  "1" -- "1" ShowProposal
 
-ShowProposal "1" -- "1" ShowProposalAggregate.ShowDuration
+ShowProposal "1  " -- "1" ShowProposalAggregate.ShowDuration
 ShowProposal "1" -- "1" ShowProposalStatus
 ShowProposal "1" -- "1" ShowProposalVideo
 ShowProposal "1" -- "1" ShowProposalAggregate.ShowDroneQtd
 
-FigureList "1..*" -- "1" ShowProposal
+FigureList "1" -- "1..*" ShowProposal : has <
+
+ShowProposal "1" - "    *" DroneList : has >
 
 package "ShowProposalTemplateAggregate" {
 
@@ -93,19 +95,16 @@ package "ShowProposalTemplateAggregate" {
     class TemplateFormat << (V,#FFAAAA) >>{}
 }
 
-ShowProposalTemplate "1" -- "1" TemplateName
-ShowProposalTemplate "1 " -- "1 " TemplateFormat
+ShowProposalTemplate "1   " -- "1" TemplateName
+ShowProposalTemplate "1 " -- "1   " TemplateFormat
 
 package "ShowAggregate" {
 
     entity Show <<  root  >> {}
     class ShowDate << (V,#FFAAAA) >>{}
-
-    entity DroneList {}
 }
 
 Show "1" - "       1" ShowAggregate.ShowDate
-Show "1 " -- "           *" DroneList
 
 package "FigureAggregate" {
 
@@ -123,15 +122,15 @@ package "FigureAggregate" {
     class FigureTextDescription << (V,#FFAAAA) >>{}
 }
 
-FigureName "1" -- "1" Figure
-FigureKeyword "1..*" -- "1" Figure
-FigureStatus "1" -- "1" Figure
+Figure "1" -- "1" FigureName
+Figure "1" -- "    1..*" FigureKeyword
+Figure "1" -- "1" FigureStatus
 Figure "1" -- "1" FigureCategory
 
-Figure "1" - "1" FigureExclusivity
-FigureExclusivity "1" -- "2" FigureExclusivityDate
+Figure "1" - "       1" FigureExclusivity
+FigureExclusivity "1" - "       2" FigureExclusivityDate
 
-Figure "1" --- "1..* " FigureDescription
+Figure "1" ---- "1..* " FigureDescription : described by >
 FigureDescription "1" -- "1" FigureVersion
 FigureDescription "1  " -- "1  " FigureCode
 FigureDescription "1" -- "1" FigureTextDescription
@@ -142,7 +141,7 @@ package "DSLAggregate" {
     class DSLVersion << (V,#FFAAAA) >>{}
 }
 
-DSL "1" - "       1" DSLVersion
+DSLVersion "1       " - "1" DSL
 
 package "PluginAggregate" {
 
@@ -151,8 +150,8 @@ package "PluginAggregate" {
     class PluginFileName << (V,#FFAAAA) >>{}
 }
 
-PluginName "1       " - "1" Plugin
-Plugin  "1" -- "1" PluginFileName
+Plugin "1" - "       1" PluginName
+Plugin  "1" -- "1   " PluginFileName
 
 
 package "DroneAggregate" {
@@ -165,10 +164,10 @@ package "DroneAggregate" {
     class DroneStatusReason << (V,#FFAAAA) >>{}
 }
 
-DroneSerialNumber "1" - "1" Drone
+DroneSerialNumber "1      " - "1" Drone
 Drone "1 " -- "1..* " DroneStatus
 
-DroneStatusDate "2" - "1" DroneStatus
+DroneStatusDate "2       " - "1" DroneStatus
 DroneStatus "1" -- "1" DroneStatusReason
 
 package "DroneModelAgregate" {
@@ -192,28 +191,29 @@ ProgrammingLanguage "1" - "      1" LanguageName
     The connections between packages:
 '/
 
-/'
-Figure "*" -- "1" Costumer
-'/
+Costumer "1" --- "*" Figure : \n\n\nrequests >
 
-Costumer "1" --- "*" ShowRequest
-ShowRequest "1" -- "*" ShowProposal
-ShowProposal "1" -- "0..1" Show
+ShowRequest "*" - "1" Costumer : requests <
+ShowRequest "1" -- "*" ShowProposal : \n\n\nderived from <
+ShowProposal "1" --- "0..1" Show : generates >
 
-ShowProposalTemplate "1" -- "*" ShowProposal
+User "1" - "*" ShowRequest : creates >
+User "1" ----- "*" Figure : creates >
 
-DSL "1" - "1..*" FigureDescription
+ShowProposalTemplate "1" -- "*" ShowProposal : has <
 
-DSL "*" --- "1  " Plugin
-ShowProposalTemplate "*" -- "1" Plugin
+DSL "1" -- "\n\n\n\n\n1..*" FigureDescription : made from <
 
-Figure "1" -- "*" FigureList
+DSL "  *\n\n\n\n\n\n" -- "1  " Plugin : analised by >
+ShowProposalTemplate "*" -- "1  " Plugin: validated by >
 
-DroneList "*" -- "1" Drone
-DroneModel "1" - "*" Drone
+Figure "1" - "*" FigureList : \n\n\nhas <
 
-ProgrammingLanguage "1" --- "*" DroneModel
+DroneList "*" ---- "1" Drone : has >
+Drone "*" -- "1" DroneModel : has >
 
-Plugin "1" -- "1" ProgrammingLanguage
+DroneModel "*" -- "1" ProgrammingLanguage : has >
+
+Plugin "1" -- "1" ProgrammingLanguage : analised by <
 
 @enduml
