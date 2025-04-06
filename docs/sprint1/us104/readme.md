@@ -60,4 +60,4 @@ jobs:
 ## 5. Testing
 
 
-<img src="workflow_performance.png" alt="Workflow Performance" width="600"/>
+<img src="workflow_performance.png" alt="Workflow Performance" width="1435"/>
