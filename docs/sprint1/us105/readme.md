@@ -34,8 +34,22 @@ To carry out this task, our team made use of the sample scripts from the EAPLI b
 
 This script enables maven to build the project, copy its dependencies, generate the test reports, and verify the Java code for coding standard.
 
+*[run-bootstrap.sh](../../../run-bootstrap.sh)*
+> export BASE_CP=shodrone.bootstrap/target/shodrone.bootstrap-0.1.0.jar;shodrone.bootstrap/target/dependency/*;
+> java -cp $BASE_CP bootstrap.Bootstrap 
 
-*[run_app1.sh](../../../run_app1.sh)*
+This script runs the Bootstrap class from the shodrone.bootstrap package. It also specifies the program's class path and its class package.
+
+*[run-tests.sh](../../../run-tests.sh)*
+> #!/usr/bin/env bash  
+> ECHO OFF  
+> ECHO make sure JAVA_HOME is set to JDK folder  
+> ECHO make sure maven is on the system PATH  
+> mvn $1 test
+
+This script runs the tests for the project.
+
+*[run_app.sh](../../../run-app.sh)*
 > export BASE_CP=shodrone.core/target/shodrone.core-0.1.0.jar;shodrone.core/target/dependency/*;
 > java -cp $BASE_CP hello.HelloWorld
 
@@ -43,10 +57,10 @@ This script runs the HelloWorld program on the command line. It also specifies t
 
 ## Demonstration
 
-<img src="" width="1040" height="350">
+<img src="build-all1.png">
 <br />
-<img src="" width="957" height="221">
+<img src="build-all2.png">
 <br />
-<img src="" width="1035" height="327">
+<img src="build-all3.png">
 <br />
-<img src="" width="215" height="47">
+<img src="run-app.png">
