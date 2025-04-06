@@ -24,7 +24,15 @@ build-all.bat
 
 ## 4. How to Execute Tests
 
-*To Do*
+**Windows:**
+````bash
+run-tests.bat
+````
+
+**Linux / Unix / MacOS:**
+````bash
+./run-tests.sh
+````
 
 ## 5. How to Run
 
