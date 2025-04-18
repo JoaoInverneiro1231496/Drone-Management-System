@@ -1,218 +1,228 @@
 @startuml
 
-package "UserAggregate" {
+ package "UserAggregate" {
 
-    Entity User <<  root  >>{}
-    class UserEmail << (V,#FFAAAA) >>{}
-    class UserName << (V,#FFAAAA) >>{}
-    class UserPassword << (V,#FFAAAA) >>{}
-    class UserPhoneNumber << (V,#FFAAAA) >>{}
-    class UserRole << (V,#FFAAAA) >>{}
-    class UserStatus << (V,#FFAAAA) >>{}
+     Entity User <<  root  >>{}
+     class UserEmail << (V,#FFAAAA) >>{}
+     class UserName << (V,#FFAAAA) >>{}
+     class UserPassword << (V,#FFAAAA) >>{}
+     class UserPhoneNumber << (V,#FFAAAA) >>{}
+     class UserRole << (V,#FFAAAA) >>{}
+     class UserStatus << (V,#FFAAAA) >>{}
 
-}
+ }
 
-User "1" -> "       1" UserEmail
-UserName "1       " <- "1" User
-UserPassword "1" <-- "1" User
-UserPhoneNumber "1   " <-- "1" User
-UserRole "1" <-- "1  " User
-UserStatus "1" <-- "1" User
+ User "1" - "       1" UserEmail
+ UserName "1       " - "1" User
+ UserPassword "1" -- "1" User
+ UserPhoneNumber "1   " -- "1" User
+ UserRole "1" -- "1  " User
+ UserStatus "1" -- "1" User
 
-package "CostumerAggregate" {
+ package "CostumerAggregate" {
 
-    Entity Costumer <<  root  >> {}
-    class CostumerMembership << (V,#FFAAAA) >>{}
-    class CostumerStatus << (V,#FFAAAA) >>{}
-    class CostumerVATNumber << (V,#FFAAAA) >>{}
-    class CostumerAddress << (V,#FFAAAA) >>{}
+     Entity Costumer <<  root  >> {}
+     class CostumerStatus << (V,#FFAAAA) >>{}
+     class CostumerVATNumber << (V,#FFAAAA) >>{}
+     class CostumerAddress << (V,#FFAAAA) >>{}
 
-    Entity Representative {}
-    class RepresentativePosition << (V,#FFAAAA) >>{}
-}
+     Entity Representative {}
+     class RepresentativePosition << (V,#FFAAAA) >>{}
+ }
 
-CostumerVATNumber "1" <-- "1  " Costumer
-CostumerAddress "1" <-- "1" Costumer
-CostumerStatus "1" <-- "1" Costumer
-CostumerMembership "1" <-- "1" Costumer
+ CostumerVATNumber "1" -- "1  " Costumer
+ CostumerAddress "1" -- "1" Costumer
+ CostumerStatus "1" -- "1" Costumer
 
-RepresentativePosition "1" <-- "*" Representative
-Costumer "1" <- "1..*" Representative : has >
+  RepresentativePosition "1" -- "*" Representative
+ Costumer "1" - "1..*" Representative : has >
 
-package "ShowRequestAggregate" {
+ package "ShowRequestAggregate" {
 
-    entity ShowRequest <<  root  >>{}
-    class ShowRequestStatus << (V,#FFAAAA) >>{}
-    class ShowRequestDescriptionFile << (V,#FFAAAA) >>{}
+     entity ShowRequest <<  root  >>{}
+     class ShowRequestStatus << (V,#FFAAAA) >>{}
+     class ShowRequestDescriptionFile << (V,#FFAAAA) >>{}
 
-    class ShowDate << (V,#FFAAAA) >>{}
-    class ShowPlace << (V,#FFAAAA) >>{}
-    class ShowDuration << (V,#FFAAAA) >>{}
-    class ShowDroneQtd << (V,#FFAAAA) >>{}
+     class ShowDate << (V,#FFAAAA) >>{}
+     class ShowPlace << (V,#FFAAAA) >>{}
+     class ShowDuration << (V,#FFAAAA) >>{}
+     class ShowDroneQtd << (V,#FFAAAA) >>{}
 
-}
+ }
 
-ShowRequestAggregate.ShowRequestStatus "1" <-- "1" ShowRequest
-ShowRequestAggregate.ShowDate "1       " <- "1" ShowRequest
-ShowRequestDescriptionFile "1" <-- "1" ShowRequest
+ ShowRequestAggregate.ShowRequestStatus "1" -- "1" ShowRequest
+ ShowRequestAggregate.ShowDate "1       " - "1" ShowRequest
+ ShowRequestDescriptionFile "1" -- "1" ShowRequest
 
-ShowRequest "1" --> "1" ShowRequestAggregate.ShowPlace
-ShowRequest "1" --> "1" ShowRequestAggregate.ShowDuration
-ShowRequest "1" --> "1" ShowRequestAggregate.ShowDroneQtd
+ ShowRequest "1" -- "1" ShowRequestAggregate.ShowPlace
+ ShowRequest "1" -- "1" ShowRequestAggregate.ShowDuration
+ ShowRequest "1" -- "1" ShowRequestAggregate.ShowDroneQtd
 
-package "ShowProposalAggregate" {
+ package "ShowProposalAggregate" {
 
-    entity ShowProposal <<  root  >> {}
-    class ShowProposalStatus << (V,#FFAAAA) >>{}
-    class ShowProposalVideo << (V,#FFAAAA) >>{}
-    class SimulationReport << (V,#FFAAAA) >>{}
+     entity ShowProposal <<  root  >> {}
+     class ShowProposalStatus << (V,#FFAAAA) >>{}
+     class ShowProposalVideo << (V,#FFAAAA) >>{}
+     class SimulationReport << (V,#FFAAAA) >>{}
 
-    class ShowDate << (V,#FFAAAA) >>{}
-    class ShowPlace << (V,#FFAAAA) >>{}
-    class ShowDuration << (V,#FFAAAA) >>{}
-    class ShowDroneQtd << (V,#FFAAAA) >>{}
+     class ShowDate << (V,#FFAAAA) >>{}
+     class ShowPlace << (V,#FFAAAA) >>{}
+     class ShowDuration << (V,#FFAAAA) >>{}
+     class ShowDroneQtd << (V,#FFAAAA) >>{}
 
-    entity FigureList {}
+     entity FigureList {}
 
-    entity DroneModelList {}
-}
+     entity DroneList {}
+ }
 
-ShowProposalAggregate.ShowDate "1" <-- "1" ShowProposal
-ShowProposalAggregate.ShowPlace "1" <-- "1" ShowProposal
-SimulationReport  "1" <-- "1" ShowProposal
+ ShowProposalAggregate.ShowDate "1" -- "1" ShowProposal
+ ShowProposalAggregate.ShowPlace "1" -- "1" ShowProposal
+ SimulationReport  "1" -- "1" ShowProposal
 
-ShowProposal "1  " --> "1" ShowProposalAggregate.ShowDuration
-ShowProposal "1" --> "1" ShowProposalStatus
-ShowProposal "1" --> "1" ShowProposalVideo
-ShowProposal "1" --> "1" ShowProposalAggregate.ShowDroneQtd
+ ShowProposal "1  " -- "1" ShowProposalAggregate.ShowDuration
+ ShowProposal "1" -- "1" ShowProposalStatus
+ ShowProposal "1" -- "1" ShowProposalVideo
+ ShowProposal "1" -- "1" ShowProposalAggregate.ShowDroneQtd
 
-FigureList "1..*" <-- "1" ShowProposal : has <
-FigureList "1" <-- "1..*" DroneModelList : has <
+ FigureList "1" -- "1..*" ShowProposal : has <
 
-package "ShowProposalTemplateAggregate" {
+ ShowProposal "1" - "    *" DroneList : has >
 
-    entity ShowProposalTemplate <<  root  >> {}
-    class TemplateName << (V,#FFAAAA) >>{}
-    class TemplateFormat << (V,#FFAAAA) >>{}
-}
+ package "ShowProposalTemplateAggregate" {
 
-ShowProposalTemplate "1   " --> "1" TemplateName
-ShowProposalTemplate "1 " --> "1   " TemplateFormat
+     entity ShowProposalTemplate <<  root  >> {}
+     class TemplateName << (V,#FFAAAA) >>{}
+     class TemplateFormat << (V,#FFAAAA) >>{}
+ }
 
-package "AgendaAggregate" {
+ ShowProposalTemplate "1   " -- "1" TemplateName
+ ShowProposalTemplate "1 " -- "1   " TemplateFormat
 
-    entity Agenda <<  root  >> {}
-    class ShowDate << (V,#FFAAAA) >>{}
-}
+ package "ShowAggregate" {
 
-Agenda "1" -> "       1" AgendaAggregate.ShowDate
+     entity Show <<  root  >> {}
+     class ShowDate << (V,#FFAAAA) >>{}
+ }
 
-package "FigureAggregate" {
+ Show "1" - "       1" ShowAggregate.ShowDate
 
-    entity Figure <<  root  >>{}
-    class FigureName << (V,#FFAAAA) >>{}
-    class FigureCategory << (V,#FFAAAA) >>{}
-    class FigureStatus << (V,#FFAAAA) >>{}
-    class FigureKeyword << (V,#FFAAAA) >>{}
-    class FigureExclusivity << (V,#FFAAAA) >>{}
-    class FigureExclusivityDate << (V,#FFAAAA) >>{}
+ package "FigureAggregate" {
 
-    class FigureVersion << (V,#FFAAAA) >>{}
-    class FigureCode << (V,#FFAAAA) >>{}
-    class FigureTextDescription << (V,#FFAAAA) >>{}
-}
+     entity Figure <<  root  >>{}
+     class FigureName << (V,#FFAAAA) >>{}
+     class FigureCategory << (V,#FFAAAA) >>{}
+     class FigureStatus << (V,#FFAAAA) >>{}
+     class FigureKeyword << (V,#FFAAAA) >>{}
+     class FigureExclusivity << (V,#FFAAAA) >>{}
+     class FigureExclusivityDate << (V,#FFAAAA) >>{}
 
-Figure "1" --> "1" FigureName
-Figure "1" --> "    1..*" FigureKeyword
-Figure "1" --> "1" FigureStatus
-Figure "1" --> "1" FigureCategory
+     entity FigureDescription {}
+     class FigureVersion << (V,#FFAAAA) >>{}
+     class FigureCode << (V,#FFAAAA) >>{}
+     class FigureTextDescription << (V,#FFAAAA) >>{}
+ }
 
-Figure "1" -> "       1" FigureExclusivity
-FigureExclusivity "1" -> "       2" FigureExclusivityDate
+ Figure "1" -- "1" FigureName
+ Figure "1" -- "    1..*" FigureKeyword
+ Figure "1" -- "1" FigureStatus
+ Figure "1" -- "1" FigureCategory
 
-Figure "1" ----> "1" FigureVersion
-Figure "1  " ----> "1  " FigureCode
-Figure "1" ----> "1" FigureTextDescription
+ Figure "1" - "       1" FigureExclusivity
+ FigureExclusivity "1" - "       2" FigureExclusivityDate
 
-package "DSLAggregate" {
+ Figure "1" ---- "1..* " FigureDescription : described by >
+ FigureDescription "1" -- "1" FigureVersion
+ FigureDescription "1  " -- "1  " FigureCode
+ FigureDescription "1" -- "1" FigureTextDescription
 
-    entity DSL <<  root  >>{}
-    class DSLVersion << (V,#FFAAAA) >>{}
-}
+ package "DSLAggregate" {
 
-DSLVersion "1       " <- "1" DSL
+     entity DSL <<  root  >>{}
+     class DSLVersion << (V,#FFAAAA) >>{}
+ }
 
-package "PluginAggregate" {
 
-    entity Plugin <<  root  >> {}
-    class PluginName << (V,#FFAAAA) >>{}
-    class PluginFileName << (V,#FFAAAA) >>{}
-}
+ DSLVersion "1       " - "1" DSL
 
-Plugin "1" -> "       1" PluginName
-Plugin  "1" --> "1   " PluginFileName
+ package "PluginAggregate" {
 
+     entity Plugin <<  root  >> {}
+     class PluginName << (V,#FFAAAA) >>{}
+     class PluginFileName << (V,#FFAAAA) >>{}
+ }
 
-package "DroneAggregate" {
 
-    entity Drone <<  root  >>{}
-    class DroneSerialNumber << (V,#FFAAAA) >>{}
+ Plugin "1" - "       1" PluginName
+ Plugin  "1" -- "1   " PluginFileName
 
-    class DroneStatus << (V,#FFAAAA) >>{}
-    class DroneStatusDate << (V,#FFAAAA) >>{}
-    class DroneStatusReason << (V,#FFAAAA) >>{}
-}
 
-DroneSerialNumber "1      " <- "1" Drone
-Drone "1 " --> "1..* " DroneStatus
+ package "DroneAggregate" {
 
-DroneStatusDate "2       " <- "1" DroneStatus
-DroneStatus "1" --> "1" DroneStatusReason
+     entity Drone <<  root  >>{}
+     class DroneSerialNumber << (V,#FFAAAA) >>{}
 
-package "DroneModelAgregate" {
+     class DroneStatus << (V,#FFAAAA) >>{}
+     class DroneStatusDate << (V,#FFAAAA) >>{}
+     class DroneStatusReason << (V,#FFAAAA) >>{}
+ }
 
-   entity DroneModel <<  root  >>{}
-   class ModelName << (V,#FFAAAA) >>{}
-}
 
-DroneModel "1" --> "1" ModelName
+ DroneSerialNumber "1      " - "1" Drone
+ Drone "1 " -- "1..* " DroneStatus
 
-package "ProgrammingLanguageAggregate" {
+ DroneStatusDate "2       " - "1" DroneStatus
+ DroneStatus "1" -- "1" DroneStatusReason
 
-    entity ProgrammingLanguage <<  root  >>{}
-    class LanguageName << (V,#FFAAAA) >>{}
-}
+ package "DroneModelAgregate" {
 
-ProgrammingLanguage "1" -> "      1" LanguageName
+    entity DroneModel <<  root  >>{}
+    class ModelName << (V,#FFAAAA) >>{}
+ }
 
+ DroneModel "1" -- "1" ModelName
 
-/'
-    The connections between packages:
-'/
+ package "ProgrammingLanguageAggregate" {
 
-Costumer "1" <--- "*" Figure : \n\n\nrequests >
+     entity ProgrammingLanguage <<  root  >>{}
+     class LanguageName << (V,#FFAAAA) >>{}
+ }
 
-ShowRequest "*" -> "1" Costumer : requests <
-ShowRequest "1" <-- "*" ShowProposal : \n\n\nderived from <
-ShowProposal "1" <--- "0..1" Agenda : generates >
+ ProgrammingLanguage "1" - "      1" LanguageName
 
-User "1" <- "*" ShowRequest : creates >
-User "1" <----- "*" Figure : creates >
 
-ShowProposalTemplate "1" <-- "*" ShowProposal : has <
+ /'
+     The connections between packages:
+ '/
 
-DSL "1" <- "\n\n\n\n\n1..*" Figure : made from <
 
-DSL "  *\n\n\n\n\n\n" --> "1  " Plugin : analised by >
-ShowProposalTemplate "*" --> "1  " Plugin: validated by >
+ Costumer "1" --- "*" Figure : \n\n\nrequests >
 
-Figure "1" <- "*" FigureList : \n\n\nhas <
 
-DroneModelList "*" ----> "1" Drone : has >
-Drone "*" --> "1" DroneModel : has >
+ ShowRequest "*" - "1" Costumer : requests <
+ ShowRequest "1" -- "*" ShowProposal : \n\n\nderived from <
+ ShowProposal "1" --- "0..1" Show : generates >
 
-DroneModel "*" --> "1" ProgrammingLanguage : has >
+ User "1" - "*" ShowRequest : creates >
+ User "1" ----- "*" Figure : creates >
 
-Plugin "1" <-- "1" ProgrammingLanguage : analised by <
+ ShowProposalTemplate "1" -- "*" ShowProposal : has <
 
-@enduml
+
+ DSL "1" -- "\n\n\n\n\n1..*" FigureDescription : made from <
+
+
+ DSL "  *\n\n\n\n\n\n" -- "1  " Plugin : analised by >
+ ShowProposalTemplate "*" -- "1  " Plugin: validated by >
+
+ Figure "1" - "*" FigureList : \n\n\nhas <
+
+ DroneList "*" ---- "1" Drone : has >
+ Drone "*" -- "1" DroneModel : has >
+
+
+ DroneModel "*" -- "1" ProgrammingLanguage : has >
+
+ Plugin "1" -- "1" ProgrammingLanguage : analised by <
+
+
+ @enduml
