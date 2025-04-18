@@ -10,7 +10,6 @@ The client has requested the implementation of a user registration feature that 
 
 - Develop a user registration system that supports both manual and bootstrap-based user creation.
 - The registration process must validate key user inputs, including email, phone number, and password.
-- 
 
 **Client Specifications:**
 
@@ -22,7 +21,7 @@ The client has requested the implementation of a user registration feature that 
 
 - **US211.1** The email must be in a valid format and belong to the Shodrone domain (i.e., ending in @shodrone.com).
 - **US211.2** By default, a newly registered user should be assigned an "active" status.
-- **US211.3** he phone number must comply with international formatting standards (e.g., +351912345678).
+- **US211.3** The phone number must comply with international formatting standards (e.g., +351912345678).
 - **US211.4** Passwords must meet the following minimum criteria:
 
   - At least 8 characters in length
@@ -30,6 +29,7 @@ The client has requested the implementation of a user registration feature that 
   - Include at least one lowercase letter
   - Include at least one digit
   - Include at least one special character (non-alphanumeric)
+- **US211.5** The password must be hashed before being stored in the database.
 
 **Dependencies/References:**
 

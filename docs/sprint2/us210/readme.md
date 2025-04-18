@@ -12,10 +12,15 @@ The development team will design and develop a secure login mechanism that incor
 - Implement a secure login system that validates users using their email and password.
 - Introduce role-based access control to manage user permissions across the application.
 
+**Client Specifications:**
+
+- None provided.
+
 **Acceptance Criteria:**
 
 - **US210.1** The authentication and authorization mechanism must be operational in both the backoffice and the customer application.
 - **US210.2** Backoffice users must authenticate using a valid Shodrone email address (i.e., ending in @shodrone.com).
+- **US210.3** Backoffice users that are disabled should not have access to the application.
 
 **Dependencies/References:**
 
