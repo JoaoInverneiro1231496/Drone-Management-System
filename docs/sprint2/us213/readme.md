@@ -26,7 +26,12 @@ The client has requested a feature that allows administrators to view a list of 
 
 ## 3. Analysis
 
-*In this section, the team should report the study/analysis/comparison that was done in order to take the best design decisions for the requirement. This section should also include supporting diagrams/artifacts (such as domain model; use case diagrams, etc.),*
+The team prioritized performance and scalability in designing the listing feature. Pagination was implemented at the data source level to avoid loading all users into memory. 
+The team agreed on a concise set of user data fields (name, email, roles, and status).
+
+### Relevant Domain Model Excerpt
+
+![Domain Model Excerpt](domain%20model%20excerpt.svg)
 
 ## 4. Design
 
