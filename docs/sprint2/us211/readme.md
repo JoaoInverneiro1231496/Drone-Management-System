@@ -38,7 +38,12 @@ The client has requested the implementation of a user registration feature that 
 
 ## 3. Analysis
 
-*In this section, the team should report the study/analysis/comparison that was done in order to take the best design decisions for the requirement. This section should also include supporting diagrams/artifacts (such as domain model; use case diagrams, etc.),*
+The registration feature was designed to support both manual user creation and bootstrap processes. 
+Password strength rules were defined by the team to strike a balance between security and usability.
+
+### Relevant Domain Model Excerpt
+
+![Domain Model Excerpt](domain%20model%20excerpt.svg)
 
 ## 4. Design
 
