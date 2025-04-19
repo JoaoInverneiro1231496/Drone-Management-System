@@ -12,46 +12,61 @@ This project aims to develop software that facilitates the majority of **Shodron
 
 ## 3. How to Build
 
-**Windows:**
+### Windows:
 ````bash
 build-all.bat
 ````
 
-**Linux / Unix / MacOS:**
+### Linux / Unix / MacOS:
 ````bash
 ./build-all.sh
 ````
 
 ## 4. How to Execute Tests
 
-**Windows:**
+### Windows:
 ````bash
 run-tests.bat
 ````
 
-**Linux / Unix / MacOS:**
+### Linux / Unix / MacOS:
 ````bash
 ./run-tests.sh
 ````
 
 ## 5. How to Run
 
-**Windows:**
+### Windows:
 ````bash
 run-bootstrap.bat
 ````
 
+To run the backoffice application:
+
 ````bash
-run-app.bat
+run-backoffice.bat
 ````
 
-**Linux / Unix / MacOS:**
+To run the customer application:
+
+````bash
+run-customer.bat
+````
+
+### Linux / Unix / MacOS:
 ````bash
 ./run-bootstrap.sh
 ````
+To run the backoffice application:
 
 ````bash
-./run-app.sh
+./run-backoffice.sh
+````
+
+To run the customer application:
+
+````bash
+./run-customer.sh
 ````
 
 ## 6. How to Install/Deploy into Another Machine (or Virtual Machine)
@@ -62,12 +77,12 @@ run-app.bat
 
 To generate plantuml diagrams for documentation execute the script:
 
-**Windows:**
+### Windows:
 ````bash
 generate-plantuml-diagrams.bat
 ````
 
-**Linux / Unix / MacOS:**
+### Linux / Unix / MacOS:
 ````bash
 ./generate-plantuml-diagrams.sh
 ````

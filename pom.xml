@@ -8,9 +8,14 @@
 	<artifactId>shodrone</artifactId>
 	<packaging>pom</packaging>
 	<modules>
+
 		<module>shodrone.core</module>
 		<module>shodrone.bootstrap</module>
 		<module>shodrone.util.ci</module>
+		<module>shodrone.app.common.console</module>
+		<module>shodrone.app.backoffice.console</module>
+		<module>shodrone.app.customer.console</module>
+
 	</modules>
 	<version>0.1.0</version>
 

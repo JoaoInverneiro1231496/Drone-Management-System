@@ -1,4 +1,4 @@
-package hello;
+package shodrone;
 
 public class Greeter {
 	public String sayHello() {

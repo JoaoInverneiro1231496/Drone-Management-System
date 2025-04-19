@@ -1,14 +1,15 @@
-package bootstrap;
+package shodrone.bootstrap;
 
-public class Bootstrap {
+public class ShodroneBootstrap {
+
     /**
      * avoid instantiation of this class.
      */
-    private Bootstrap() {
+    private ShodroneBootstrap() {
     }
 
     public static void main(String[] args) {
         // TODO: implement the main method
-        System.out.println("Hello, World!");
+        System.out.println("The bootstrap of the system.");
     }
 }

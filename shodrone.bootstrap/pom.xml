@@ -9,6 +9,7 @@
         <version>0.1.0</version>
     </parent>
 
+    <groupId>shodrone</groupId>
     <artifactId>shodrone.bootstrap</artifactId>
 
     <properties>
@@ -19,8 +20,13 @@
 
     <dependencies>
         <dependency>
-            <groupId>lapr4</groupId>
+            <groupId>shodrone</groupId>
             <artifactId>shodrone.core</artifactId>
+            <version>${project.parent.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>shodrone</groupId>
+            <artifactId>shodrone.app.common.console</artifactId>
             <version>${project.parent.version}</version>
         </dependency>
     </dependencies>
