@@ -1,0 +1,22 @@
+@startuml
+
+package "UserAggregate" {
+
+    Entity User <<  root  >>{}
+    class UserEmail << (V,#FFAAAA) >>{}
+    class UserName << (V,#FFAAAA) >>{}
+    class UserPassword << (V,#FFAAAA) >>{}
+    class UserPhoneNumber << (V,#FFAAAA) >>{}
+    class UserRole << (V,#FFAAAA) >>{}
+    class UserStatus << (V,#FFAAAA) >>{}
+
+}
+
+User "1" -> "       1" UserEmail
+UserName "1       " <- "1" User
+UserPassword "1" <-- "1" User
+UserPhoneNumber "1   " <-- "1" User
+UserRole "1" <-- "1  " User
+UserStatus "1" <-- "1" User
+
+@enduml

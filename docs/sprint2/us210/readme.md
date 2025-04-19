@@ -28,7 +28,11 @@ The development team will design and develop a secure login mechanism that incor
 
 ## 3. Analysis
 
-*In this section, the team should report the study/analysis/comparison that was done in order to take the best design decisions for the requirement. This section should also include supporting diagrams/artifacts (such as domain model; use case diagrams, etc.),*
+The team analyzed the authentication requirements and decided to leverage the EAPLI framework’s built-in authentication modules to ensure consistency and security.
+
+### Relevant Domain Model Excerpt
+
+![Domain Model Excerpt](domain%20model%20excerpt.svg)
 
 ## 4. Design
 
