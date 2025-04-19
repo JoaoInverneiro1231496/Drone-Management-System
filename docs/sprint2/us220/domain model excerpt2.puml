@@ -1,0 +1,23 @@
+@startuml
+
+package "CostumerAggregate" {
+
+    Entity Costumer <<  root  >> {}
+    class CostumerMembership << (V,#FFAAAA) >>{}
+    class CostumerStatus << (V,#FFAAAA) >>{}
+    class CostumerVATNumber << (V,#FFAAAA) >>{}
+    class CostumerAddress << (V,#FFAAAA) >>{}
+
+    Entity Representative {}
+    class RepresentativePosition << (V,#FFAAAA) >>{}
+}
+
+CostumerVATNumber "1" <-- "1  " Costumer
+CostumerAddress "1" <-- "1" Costumer
+CostumerStatus "1" <-- "1" Costumer
+CostumerMembership "1" <-- "1" Costumer
+
+RepresentativePosition "1" <-- "*" Representative
+Costumer "1" <- "1..*" Representative : from <
+
+@enduml

@@ -38,7 +38,17 @@ Quanto ao tipo de cliente, i.e. "Regular" ou "VIP", pode ser uma escolha de quem
 
 ## 3. Analysis
 
-*In this section, the team should report the study/analysis/comparison that was done in order to take the best design decisions for the requirement. This section should also include supporting diagrams/artifacts (such as domain model; use case diagrams, etc.),*
+The team decided to allow the CRM Collaborator to select the customer type, either "Regular" or "VIP", during the registration process.
+
+### Relevant Domain Model Excerpts
+
+**User Aggregate:** User creation
+
+![Domain Model Excerpt 1](domain%20model%20excerpt1.svg)
+
+**Costumer Aggregate:** Costumer and Costumer Representative creation
+
+![Domain Model Excerpt 2](domain%20model%20excerpt2.svg)
 
 ## 4. Design
 
