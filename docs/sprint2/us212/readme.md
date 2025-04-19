@@ -28,6 +28,13 @@ This functionality is essential for managing user access without permanently del
 
 ## 3. Analysis
 
+The team chose to prompt the administrator to specify the type of action (enabling or disabling a user), helping streamline the process of locating the appropriate users. 
+Pagination was also introduced to enhance usability and performance when browsing through large user lists.
+
+### Relevant Domain Model Excerpt
+
+![Domain Model Excerpt](domain%20model%20excerpt.svg)
+
 *In this section, the team should report the study/analysis/comparison that was done in order to take the best design decisions for the requirement. This section should also include supporting diagrams/artifacts (such as domain model; use case diagrams, etc.),*
 
 ## 4. Design
