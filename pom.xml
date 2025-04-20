@@ -17,6 +17,7 @@
 		<module>shodrone.app.customer.console</module>
         <module>shodrone.infrastructure.application</module>
 		<module>shodrone.infrastructure.persistence</module>
+		<module>shodrone.infrastructure.bootstrappers</module>
 
 	</modules>
 	<version>0.1.0</version>

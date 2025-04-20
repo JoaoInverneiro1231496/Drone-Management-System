@@ -20,6 +20,8 @@
  */
 package shodrone.infrastructure.persistence.inmemory;
 
+import shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
+
 /**
  * A static initialiser to make sure there is the default bootstrapping data,
  * namely power user, when using the in memory repositories.
@@ -70,6 +72,8 @@ final class InMemoryInitializer {
 		if (!initialized) {
 			// to ensure some default test data is available, specially when using
 			// in memory persistence
+
+			new ShodroneBootstrapper().execute();
 			/*new ECafeteriaBootstrapper().execute();
 			new ECafeteriaDemoBootstrapper().execute();*/
 			initialized = true;

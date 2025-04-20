@@ -21,8 +21,12 @@
         <dependency>
             <groupId>shodrone</groupId>
             <artifactId>shodrone.core</artifactId>
-            <version>0.1.0</version>
-            <scope>compile</scope>
+            <version>${project.parent.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>shodrone</groupId>
+            <artifactId>shodrone.infrastructure.bootstrappers</artifactId>
+            <version>${project.parent.version}</version>
         </dependency>
     </dependencies>
 

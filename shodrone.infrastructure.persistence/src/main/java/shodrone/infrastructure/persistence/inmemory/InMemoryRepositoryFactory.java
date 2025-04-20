@@ -25,7 +25,9 @@ import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.authz.repositories.impl.inmemory.InMemoryUserRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
+import shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
 import shodrone.infrastructure.persistence.RepositoryFactory;
+import shodrone.userManagement.ShodronePasswordPolicy;
 
 /**
  * @author nuno on 20/03/16.
@@ -38,7 +40,7 @@ public class InMemoryRepositoryFactory implements RepositoryFactory {
 	@Override
 	public UserRepository users(final TransactionalContext tx) {
 		final var repo = new InMemoryUserRepository();
-		/*ECafeteriaBootstrapper.registerPowerUser(repo);*/
+		ShodroneBootstrapper.registerPowerUser(repo);
 		return repo;
 	}
 

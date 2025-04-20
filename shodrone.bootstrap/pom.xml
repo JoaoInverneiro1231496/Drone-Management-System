@@ -29,5 +29,10 @@
             <artifactId>shodrone.app.common.console</artifactId>
             <version>${project.parent.version}</version>
         </dependency>
+        <dependency>
+            <groupId>shodrone</groupId>
+            <artifactId>shodrone.infrastructure.persistence</artifactId>
+            <version>${project.parent.version}</version>
+        </dependency>
     </dependencies>
 </project>
