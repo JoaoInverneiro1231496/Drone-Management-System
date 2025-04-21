@@ -27,7 +27,6 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
 import shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
 import shodrone.infrastructure.persistence.RepositoryFactory;
-import shodrone.userManagement.ShodronePasswordPolicy;
 
 /**
  * @author nuno on 20/03/16.

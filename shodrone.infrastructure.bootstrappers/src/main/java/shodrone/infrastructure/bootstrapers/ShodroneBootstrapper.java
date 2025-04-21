@@ -78,7 +78,7 @@ public class ShodroneBootstrapper implements Action {
     public static boolean registerPowerUser(final UserRepository userRepository) {
         final var userBuilder = UserBuilderHelper.builder();
         userBuilder.withUsername(POWERUSER).withPassword(POWERUSER_PWD).withName("joe", "power")
-                .withEmail("joe@email.org").withRoles(ShodroneRoles.POWER_USER);
+                .withEmail("joe@email.org").withRoles(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
         final var newUser = userBuilder.build();
 
         try {

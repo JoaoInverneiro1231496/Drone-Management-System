@@ -25,9 +25,11 @@ import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
 import eapli.framework.infrastructure.pubsub.EventDispatcher;
 import shodrone.app.common.console.ShodroneBaseApplication;
 import shodrone.app.common.console.presentation.authz.LoginUI;
+import shodrone.app.customer.console.presentation.MainMenu;
 import shodrone.infrastructure.authz.AuthenticationCredentialHandler;
 import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.userManagement.ShodronePasswordPolicy;
+import shodrone.userManagement.ShodroneRoles;
 
 /**
  * @author Paulo Gandra Sousa
@@ -50,26 +52,23 @@ public class ShodroneCustomerApp extends ShodroneBaseApplication {
     @Override
     protected void doMain(String[] args) {
         // Log in to the application
-        final boolean authenticated = new LoginUI(new AuthenticationCredentialHandler()).show();
+        final boolean authenticated = new LoginUI(new AuthenticationCredentialHandler(), ShodroneRoles.CUSTOMER).show();
 
         // Go to the main menu
         if (authenticated) {
-            System.out.println("You have successfully logged in!");
-
-
-            /*final var menu = new MainMenu();
-            menu.mainLoop();*/
+            final var menu = new MainMenu();
+            menu.mainLoop();
         }
     }
 
     @Override
     protected String appTitle() {
-        return "Shodrone Customer Application";
+        return "Shodrone App";
     }
 
     @Override
     protected String appGoodbye() {
-        return "Shodrone Customer Application";
+        return "Thank you for using 'Shodrone App'";
     }
 
     @Override

@@ -23,6 +23,7 @@ package shodrone.app.backoffice.console;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
 import eapli.framework.infrastructure.pubsub.EventDispatcher;
+import shodrone.app.backoffice.console.presentation.MainMenu;
 import shodrone.app.common.console.ShodroneBaseApplication;
 import shodrone.app.common.console.presentation.authz.LoginUI;
 import shodrone.infrastructure.authz.AuthenticationCredentialHandler;
@@ -54,11 +55,8 @@ public class ShodroneBackoffice extends ShodroneBaseApplication {
 
         // Go to the main menu
         if (authenticated) {
-            System.out.println("You have successfully logged in!");
-
-
-            /*final var menu = new MainMenu();
-            menu.mainLoop();*/
+            final var menu = new MainMenu();
+            menu.mainLoop();
         }
     }
 
