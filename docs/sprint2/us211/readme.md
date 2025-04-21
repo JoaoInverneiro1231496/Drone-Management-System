@@ -28,7 +28,6 @@ The client has requested the implementation of a user registration feature that 
   - Include at least one uppercase letter
   - Include at least one lowercase letter
   - Include at least one digit
-  - Include at least one special character (non-alphanumeric)
 - **US211.5** The password must be hashed before being stored in the database.
 
 **Dependencies/References:**

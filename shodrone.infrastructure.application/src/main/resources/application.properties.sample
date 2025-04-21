@@ -1,0 +1,8 @@
+persistence.persistenceUnit=shodrone.persistenceUnit
+
+#persistence.repositoryFactory=shodrone.infrastructure.persistence.jpa.JpaRepositoryFactory
+persistence.repositoryFactory=shodrone.infrastructure.persistence.inmemory.InMemoryRepositoryFactory
+
+ui.menu.layout=horizontal
+
+UseEventfulControllers=true
