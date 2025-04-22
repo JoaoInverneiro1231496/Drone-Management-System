@@ -21,7 +21,11 @@
 
 ## 3. Analysis
 
-*In this section, the team should report the study/analysis/comparison that was done in order to take the best design decisions for the requirement. This section should also include supporting diagrams/artifacts (such as domain model; use case diagrams, etc.),*
+*Allowing edits on show requests is critical for flexibility, but permitting changes after proposal generation would risk inconsistencies between what was requested and what was proposed.*
+
+**Show Request Aggregate:** Edits on a Show Request
+
+![Domain Model Excerpt](domain%20model%20excerpt.svg)
 
 ## 4. Design
 

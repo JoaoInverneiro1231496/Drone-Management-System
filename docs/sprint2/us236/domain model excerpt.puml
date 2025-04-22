@@ -1,0 +1,24 @@
+@startuml
+
+package "ShowRequestAggregate" {
+
+    entity ShowRequest <<  root  >>{}
+    class ShowRequestStatus << (V,#FFAAAA) >>{}
+    class ShowRequestDescriptionFile << (V,#FFAAAA) >>{}
+
+    class ShowDate << (V,#FFAAAA) >>{}
+    class ShowPlace << (V,#FFAAAA) >>{}
+    class ShowDuration << (V,#FFAAAA) >>{}
+    class ShowDroneQtd << (V,#FFAAAA) >>{}
+
+}
+
+ShowRequestAggregate.ShowRequestStatus "1" <-- "1" ShowRequest
+ShowRequestAggregate.ShowDate "1       " <- "1" ShowRequest
+ShowRequestDescriptionFile "1" <-- "1" ShowRequest
+
+ShowRequest "1" --> "1" ShowRequestAggregate.ShowPlace
+ShowRequest "1" --> "1" ShowRequestAggregate.ShowDuration
+ShowRequest "1" --> "1" ShowRequestAggregate.ShowDroneQtd
+
+@enduml
