@@ -26,7 +26,14 @@
 
 ## 3. Analysis
 
-*In this section, the team should report the study/analysis/comparison that was done in order to take the best design decisions for the requirement. This section should also include supporting diagrams/artifacts (such as domain model; use case diagrams, etc.),*
+**Show Request Aggregate:** Show Request
+
+![Domain Model Excerpt 1](domain%20model%20excerpt1.svg)
+
+**Customer Aggregate:** The customer associated to a show request
+
+![Domain Model Excerpt 2](domain%20model%20excerpt2.svg)
+
 
 ## 4. Design
 
