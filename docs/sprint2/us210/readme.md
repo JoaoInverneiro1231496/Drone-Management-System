@@ -34,6 +34,10 @@ The team analyzed the authentication requirements and decided to leverage the EA
 
 ![Domain Model Excerpt](domain%20model%20excerpt.svg)
 
+### System Sequence Diagram
+
+![System Sequence Diagram](system%20sequence%20diagram.svg)
+
 ## 4. Design
 
 Since the User Story does not specify a particular functionality, the Sequence Diagram and Class Diagram will instead illustrate the login functionality.

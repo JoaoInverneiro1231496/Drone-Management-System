@@ -1,0 +1,25 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "User" as U
+participant "LoginUI" as UI <<presentation>>
+
+activate U
+
+    U -> UI : Ask to get authenticated in the system
+    activate UI
+
+        UI --> U : Ask user for credentials
+    deactivate UI
+
+    U -> UI : Insert email and password
+    activate UI
+
+        UI --> U : Show logged in message
+    deactivate UI
+
+@enduml
