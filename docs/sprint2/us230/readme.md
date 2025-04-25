@@ -65,9 +65,15 @@ process of planning and producing costumized drone shows for costumers.*
 
 *To properly design the Show Request feature, we analyzed the full flow of how a drone show is initiated within Shodrone. The feature serves as the entry point for several downstream processes*
 
+
+### Relevant Domain Model Excerpt
 **Show Request Aggregate:** Show Request creation
 
 ![Domain Model Excerpt](domain%20model%20excerpt.svg)
+
+### System Sequence Diagram
+
+![System Sequence Diagram](system%20sequence%20diagram.svg)
 
 
 ## 4. Design
