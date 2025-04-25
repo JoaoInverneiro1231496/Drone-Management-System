@@ -1,0 +1,78 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as col
+participant "ShowRequestUI" as UI
+participant "ShowRequestController" as controller
+participant "AuthorizationService" as AS <<service>>
+participant "PersistenceContext" as PS
+participant "RepositoryFactory" as RF
+database "ShowRequestRepository" as SRR <<repository>>
+participant "ShowRequest" as SR
+
+
+activate col
+
+    col -> UI: Asks to create a show request
+    activate UI
+
+        UI -> controller**: create
+        activate controller
+
+            controller -> AS: checkUserPermissions(CRMCOLLABORATOR)
+            activate AS
+
+                AS --> controller: checkedUser
+            deactivate AS
+
+            controller -> PS: repositories()
+            activate PS
+
+                PS -> RF: create()
+                activate RF
+
+                    RF -> SRR: create()
+                    activate SRR
+                    deactivate SRR
+
+                deactivate RF
+
+                PS --> controller: ShowRequestRepository
+            deactivate PS
+        deactivate controller
+
+        UI --> col: Requests data(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, Customer's exclusivity)
+    deactivate UI
+
+    col -> UI: Types requested data
+    activate UI
+
+        UI --> col: Asks for confirmation
+    deactivate UI
+
+    col -> UI: Confirms data
+    activate UI
+
+        UI -> controller: registerShowRequest(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, Customer's exclusivity)
+        activate controller
+
+            controller -> SR: newShowRequest(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, Customer's exclusivity)
+            activate SR
+            deactivate SR
+
+            controller -> SRR: save(newShowRequest)
+            activate SRR
+            deactivate SRR
+
+            controller --> UI: success
+        deactivate controller
+
+        UI --> col: Shows success message
+    deactivate UI
+deactivate col
+
+@enduml
