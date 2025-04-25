@@ -65,18 +65,25 @@ process of planning and producing costumized drone shows for costumers.*
 
 *To properly design the Show Request feature, we analyzed the full flow of how a drone show is initiated within Shodrone. The feature serves as the entry point for several downstream processes*
 
+
+### Relevant Domain Model Excerpt
 **Show Request Aggregate:** Show Request creation
 
 ![Domain Model Excerpt](domain%20model%20excerpt.svg)
 
+### System Sequence Diagram
+
+![System Sequence Diagram](system%20sequence%20diagram.svg)
+
 
 ## 4. Design
 
-*In this sections, the team should present the solution design that was adopted to solve the requirement. This should include, at least, a diagram of the realization of the functionality (e.g., sequence diagram), a class diagram (presenting the classes that support the functionality), the identification and rational behind the applied design patterns and the specification of the main tests used to validade the functionality.*
+*This section outlines the solution design for implementing the Show Request registration functionality.*
 
 ### 4.1. Realization
 
-![a class diagram](class-diagram-01.svg "A Class Diagram")
+![Sequence Diagram](sequence%20diagram.svg)
+
 
 ### 4.3. Applied Patterns
 
