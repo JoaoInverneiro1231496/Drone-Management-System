@@ -7,7 +7,11 @@
 ## 2. Requirements
 
 
-**US 236** "As CRM Collaborator, I want to edit a show requests of a client. Only show requests without a proposal can be edited."
+"**US 236** As CRM Collaborator, I want to edit a show requests of a client. Only show requests without a proposal can be edited."
+
+**Client Specifications:**
+
+- None provided.
 
 **Acceptance Criteria:**
 
@@ -18,6 +22,9 @@
 - US236.3. A new history log entry must be created.
 
 **Dependencies/References:**
+
+- This user story depends on **US 230 - Show Request**, as there needs to exist show requests in the system in order to be possible to edit them.
+
 
 ## 3. Analysis
 

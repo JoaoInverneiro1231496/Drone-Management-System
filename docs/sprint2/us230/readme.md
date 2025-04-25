@@ -58,7 +58,8 @@ process of planning and producing costumized drone shows for costumers.*
 
 **Dependencies/References:**
 
-*Regarding this requirement we understand that it relates to...*
+- This user story depends on **US 210 - Authentication and authorization**, as the collaborator needs to be registered and authenticated in the system in order to be allowed to create the show request.
+
 
 ## 3. Analysis
 
