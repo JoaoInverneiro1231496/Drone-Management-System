@@ -37,8 +37,8 @@ public class AuthenticationCredentialHandler implements CredentialHandler {
 	private final Authenticator authenticationService = AuthzRegistry.authenticationService();
 
 	@Override
-	public boolean authenticated(String username, String password, Role onlyWithThis) {
-		return authenticationService.authenticate(username, password, onlyWithThis).isPresent();
+	public boolean authenticated(String email, String password, Role onlyWithThis) {
+		return authenticationService.authenticate(email, password, onlyWithThis).isPresent();
 	}
 
 }

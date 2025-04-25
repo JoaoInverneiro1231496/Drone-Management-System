@@ -48,7 +48,7 @@ public class ShodroneBootstrapper implements Action {
     private static final Logger LOGGER = LogManager.getLogger(ShodroneBootstrapper.class);
 
     private static final String POWERUSER_PWD = "poweruserA1";
-    private static final String POWERUSER = "poweruser";
+    private static final String POWERUSER = "poweruser@shodrone.com";
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final AuthenticationService authenticationService = AuthzRegistry.authenticationService();
@@ -77,8 +77,8 @@ public class ShodroneBootstrapper implements Action {
      */
     public static boolean registerPowerUser(final UserRepository userRepository) {
         final var userBuilder = UserBuilderHelper.builder();
-        userBuilder.withUsername(POWERUSER).withPassword(POWERUSER_PWD).withName("joe", "power")
-                .withEmail("joe@email.org").withRoles(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
+        userBuilder.withEmailAsUsername(POWERUSER).withPassword(POWERUSER_PWD).withEmail(POWERUSER).withName("joe", "power")
+                   .withRoles(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
         final var newUser = userBuilder.build();
 
         try {
