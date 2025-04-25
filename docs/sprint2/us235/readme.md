@@ -7,7 +7,7 @@
 
 ## 2. Requirements
 
-**US 235** "As CRM Manager or CRM Collaborator, I want to list all show requests of a client."
+"**US 235** As CRM Manager or CRM Collaborator, I want to list all show requests of a client."
 
 **Client Specifications:**
 
@@ -22,6 +22,9 @@
 - US235.3. The system must list all show requests associated with the selected client.
 
 **Dependencies/References:**
+
+- This user story depends on **US 230 - Show Request**, as there needs to exist show requests in the system associated with a costumer in order to list them.
+- This user story depends on **US 220 - Register a customer**, as the said customer needs to be registered in the system in order to have show requests associated with them.
 
 
 ## 3. Analysis
