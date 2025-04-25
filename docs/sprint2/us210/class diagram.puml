@@ -33,14 +33,6 @@
             + createSessionForUser(SystemUser) : Optional<UserSession>
         }
 
-        interface PasswordEncoder{
-            + matches(CharSequence, String) : boolean
-        }
-
-        class PlainTextEncoder{
-            + matches(CharSequence, String) : boolean
-        }
-
         class UserSession{
             + UserSession(SystemUser)
         }
@@ -62,6 +54,14 @@
                 + isActive() : boolean
                 + hasAny(Role...) : boolean
             }
+
+            interface PasswordEncoder{
+                        + matches(CharSequence, String) : boolean
+                    }
+
+                    class PasswordHasher{
+                        + matches(CharSequence, String) : boolean
+                    }
         }
     }
 
@@ -80,6 +80,6 @@
     AuthorizationService ..> UserSession
 
     PasswordEncoder <. SystemUser
-    PasswordEncoder <|.. PlainTextEncoder
+    PasswordEncoder <|.. PasswordHasher
 
 @enduml

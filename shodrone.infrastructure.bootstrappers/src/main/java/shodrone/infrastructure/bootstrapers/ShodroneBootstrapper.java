@@ -35,8 +35,8 @@ import eapli.framework.validations.Invariants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import shodrone.infrastructure.persistence.PersistenceContext;
-import shodrone.userManagement.ShodroneRoles;
-import shodrone.userManagement.UserBuilderHelper;
+import shodrone.userManagement.domain.ShodroneRoles;
+import shodrone.userManagement.domain.UserBuilderHelper;
 
 /**
  * Bootstrapping data. This class bootstraps Master/reference data of
