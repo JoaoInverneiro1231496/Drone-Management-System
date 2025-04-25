@@ -46,17 +46,22 @@
         }
     }
 
-    package domain.repositories{
-        interface UserRepository{
-            + ofIdentity(UserName) : Optional<SystemUser>
+    package domain
+    {
+        package repositories
+        {
+            interface UserRepository{
+                + ofIdentity(UserName) : Optional<SystemUser>
+            }
         }
-    }
 
-    package domain.model{
-        class SystemUser{
-            + passwordMatches(String, PasswordEncoder) : boolean
-            + isActive() : boolean
-            + hasAny(Role...) : boolean
+        package model
+        {
+            class SystemUser{
+                + passwordMatches(String, PasswordEncoder) : boolean
+                + isActive() : boolean
+                + hasAny(Role...) : boolean
+            }
         }
     }
 
