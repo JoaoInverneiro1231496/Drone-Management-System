@@ -1,0 +1,80 @@
+@startuml
+
+    package presentation
+    {
+        class LoginUI{}
+    }
+
+    package application
+    {
+        interface CredentialHandler{
+                    + authenticated(String, String, Role) : boolean
+        }
+
+        class AuthenticationCredentialHandler{
+            + AuthenticationCredentialHandler()
+            + authenticated(String, String, Role) : boolean
+        }
+
+        interface Authenticator{
+            + authenticate(String, String, Role...) : Optional<UserSession>
+        }
+
+        class AuthenticationService{
+            + authenticate(String, String, Role...) : Optional<UserSession>
+            + retrieveUser(String) : Optional<SystemUser>
+        }
+
+        class AuthzRegistry{
+            + authenticationService() : AuthenticationService
+        }
+
+        class AuthorizationService{
+            + createSessionForUser(SystemUser) : Optional<UserSession>
+        }
+
+        interface PasswordEncoder{
+            + matches(CharSequence, String) : boolean
+        }
+
+        class PlainTextEncoder{
+            + matches(CharSequence, String) : boolean
+        }
+
+        class UserSession{
+            + UserSession(SystemUser)
+        }
+    }
+
+    package domain.repositories{
+        interface UserRepository{
+            + ofIdentity(UserName) : Optional<SystemUser>
+        }
+    }
+
+    package domain.model{
+        class SystemUser{
+            + passwordMatches(String, PasswordEncoder) : boolean
+            + isActive() : boolean
+            + hasAny(Role...) : boolean
+        }
+    }
+
+    LoginUI .> CredentialHandler
+
+    CredentialHandler <|. AuthenticationCredentialHandler
+
+    AuthenticationCredentialHandler ..> AuthzRegistry
+    AuthenticationCredentialHandler ..> Authenticator
+
+    Authenticator <|.. AuthenticationService
+
+    AuthenticationService --> "1" UserRepository : "repo    "
+    AuthenticationService ...> SystemUser
+    AuthorizationService "1" <-  AuthenticationService : "   authz   "
+    AuthorizationService ..> UserSession
+
+    PasswordEncoder <. SystemUser
+    PasswordEncoder <|.. PlainTextEncoder
+
+@enduml

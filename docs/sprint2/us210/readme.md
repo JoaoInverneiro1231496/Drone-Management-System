@@ -34,13 +34,21 @@ The team analyzed the authentication requirements and decided to leverage the EA
 
 ![Domain Model Excerpt](domain%20model%20excerpt.svg)
 
+### System Sequence Diagram
+
+![System Sequence Diagram](system%20sequence%20diagram.svg)
+
 ## 4. Design
 
-*In this sections, the team should present the solution design that was adopted to solve the requirement. This should include, at least, a diagram of the realization of the functionality (e.g., sequence diagram), a class diagram (presenting the classes that support the functionality), the identification and rational behind the applied design patterns and the specification of the main tests used to validade the functionality.*
+Since the User Story does not specify a particular functionality, the Sequence Diagram and Class Diagram will instead illustrate the login functionality.
 
 ### 4.1. Realization
 
-![a class diagram](class-diagram-01.svg "A Class Diagram")
+![Sequence Diagram](sequence%20diagram.svg)
+
+### 4.2. Class Diagram
+
+![Class Diagram](class%20diagram.svg)
 
 ### 4.3. Applied Patterns
 
