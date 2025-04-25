@@ -10,7 +10,7 @@ categories and keywords defined when each figure was created.
 
 ## 2. Requirements
 
-"As CRM Collaborator, I want to search the figure catalogue by category and/or keyword. The search should ignore accents and shouldn’t be case sensitive"
+"**US 232** - As CRM Collaborator, I want to search the figure catalogue by category and/or keyword. The search should ignore accents and shouldn’t be case sensitive"
 
 The filters used in this search feature are two: category or keywords.
 
