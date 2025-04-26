@@ -21,9 +21,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package shodrone.userManagement;
+package shodrone.userManagement.domain;
 
-import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
 import eapli.framework.infrastructure.authz.domain.model.SystemUserBuilder;
 import eapli.framework.util.Utility;
 
@@ -39,7 +38,7 @@ public class UserBuilderHelper {
 	}
 
 	public static SystemUserBuilder builder() {
-		return new SystemUserBuilder(new ShodronePasswordPolicy(), new PlainTextEncoder());
+		return new SystemUserBuilder(new ShodronePasswordPolicy(), new PasswordHasher());
 	}
 
 }

@@ -35,7 +35,7 @@ import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 import shodrone.app.common.console.presentation.authz.MyUserMenu;
 import shodrone.infrastructure.Application;
-import shodrone.userManagement.ShodroneRoles;
+import shodrone.userManagement.domain.ShodroneRoles;
 
 /**
  * @author Paulo Gandra Sousa

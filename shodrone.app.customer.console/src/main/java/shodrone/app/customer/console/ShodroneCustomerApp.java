@@ -21,15 +21,15 @@
 package shodrone.app.customer.console;
 
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
 import eapli.framework.infrastructure.pubsub.EventDispatcher;
 import shodrone.app.common.console.ShodroneBaseApplication;
 import shodrone.app.common.console.presentation.authz.LoginUI;
 import shodrone.app.customer.console.presentation.MainMenu;
 import shodrone.infrastructure.authz.AuthenticationCredentialHandler;
 import shodrone.infrastructure.persistence.PersistenceContext;
-import shodrone.userManagement.ShodronePasswordPolicy;
-import shodrone.userManagement.ShodroneRoles;
+import shodrone.userManagement.domain.PasswordHasher;
+import shodrone.userManagement.domain.ShodronePasswordPolicy;
+import shodrone.userManagement.domain.ShodroneRoles;
 
 /**
  * @author Paulo Gandra Sousa
@@ -74,7 +74,7 @@ public class ShodroneCustomerApp extends ShodroneBaseApplication {
     @Override
     protected void configureAuthz() {
         AuthzRegistry.configure(PersistenceContext.repositories().users(), new ShodronePasswordPolicy(),
-                new PlainTextEncoder());
+                new PasswordHasher());
     }
 
     @SuppressWarnings("unchecked")

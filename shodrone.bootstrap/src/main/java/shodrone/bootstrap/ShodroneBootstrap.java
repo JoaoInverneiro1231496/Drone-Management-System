@@ -22,13 +22,13 @@ package shodrone.bootstrap;
 
 import eapli.framework.collections.util.ArrayPredicates;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
 import eapli.framework.infrastructure.pubsub.EventDispatcher;
 import eapli.framework.io.util.Console;
 import shodrone.app.common.console.ShodroneBaseApplication;
 import shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
 import shodrone.infrastructure.persistence.PersistenceContext;
-import shodrone.userManagement.ShodronePasswordPolicy;
+import shodrone.userManagement.domain.PasswordHasher;
+import shodrone.userManagement.domain.ShodronePasswordPolicy;
 
 /**
  * @author Paulo Gandra Sousa
@@ -83,7 +83,7 @@ public class ShodroneBootstrap extends ShodroneBaseApplication {
     @Override
     protected void configureAuthz() {
         AuthzRegistry.configure(PersistenceContext.repositories().users(), new ShodronePasswordPolicy(),
-                new PlainTextEncoder());
+                new PasswordHasher());
     }
 
     @SuppressWarnings("unchecked")
