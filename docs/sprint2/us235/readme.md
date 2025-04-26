@@ -15,7 +15,7 @@
 
 **Acceptance Criteria:**
 
-- US235.1. The system must allow the users to search and select a client. 
+- US235.1. The show request status information should be provided. 
 
 - US235.2. The list must be paginated or scrollable if the number of requests exceeds a set threshold.
 
@@ -29,6 +29,8 @@
 
 ## 3. Analysis
 
+### Relevant Domain Model Excerpt
+
 **Show Request Aggregate:** Show Request
 
 ![Domain Model Excerpt 1](domain%20model%20excerpt1.svg)
@@ -36,6 +38,10 @@
 **Customer Aggregate:** The customer associated to a show request
 
 ![Domain Model Excerpt 2](domain%20model%20excerpt2.svg)
+
+### System Sequence Diagram
+
+![System Sequence Diagram](system%20sequence%20diagram.svg)
 
 
 ## 4. Design
