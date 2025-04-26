@@ -1,0 +1,26 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator/Manager" as crm
+participant ":System" as sys
+
+activate crm
+
+    crm -> sys: Asks to list a customer's show requests
+    activate sys
+
+        sys --> crm: Requests data(customer's email)
+    deactivate sys
+
+    crm -> sys: Inserts data
+    activate sys
+
+        sys --> crm: List of show requests
+    deactivate sys
+deactivate crm
+
+@enduml
