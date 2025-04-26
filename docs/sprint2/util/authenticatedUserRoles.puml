@@ -1,0 +1,32 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+participant GenericClass as GC
+participant "AuthorizationService" as AUS <<service>>
+participant "userSession:UserSession" as US <<domain>>
+participant "systemUser:SystemUser" as SU <<domain>>
+
+activate GC
+
+    GC -> AUS : ensureAuthenticatedUserHasAnyOf(Roles)
+    activate AUS
+
+        AUS -> US : authenticatedUser()
+        activate US
+
+            US --> AUS : systemUser
+        deactivate US
+
+        AUS -> SU : hasAny(Roles)
+        activate SU
+
+            SU --> AUS : true/false
+        deactivate SU
+    deactivate AUS
+deactivate GC
+
+@enduml

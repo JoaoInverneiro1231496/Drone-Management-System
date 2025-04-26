@@ -1,0 +1,144 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Administrator" as ADMIN
+participant "RegisterUserUI" as UI <<presentation>>
+participant "RegisterUserController" as CTRL <<application>>
+participant "AuthzRegistry" as AR <<application>>
+participant "ShodroneRoles" as SR <<domain>>
+participant "UserManagementService" as UMS <<service>>
+participant "SystemUserBuilder" as SUB <<builder>>
+participant "CurrentTimeCalendars" as CTC <<service>>
+participant "Password" as PASS <<domain>>
+participant "PasswordPolicy" as PP <<service>>
+participant "PasswordEncoder" as PE <<service>>
+participant "systemUser:SystemUser" as SU <<domain>>
+database UserRepository as UR <<repository>>
+
+activate ADMIN
+
+    ADMIN -> UI : Ask to register a backoffice user
+    activate UI
+
+        UI -> CTRL** : create
+        activate CTRL
+
+            CTRL -> AR : authorizationService()
+            activate AR
+
+                AR --> CTRL : authorizationService
+            deactivate AR
+
+            CTRL -> AR : userService()
+            activate AR
+
+                AR --> CTRL : userManagementService
+            deactivate AR
+
+        deactivate CTRL
+
+        UI --> ADMIN : Ask for user information
+    deactivate UI
+
+    ADMIN -> UI : Insert firstName, lastName,\nemail and password
+    activate UI
+
+        UI -> CTRL : getRoleTypes()
+        activate CTRL
+
+            CTRL -> SR : nonCostumerValues()
+            activate SR
+
+                SR --> CTRL : roleTypes
+            deactivate SR
+
+            CTRL --> UI : roleTypes
+        deactivate CTRL
+
+        UI --> ADMIN : Show list of role types
+    deactivate UI
+
+    ADMIN -> UI : Select role type
+    activate UI
+
+        UI --> ADMIN : Show all data and request confirmation
+    deactivate UI
+
+    ADMIN -> UI : Confirms data
+    activate UI
+
+        UI -> CTRL : registerUser(firstName, lastName,\nemail, password, roles)
+        activate CTRL
+
+            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(AdminRole)
+            end group
+
+
+            CTRL -> CTC : now()
+            activate CTC
+
+                CTC --> CTRL : now
+            deactivate CTC
+
+            CTRL -> UMS : registerNewUser(email, password,\nfirstName, lastName, roles, now)
+            activate UMS
+
+                UMS -> SUB** : create(PasswordPolicy, PasswordEncoder)
+
+                UMS -> SUB : withEmailAsUsername(email)
+
+                UMS -> SUB : withPassword(password)
+                activate SUB
+
+                    SUB -> PASS : encodedAndValid(password, PasswordPolicy, PasswordEncoder)
+                    activate PASS
+
+                        PASS -> PP : isSatisfiedBy(password)
+                        activate PP
+
+                            PP --> PASS : true/false
+                        deactivate PP
+
+                        PASS -> PE : encode(password)
+                        activate PE
+
+                            PE --> PASS : encodedPassword
+                        deactivate PE
+
+                        PASS --> SUB : encodedPassword
+                    deactivate PASS
+                deactivate SUB
+
+                UMS -> SUB : withName(firstName, lastName)
+                UMS -> SUB : createdOn(now)
+                UMS -> SUB : withRoles(roles)
+
+                UMS -> SUB : build()
+                activate SUB
+
+                    SUB -> SU** : create(username, password, name, email, roles, now)
+
+                    SUB --> UMS : systemUser
+                deactivate SUB
+
+                UMS -> UR : save(systemUser)
+                activate UR
+
+                    UR --> UMS : systemUser
+                deactivate UR
+
+                UMS --> CTRL : systemUser
+            deactivate UMS
+
+            CTRL --> UI : true/false
+        deactivate CTRL
+
+        UI --> ADMIN : Display operation success
+    deactivate UI
+
+@enduml

@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Administrator" as ADMIN
+participant "RegisterUserUI" as UI <<presentation>>
+
+activate ADMIN
+
+    ADMIN -> UI : Ask to register a backoffice user
+    activate UI
+
+        UI --> ADMIN : Ask for user information
+    deactivate UI
+
+    ADMIN -> UI : Insert firstName, lastName,\nemail and password
+    activate UI
+
+        UI --> ADMIN : Show list of role types
+    deactivate UI
+
+    ADMIN -> UI : Select role type
+    activate UI
+
+        UI --> ADMIN : Show all data and request confirmation
+    deactivate UI
+
+    ADMIN -> UI : Confirms data
+    activate UI
+
+        UI --> ADMIN : Display operation success
+    deactivate UI
+
+@enduml

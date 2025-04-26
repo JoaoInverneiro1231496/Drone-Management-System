@@ -1,0 +1,145 @@
+@startuml
+
+    package presentation
+    {
+        class RegisterUserUI{}
+    }
+
+    package application
+    {
+        class RegisterUserController{
+            + RegisterUserController()
+            + getRoleTypes() : Role[]
+            + registerUser(String, String, String, String, Set<Role>) : boolean
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+            + userService() : UserManagementService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class UserSession{
+            + authenticatedUser() : SystemUser
+        }
+
+        class UserManagementService{
+            + registerNewUser(String, String, String, String, Set<Role>, Calendar)\n: SystemUser
+        }
+
+        class CurrentTimeCalendars{
+            + now() : Calendar
+        }
+
+        class SystemUserBuilder{
+            + SystemUserBuilder(PasswordPolicy, PasswordEncoder)
+            + withEmailAsUsername(String) : SystemUserBuilder
+            + withPassword(String) : SystemUserBuilder
+            + withName(String, String) : SystemUserBuilder
+            + createdOn(Calendar) : SystemUserBuilder
+            + withRoles(Set<Role>) : SystemUserBuilder
+            + build() : SystemUser
+        }
+    }
+
+    package domain
+    {
+        package model
+        {
+            class SystemUser{
+                + SystemUser(Username, Password, Name,\nEmailAddress, RoleSet, Calendar)
+                + hasAny(Role...) : boolean
+            }
+
+            class Password{
+                + encodedAndValid(String, PasswordPolicy, PasswordEncoder)\n: Optional<Password>
+            }
+
+            interface PasswordPolicy{
+                + isSatisfiedBy(String) : boolean
+            }
+
+            interface PasswordEncoder{
+                + encode(CharSequence) : String
+            }
+
+            class ShodronePasswordPolicy{
+                + isSatisfiedBy(String) : boolean
+            }
+
+            class PasswordHasher{
+                + encode(CharSequence) : String
+            }
+
+            class ShodroneRoles{
+                + nonCostumerValues() : Role[]
+            }
+        }
+
+        package repositories
+        {
+            interface UserRepository {
+                + save(SystemUser) : SystemUser
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaUserRepository{
+                    + save(SystemUser) : SystemUser
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryUserRepository{
+                    + save(SystemUser) : SystemUser
+                }
+            }
+        }
+    }
+
+    RegisterUserUI .> RegisterUserController
+
+    RegisterUserController ..> AuthzRegistry
+    RegisterUserController .> CurrentTimeCalendars
+    RegisterUserController ..> ShodroneRoles
+
+    RegisterUserController ..> AuthorizationService
+    RegisterUserController ..> UserManagementService
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+    AuthzRegistry --> "1" UserManagementService : userService
+
+
+    AuthorizationService --> "1" UserSession : theSession
+    AuthorizationService ..> SystemUser
+
+    UserSession --> "1" SystemUser : authenticatedUser
+
+    UserManagementService ..> SystemUserBuilder
+    UserManagementService --> "1" UserRepository : userRepository
+
+    SystemUserBuilder ..> SystemUser
+    SystemUserBuilder --> "1" Password : password
+    SystemUserBuilder --> "1" PasswordEncoder : encoder
+    SystemUserBuilder --> "1" PasswordPolicy : policy
+
+    Password ..> PasswordEncoder
+    Password ..> PasswordPolicy
+
+    PasswordEncoder <|.. PasswordHasher
+    PasswordPolicy <|.. ShodronePasswordPolicy
+
+    UserRepository <|.... InMemoryUserRepository
+    UserRepository <|... JpaUserRepository
+
+@enduml
