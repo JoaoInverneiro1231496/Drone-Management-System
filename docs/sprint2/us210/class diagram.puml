@@ -34,6 +34,9 @@
         }
 
         class UserSession{
+            - token : UUID
+            - startedOn : Calendar
+
             + UserSession(SystemUser)
         }
     }
@@ -90,7 +93,7 @@
     CredentialHandler <|. AuthenticationCredentialHandler
 
     AuthenticationCredentialHandler ..> AuthzRegistry
-    AuthenticationCredentialHandler ..> Authenticator
+    AuthenticationCredentialHandler --> "1" Authenticator : authenticationService
 
     AuthzRegistry --> "1" AuthenticationService : authenticationService
 
@@ -99,7 +102,9 @@
     AuthenticationService --> "1" UserRepository : repo
     AuthenticationService ...> SystemUser
     AuthorizationService " 1" <-  AuthenticationService : "   authz   "
-    AuthorizationService ..> UserSession
+    AuthorizationService --> "1" UserSession : theSession
+
+    UserSession --> "1" SystemUser : authenticatedUser
 
     AuthenticationService --> "1" PasswordEncoder : encoder
 
