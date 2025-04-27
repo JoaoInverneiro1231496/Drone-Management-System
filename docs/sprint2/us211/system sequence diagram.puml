@@ -6,7 +6,7 @@ skinparam shadowing false
 autonumber
 
 actor "Administrator" as ADMIN
-participant "RegisterUserUI" as UI <<presentation>>
+participant "System" as UI
 
 activate ADMIN
 

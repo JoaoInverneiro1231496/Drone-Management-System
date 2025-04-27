@@ -6,7 +6,7 @@ skinparam shadowing false
 autonumber
 
 actor "User" as U
-participant "LoginUI" as UI <<presentation>>
+participant "System" as UI
 
 activate U
 
