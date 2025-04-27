@@ -30,9 +30,16 @@
 
 *Allowing edits on show requests is critical for flexibility, but permitting changes after proposal generation would risk inconsistencies between what was requested and what was proposed.*
 
+### Relevant Domain Model Excerpt
+
 **Show Request Aggregate:** Edits on a Show Request
 
 ![Domain Model Excerpt](domain%20model%20excerpt.svg)
+
+### System Sequence Diagram
+
+![System Sequence Diagram](system%20sequence%20diagram.svg)
+
 
 ## 4. Design
 

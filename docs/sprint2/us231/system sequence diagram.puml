@@ -1,0 +1,38 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM \nCollaborator" as CRMCol
+participant ":System" as SYS
+
+activate CRMCol
+
+    CRMCol -> SYS: Ask to list the selectable public catalog
+    activate SYS
+
+        SYS --> CRMCol: Shows the selectable public catalog
+    deactivate SYS
+
+
+    loop while (choice != 0)
+
+        CRMCol -> SYS : Selects a figure
+        activate SYS
+
+    end
+
+
+        SYS --> CRMCol: Asks for confirmation
+    deactivate SYS
+
+    CRMCol -> SYS: Confirms the chosen figures
+    activate SYS
+
+        SYS --> CRMCol: Shows success message
+    deactivate SYS
+
+deactivate CRMCol
+@enduml
