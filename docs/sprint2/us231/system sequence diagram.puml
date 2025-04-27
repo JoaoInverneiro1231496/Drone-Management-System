@@ -6,33 +6,33 @@ skinparam shadowing false
 autonumber
 
 actor "CRM \nCollaborator" as CRMCol
-participant ":CatalogUI" as UI
+participant ":System" as SYS
 
 activate CRMCol
 
-    CRMCol -> UI: Ask to list the selectable public catalog
-    activate UI
+    CRMCol -> SYS: Ask to list the selectable public catalog
+    activate SYS
 
-        UI --> CRMCol: Shows the selectable public catalog
-    deactivate UI
+        SYS --> CRMCol: Shows the selectable public catalog
+    deactivate SYS
 
 
     loop while (choice != 0)
 
-        CRMCol -> UI : Selects a figure
-        activate UI
+        CRMCol -> SYS : Selects a figure
+        activate SYS
 
     end
 
 
-        UI --> CRMCol: Asks for confirmation
-    deactivate UI
+        SYS --> CRMCol: Asks for confirmation
+    deactivate SYS
 
-    CRMCol -> UI: Confirms the chosen figures
-    activate UI
+    CRMCol -> SYS: Confirms the chosen figures
+    activate SYS
 
-        UI --> CRMCol: Shows success message
-    deactivate UI
+        SYS --> CRMCol: Shows success message
+    deactivate SYS
 
 deactivate CRMCol
 @enduml
