@@ -82,7 +82,7 @@ process of planning and producing costumized drone shows for costumers.*
 
 ### 4.1. Realization
 
-![Sequence Diagram](sequence%20diagram.svg)
+![Sequence Diagram](sequence%20diagram.svg) 
 
 
 ### 4.3. Applied Patterns

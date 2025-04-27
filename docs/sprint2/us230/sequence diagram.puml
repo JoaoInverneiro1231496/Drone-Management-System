@@ -6,13 +6,12 @@ skinparam shadowing false
 autonumber
 
 actor "CRM\nCollaborator" as col
-participant "ShowRequestUI" as UI
-participant "ShowRequestController" as controller
-participant "AuthorizationService" as AS <<service>>
+participant "ShowRequestUI" as UI <<presentation>>
+participant "ShowRequestController" as controller <<application>>
 participant "PersistenceContext" as PS
 participant "RepositoryFactory" as RF
 database "ShowRequestRepository" as SRR <<repository>>
-participant "ShowRequest" as SR
+participant "ShowRequest" as SR <<domain>>
 
 
 activate col
@@ -23,11 +22,9 @@ activate col
         UI -> controller**: create
         activate controller
 
-            controller -> AS: checkUserPermissions(CRMCOLLABORATOR)
-            activate AS
-
-                AS --> controller: checkedUser
-            deactivate AS
+            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                controller -> controller: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+            end
 
             controller -> PS: repositories()
             activate PS
@@ -37,8 +34,11 @@ activate col
 
                     RF -> SRR: create()
                     activate SRR
+
+                        SRR --> RF
                     deactivate SRR
 
+                    RF --> PS
                 deactivate RF
 
                 PS --> controller: ShowRequestRepository
