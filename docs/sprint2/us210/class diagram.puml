@@ -8,7 +8,7 @@
     package application
     {
         interface CredentialHandler{
-                    + authenticated(String, String, Role) : boolean
+            + authenticated(String, String, Role) : boolean
         }
 
         class AuthenticationCredentialHandler{
@@ -56,12 +56,32 @@
             }
 
             interface PasswordEncoder{
-                        + matches(CharSequence, String) : boolean
-                    }
+                + matches(CharSequence, String) : boolean
+            }
 
-                    class PasswordHasher{
-                        + matches(CharSequence, String) : boolean
-                    }
+            class PasswordHasher{
+                + matches(CharSequence, String) : boolean
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaUserRepository{
+                    + ofIdentity(UserName) : Optional<SystemUser>
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryUserRepository{
+                    + ofIdentity(UserName) : Optional<SystemUser>
+                }
+            }
         }
     }
 
@@ -72,14 +92,21 @@
     AuthenticationCredentialHandler ..> AuthzRegistry
     AuthenticationCredentialHandler ..> Authenticator
 
+    AuthzRegistry --> "1" AuthenticationService : authenticationService
+
     Authenticator <|.. AuthenticationService
 
-    AuthenticationService --> "1" UserRepository : "repo    "
+    AuthenticationService --> "1" UserRepository : repo
     AuthenticationService ...> SystemUser
-    AuthorizationService "1" <-  AuthenticationService : "   authz   "
+    AuthorizationService " 1" <-  AuthenticationService : "   authz   "
     AuthorizationService ..> UserSession
+
+    AuthenticationService --> "1" PasswordEncoder : encoder
 
     PasswordEncoder <. SystemUser
     PasswordEncoder <|.. PasswordHasher
+
+    UserRepository <|... InMemoryUserRepository
+    UserRepository <|... JpaUserRepository
 
 @enduml
