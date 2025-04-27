@@ -1,0 +1,110 @@
+@startuml
+
+    package presentation
+    {
+        class UpdateUserStatusUI{}
+    }
+
+    package application
+    {
+        class UpdateUserStatusController{
+            + deactiveUsers() : Iterable<SystemUser>
+            + activeUsers() : Iterable<SystemUser>
+            + activateUser(systemUser) : boolean
+            + deactivateUser(systemUser) : boolean
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+            + userService() : UserManagementService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class UserSession{
+            + authenticatedUser() : SystemUser
+        }
+
+        class UserManagementService{
+            + deactiveUsers() : Iterable<SystemUser>
+            + activeUsers() : Iterable<SystemUser>
+            + activateUser(systemUser) : SystemUser
+            + deactivateUser(systemUser) : SystemUser
+        }
+
+        class CurrentTimeCalendars{
+            + now() : Calendar
+        }
+    }
+
+    package domain
+    {
+        package model
+        {
+            class SystemUser{
+                - active : boolean
+                - roles : RoleSet
+
+                + hasAny(Role...) : boolean
+                + activate() : void
+                + deactivate(Calendar) : void
+            }
+        }
+
+        package repositories
+        {
+            interface UserRepository {
+                + findByActive(boolean) : Iterable<SystemUser>
+                + save(SystemUser) : SystemUser
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaUserRepository{
+                    + findByActive(boolean) : Iterable<SystemUser>
+                    + save(SystemUser) : SystemUser
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryUserRepository{
+                    + findByActive(boolean) : Iterable<SystemUser>
+                    + save(SystemUser) : SystemUser
+                }
+            }
+        }
+    }
+
+    UpdateUserStatusUI .> UpdateUserStatusController
+
+    UpdateUserStatusController ..> AuthzRegistry
+
+    UpdateUserStatusController --> "1" AuthorizationService : authz
+    UpdateUserStatusController --> "1" UserManagementService : userSvc
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+    AuthzRegistry --> "1" UserManagementService : userService
+
+    CurrentTimeCalendars <. UserManagementService
+
+    UserManagementService --> "1" UserRepository : userRepository
+    UserManagementService ..> SystemUser
+
+    AuthorizationService -> "1" UserSession : theSession
+    AuthorizationService ..> SystemUser
+
+    UserSession --> "1" SystemUser : authenticatedUser
+
+    UserRepository <|.. InMemoryUserRepository
+    UserRepository <|.. JpaUserRepository
+
+@enduml

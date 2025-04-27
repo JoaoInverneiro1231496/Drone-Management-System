@@ -1,0 +1,168 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Administrator" as ADMIN
+participant "UpdateUserStatusUI" as UI <<presentation>>
+participant "UpdateUserStatusController" as CTRL <<application>>
+participant "AuthzRegistry" as AR <<application>>
+participant "UserManagementService" as UMS <<service>>
+participant "CurrentTimeCalendars" as CTC <<service>>
+participant "systemUser:SystemUser" as SU <<domain>>
+database UserRepository as UR <<repository>>
+
+activate ADMIN
+
+    ADMIN -> UI : Ask to enable or disable a user
+    activate UI
+
+        UI -> CTRL** : create
+        activate CTRL
+
+            CTRL -> AR : authorizationService()
+            activate AR
+
+                AR --> CTRL : authorizationService
+            deactivate AR
+
+            CTRL -> AR : userService()
+            activate AR
+
+                AR --> CTRL : userManagementService
+            deactivate AR
+
+        deactivate CTRL
+
+        UI --> ADMIN : Ask for the type of action
+    deactivate UI
+
+    ADMIN -> UI : Select type of action
+    activate UI
+
+        alt if activating
+
+            UI -> CTRL : deactiveUsers()
+            activate CTRL
+
+                group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(AdminRole)
+                end group
+
+                CTRL -> UMS : deactivatedUsers()
+                activate UMS
+
+                    UMS -> UR : findByActive(false)
+                    activate UR
+
+                        UR --> UMS : deactivatedUsers
+                    deactivate UR
+
+                    UMS --> CTRL : deactivatedUsers
+                deactivate UMS
+
+                CTRL --> UI : users
+            deactivate CTRL
+
+        else if deactivating
+
+            UI -> CTRL : activeUsers()
+            activate CTRL
+
+                group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(AdminRole)
+                end group
+
+                CTRL -> UMS : activeUsers()
+                activate UMS
+
+                    UMS -> UR : findByActive(true)
+                    activate UR
+
+                        UR --> UMS : activeUsers
+                    deactivate UR
+
+                    UMS --> CTRL : activeUsers
+                deactivate UMS
+
+                CTRL --> UI : users
+            deactivate CTRL
+
+        end alt
+
+loop option != 0
+
+        UI --> ADMIN : Show all users
+    deactivate UI
+
+    ADMIN -> UI : Select user
+    activate UI
+
+        alt if activating
+
+            UI -> CTRL : activateUser(systemUser)
+            activate CTRL
+
+                group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(AdminRole)
+                end group
+
+
+                CTRL -> UMS : activateUser(systemUser)
+                activate UMS
+
+                    UMS -> SU : activate()
+
+                    UMS -> UR : save(systemUser)
+                    activate UR
+
+                        UR --> UMS : systemUser
+                    deactivate UR
+
+                    UMS --> CTRL : systemUser
+                deactivate UMS
+
+                CTRL --> UI : true/false
+            deactivate CTRL
+
+        else if deactivating
+
+            UI -> CTRL : deactivateUser(systemUser)
+            activate CTRL
+
+                group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(AdminRole)
+                end group
+
+                CTRL -> UMS : deactivateUser(systemUser)
+                activate UMS
+
+                    UMS -> CTC : now()
+                    activate CTC
+
+                        CTC --> UMS : now
+                    deactivate CTC
+
+                    UMS -> SU : deactivate(now)
+
+                    UMS -> UR : save(systemUser)
+                    activate UR
+
+                        UR --> UMS : systemUser
+                    deactivate UR
+
+                    UMS --> CTRL : systemUser
+                deactivate UMS
+
+                CTRL --> UI : true/false
+            deactivate CTRL
+
+        end alt
+
+        UI --> ADMIN : Display operation success
+    deactivate UI
+end loop
+
+@enduml

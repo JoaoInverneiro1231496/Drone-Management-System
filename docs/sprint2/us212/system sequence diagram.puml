@@ -1,0 +1,34 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Administrator" as ADMIN
+participant "System" as UI
+
+activate ADMIN
+
+    ADMIN -> UI : Ask to enable or disable a user
+    activate UI
+
+        UI --> ADMIN : Ask for the type of action
+    deactivate UI
+
+    ADMIN -> UI : Select type of action
+    activate UI
+
+loop option != 0
+
+        UI --> ADMIN : Show all users
+    deactivate UI
+
+    ADMIN -> UI : Select user
+    activate UI
+
+        UI --> ADMIN : Display operation success
+    deactivate UI
+end loop
+
+@enduml
