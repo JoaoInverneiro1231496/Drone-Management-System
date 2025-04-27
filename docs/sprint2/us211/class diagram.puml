@@ -35,6 +35,12 @@
         }
 
         class SystemUserBuilder{
+            - username : Username
+            - name : Name
+            - email : EmailAddress
+            - createdOn : Calendar
+            - roles : RoleSet
+
             + SystemUserBuilder(PasswordPolicy, PasswordEncoder)
             + withEmailAsUsername(String) : SystemUserBuilder
             + withPassword(String) : SystemUserBuilder
@@ -50,11 +56,20 @@
         package model
         {
             class SystemUser{
+                - username : Username
+                - name : Name
+                - email : EmailAddress
+                - createdOn : Calendar
+                - roles : RoleSet
+                - active : boolean
+
                 + SystemUser(Username, Password, Name,\nEmailAddress, RoleSet, Calendar)
                 + hasAny(Role...) : boolean
             }
 
             class Password{
+                - value : String
+
                 + encodedAndValid(String, PasswordPolicy, PasswordEncoder)\n: Optional<Password>
             }
 
@@ -113,8 +128,8 @@
     RegisterUserController .> CurrentTimeCalendars
     RegisterUserController ..> ShodroneRoles
 
-    RegisterUserController ..> AuthorizationService
-    RegisterUserController ..> UserManagementService
+    RegisterUserController --> "1" AuthorizationService : authz
+    RegisterUserController --> "1" UserManagementService : userSvc
 
     AuthzRegistry --> "1" AuthorizationService : authorizationSvc
     AuthzRegistry --> "1" UserManagementService : userService
@@ -126,7 +141,7 @@
     UserSession --> "1" SystemUser : authenticatedUser
 
     UserManagementService ..> SystemUserBuilder
-    UserManagementService --> "1" UserRepository : userRepository
+    UserManagementService --> "1" UserRepository : \n\n\n\n\n\n\n\n\n\n\n\n\n\nuserRepository
 
     SystemUserBuilder ..> SystemUser
     SystemUserBuilder --> "1" Password : password
@@ -135,6 +150,8 @@
 
     Password ..> PasswordEncoder
     Password ..> PasswordPolicy
+
+    Password "1" <- SystemUser : password
 
     PasswordEncoder <|.. PasswordHasher
     PasswordPolicy <|.. ShodronePasswordPolicy

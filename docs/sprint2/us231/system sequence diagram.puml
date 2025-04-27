@@ -1,0 +1,38 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM \nCollaborator" as CRMCol
+participant ":CatalogUI" as UI
+
+activate CRMCol
+
+    CRMCol -> UI: Ask to list the selectable public catalog
+    activate UI
+
+        UI --> CRMCol: Shows the selectable public catalog
+    deactivate UI
+
+
+    loop while (choice != 0)
+
+        CRMCol -> UI : Selects a figure
+        activate UI
+
+    end
+
+
+        UI --> CRMCol: Asks for confirmation
+    deactivate UI
+
+    CRMCol -> UI: Confirms the chosen figures
+    activate UI
+
+        UI --> CRMCol: Shows success message
+    deactivate UI
+
+deactivate CRMCol
+@enduml
