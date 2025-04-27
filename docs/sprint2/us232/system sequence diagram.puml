@@ -1,0 +1,60 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM \nCollaborator" as CRMCol
+participant ":System" as SYS
+
+activate CRMCol
+
+    CRMCol -> SYS: Ask to list the selectable public catalog
+    activate SYS
+
+        SYS --> CRMCol: Asks method to search
+    deactivate SYS
+
+    CRMCol -> SYS: Chooses search method
+        activate SYS
+
+    alt option = keyword
+
+    SYS --> CRMCol: Asks for a keyword
+
+    CRMCol -> SYS: Gives a keyword
+
+    else option = category
+
+    SYS --> CRMCol: Asks for a category from the category list
+
+    CRMCol -> SYS: Chooses a category
+
+    end
+
+
+    SYS --> CRMCol: Shows the selectable public catalog (with the chosen\n keyword/category)
+    deactivate SYS
+
+    loop while option != 0
+
+        CRMCol -> SYS : Selects a figure
+    activate SYS
+
+    SYS -> SYS: keep figureID
+
+    end loop
+
+    SYS --> CRMCol: Asks for confirmation
+    deactivate SYS
+
+    CRMCol -> SYS: Confirms the chosen figures
+    activate SYS
+
+        SYS --> CRMCol: Shows success message
+    deactivate SYS
+
+
+deactivate CRMCol
+@enduml
