@@ -59,9 +59,13 @@ The figures presented in this catalog are already designed, tested, and stored i
 
 This feature supports show proposal generation by giving CRM Collaborators a selectable catalog showing figure's information.
 
-**Figure Aggregate**
+### Figure Aggregate - Domain Model Excerpt
 
 ![Domain Model](domain%20model.svg)
+
+### System Sequence Diagram
+
+![System Sequence Diagram](system%20sequence%20diagram.svg)
 
 ## 4. Design
 
