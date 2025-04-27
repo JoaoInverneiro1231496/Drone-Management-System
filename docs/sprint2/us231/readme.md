@@ -27,17 +27,9 @@ The figures presented in this catalog are already designed, tested, and stored i
 
 - US231.2 - The catalog shows, for each figure:
 
-  - Figure Code
-
   -  Name
 
   - Description
-
-  - Type: Static/Dynamic
-
-  - Number of drones **(???????)**
-
-  - Designer name **(???????)**
 
   - Keywords
 
