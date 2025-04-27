@@ -1,0 +1,72 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Administrator" as ADMIN
+participant "ListUsersUI" as UI <<presentation>>
+participant "ListUsersController" as CTRL <<application>>
+participant "AuthzRegistry" as AR <<application>>
+participant "UserManagementService" as UMS <<service>>
+participant "systemUser:SystemUser" as SU <<domain>>
+database UserRepository as UR <<repository>>
+
+activate ADMIN
+
+    ADMIN -> UI : Ask to list all backoffice users
+    activate UI
+
+        UI -> CTRL** : create
+        activate CTRL
+
+            CTRL -> AR : authorizationService()
+            activate AR
+
+                AR --> CTRL : authorizationService
+            deactivate AR
+
+            CTRL -> AR : userService()
+            activate AR
+
+                AR --> CTRL : userManagementService
+            deactivate AR
+
+        deactivate CTRL
+
+        UI -> CTRL : backofficeUsers()
+        activate CTRL
+            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(AdminRole)
+            end group
+
+            CTRL -> UMS : allUsers()
+            activate UMS
+
+                UMS -> UR : findAll()
+                activate UR
+
+                    UR --> UMS : systemUsers
+                deactivate UR
+
+                UMS --> CTRL : systemUsers
+            deactivate UMS
+
+            loop for each systemUser
+
+                CTRL -> SU : roleTypes()
+                activate SU
+
+                    SU --> CTRL : roleTypes
+                deactivate SU
+
+            end loop
+
+            CTRL --> UI : backofficeUsers
+        deactivate CTRL
+
+        UI --> ADMIN : Show all backoffice users
+    deactivate UI
+
+@enduml

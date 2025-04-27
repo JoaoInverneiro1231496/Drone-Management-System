@@ -1,0 +1,93 @@
+@startuml
+
+    package presentation
+    {
+        class ListUsersUI{}
+    }
+
+    package application
+    {
+        class ListUsersController{
+            + backofficeUsers() : Iterable<SystemUser>
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+            + userService() : UserManagementService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class UserSession{
+            + authenticatedUser() : SystemUser
+        }
+
+        class UserManagementService{
+            + allUsers() : Iterable<SystemUser>
+        }
+    }
+
+    package domain
+    {
+        package model
+        {
+            class SystemUser{
+                - roles : RoleSet
+
+                + hasAny(Role...) : boolean
+                + roleTypes() : Collection<Role>
+            }
+        }
+
+        package repositories
+        {
+            interface UserRepository {
+                + findAll() : Iterable<SystemUser>
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaUserRepository{
+                    + findAll() : Iterable<SystemUser>
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryUserRepository{
+                    + findAll() : Iterable<SystemUser>
+                }
+            }
+        }
+    }
+
+    ListUsersUI .> ListUsersController
+
+    ListUsersController ..> AuthzRegistry
+    ListUsersController --> "1" AuthorizationService : authz
+    ListUsersController --> "1" UserManagementService : userSvc
+
+    ListUsersController ..> SystemUser
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+    AuthzRegistry --> "1" UserManagementService : userService
+
+    UserManagementService --> "1" UserRepository : userRepository
+
+    AuthorizationService --> "1" UserSession : theSession
+    AuthorizationService ..> SystemUser
+
+    UserSession --> "1" SystemUser : authenticatedUser
+
+    UserRepository <|.. InMemoryUserRepository
+    UserRepository <|.. JpaUserRepository
+
+@enduml

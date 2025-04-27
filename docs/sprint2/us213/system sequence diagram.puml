@@ -1,0 +1,19 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Administrator" as ADMIN
+participant "System" as UI
+
+activate ADMIN
+
+    ADMIN -> UI : Ask to list all backoffice users
+    activate UI
+
+        UI --> ADMIN : Show all backoffice users
+    deactivate UI
+
+@enduml
