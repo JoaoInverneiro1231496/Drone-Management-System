@@ -1,0 +1,73 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\n Collaborator/Manager" as crm
+participant "ListShowRequestUI" as UI
+participant "ListShowRequestController" as controller
+participant "AuthorizationService" as AS <<service>>
+participant "PersistanceContext" as PC
+participant "RepositoryFactory" as RF
+database "ShowRequestRepository" as SRR <<repository>>
+
+activate crm
+
+    crm -> UI: Asks to list show requests
+    activate UI
+
+        UI -> controller**: create
+        activate controller
+
+            controller -> AS: checkUserPermissions(CRMCOLLABORATOR)
+            activate AS
+
+                AS --> controller: checkedUser
+            deactivate AS
+
+            controller --> UI
+        deactivate controller
+
+        UI --> crm: Requests data(Customer's email)
+    deactivate UI
+
+    crm -> UI: Inserts data
+    activate UI
+
+        UI -> controller: listCustomerShowRequests(Customer's email)
+        activate controller
+
+            controller -> PC: repositories()
+            activate PC
+
+                PC -> RF: create()
+                activate RF
+
+                    RF -> SRR: create()
+                    activate SRR
+
+                        SRR --> RF
+                    deactivate SRR
+
+                    RF --> PC
+                deactivate RF
+
+                PC --> controller
+            deactivate PC
+
+            controller -> SRR: list = listShowRequestsByCustomer(Customer's email)
+            activate SRR
+
+                SRR --> controller
+            deactivate SRR
+
+            controller --> UI: list
+        deactivate controller
+
+        UI --> crm: Show list of show requests
+    deactivate UI
+deactivate crm
+
+@enduml
