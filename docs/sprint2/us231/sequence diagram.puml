@@ -1,0 +1,147 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM \nCollaborator" as CRMCol
+participant ":CatalogUI" as UI <<presentation>>
+participant "CatalogController" as CTRL <<application>>
+participant "PersistenceContext" as PS
+participant "RepositoryFactory" as RF
+database FigureRepository as FR <<repository>>
+participant Figure as Fig <<domain>>
+participant "eapli.framework.presentation.console::SelectWidget" as SELECT <<presentation>>
+participant "Console" as CNS
+
+activate CRMCol
+
+    CRMCol -> UI: Ask to list the selectable public catalog
+    activate UI
+
+    UI -> CTRL** : create
+    activate CTRL
+
+    group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+        CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+    end group
+
+        CTRL -> PS: repositories()
+        activate PS
+
+            PS -> RF: create()
+            activate RF
+
+                RF -> FR: create()
+                activate FR
+                deactivate FR
+
+            deactivate RF
+
+            PS --> CTRL: ShowRequestRepository
+        deactivate PS
+    deactivate CTRL
+
+
+    UI -> CTRL : getPublicCatalog()
+    activate CTRL
+    deactivate UI
+
+
+    CTRL -> FR : getPublicCatalog()
+    activate FR
+
+
+    loop for each Figure
+
+        FR -> Fig : getExclusivityStatus()
+        activate Fig
+
+        Fig --> FR : exclusivityStatus
+        deactivate Fig
+
+        alt if exclusivityStatus = "Public"
+
+            FR -> Fig : getStatus()
+            activate Fig
+
+            Fig --> FR : status
+            deactivate Fig
+
+            alt if status = "Active"
+                FR -> FR : add Figure to result list
+            else else
+                FR -> FR : skip Figure
+            end
+
+        else else
+            FR -> FR : skip Figure
+        end
+
+    end
+
+    FR --> CTRL: publicAndActiveFigureList
+    deactivate FR
+
+
+    CTRL -> SELECT**: new SelectWidget(titleString, figureList)
+    activate SELECT
+    deactivate CTRL
+
+    SELECT -> SELECT: show()
+    activate SELECT
+
+
+
+
+        SELECT --> CRMCol: Shows the selectable public catalog
+    deactivate UI
+
+
+    loop while (choice != 0)
+
+        CRMCol -> SELECT : Selects a figure
+
+        SELECT -> CNS : option = Console.readOption();
+        activate CNS
+
+        deactivate CNS
+        deactivate SELECT
+        deactivate SELECT
+
+        CTRL -> SELECT : selectedElement()
+
+        activate CTRL
+        activate SELECT
+
+        SELECT -> SELECT : fromIndex()
+        activate SELECT
+
+        SELECT --> SELECT : figure
+        deactivate SELECT
+
+
+
+        SELECT --> CTRL : selectedElement
+        deactivate SELECT
+
+
+    end
+
+    CTRL --> UI: selectedFiguresList
+    deactivate CTRL
+    activate UI
+
+
+    UI --> CRMCol: Asks for confirmation
+    deactivate UI
+
+    CRMCol -> UI: Confirms the chosen figures
+    activate UI
+
+        UI --> CRMCol: Shows success message
+    deactivate UI
+
+deactivate CRMCol
+@enduml
