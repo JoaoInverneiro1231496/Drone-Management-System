@@ -1,0 +1,50 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Show \nDesigner" as SD
+participant ":System" as SYS
+
+activate SD
+
+    SD -> SYS: Ask to create a figure
+    activate SYS
+
+        SYS --> SD: Asks for data (name, description, exclusivity,\n keywords, clientID)
+    deactivate SYS
+
+    SD -> SYS : Gives data
+    activate SYS
+
+    alt exclusivity = private
+
+    SYS --> SD : Asks for an exclusivity period date
+
+    SD -> SYS : Gives an exclusivity period date
+
+    end
+
+
+     SYS --> SD: Shows category list
+     deactivate SYS
+
+     SD -> SYS : Chooses category
+    activate SYS
+
+    SYS --> SD: Asks for confirmation of the given data
+    deactivate SYS
+
+    SD -> SYS: Confirms data
+    activate SYS
+
+        SYS --> SD: Shows success message
+    deactivate SYS
+
+
+deactivate SD
+
+
+@enduml

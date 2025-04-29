@@ -48,11 +48,19 @@ This feature supports show proposal generation by giving CRM Collaborators a sel
 
 ![Domain Model](domain%20model.svg)
 
+### System Sequence Diagram
+
+![System Sequence Diagram](system%20sequence%20diagram.svg)
+
 ## 4. Design
 
-*In this sections, the team should present the solution design that was adopted to solve the requirement. This should include, at least, a diagram of the realization of the functionality (e.g., sequence diagram), a class diagram (presenting the classes that support the functionality), the identification and rational behind the applied design patterns and the specification of the main tests used to validade the functionality.*
+The team decided to use the EAPLI framework to create a selectable menu: ListWidget and SelectWidget.
+
+The sequence diagram below shows how the solution for this user story is intended to be implemented.
 
 ### 4.1. Realization
+
+![Sequence Diagram](sequence%20diagram.svg)
 
 ![a class diagram](class-diagram-01.svg "A Class Diagram")
 

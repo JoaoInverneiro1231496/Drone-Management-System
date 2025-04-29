@@ -1,0 +1,235 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM \nCollaborator" as CRMCol
+participant ":CatalogUI" as UI <<presentation>>
+participant "CatalogController" as CTRL <<application>>
+participant "PersistenceContext" as PS
+participant "RepositoryFactory" as RF
+database FigureRepository as FR <<repository>>
+database CategoryRepository as CR <<repository>>
+participant Figure as Fig <<domain>>
+
+activate CRMCol
+
+    CRMCol -> UI: Ask to list the selectable public catalog
+    activate UI
+
+    UI -> CTRL** : create
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF: create()
+                activate RF
+
+                    RF -> FR: create()
+                    activate FR
+                    deactivate FR
+
+                deactivate RF
+
+                PS --> CTRL: FigureRepository
+
+
+                PS -> RF: create()
+                activate RF
+
+                    RF -> CR: create()
+                    activate CR
+                    deactivate CR
+
+                deactivate RF
+
+                PS --> CTRL: FigureRepository
+            deactivate PS
+
+        deactivate CTRL
+
+        UI --> CRMCol: Asks method to search
+    deactivate UI
+
+    CRMCol -> UI: Chooses search method
+        activate UI
+
+    alt option = keyword
+
+    UI --> CRMCol: Asks for a keyword
+
+    CRMCol -> UI: Gives a keyword
+
+
+    UI -> CTRL: getPublicCatalogWithKeyword(keyword)
+    activate CTRL
+
+    group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+        CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+    end group
+
+    CTRL -> FR : getPublicCatalogWithKeyword(keyword)
+        activate FR
+
+
+        loop for each Figure
+
+            FR -> Fig : getKeywords()
+            activate Fig
+
+            Fig --> FR : keywordList
+            deactivate Fig
+
+            alt if keywordList.has(keyword)
+
+            FR -> Fig : getExclusivityStatus()
+            activate Fig
+
+            Fig --> FR : exclusivityStatus
+            deactivate Fig
+
+
+            alt if exclusivityStatus = "Public"
+
+                FR -> Fig : getStatus()
+                activate Fig
+
+                Fig --> FR : status
+                deactivate Fig
+
+                alt if status = "Active"
+                    FR -> FR : add Figure to result list
+                else else
+                    FR -> FR : skip Figure
+                end
+
+            else else
+                FR -> FR : skip Figure
+            end
+
+            else else
+
+            FR -> FR : skip Figure
+
+            end
+
+        end
+
+        FR --> CTRL: figureList
+        deactivate FR
+
+        CTRL --> UI: figureList
+        deactivate CTRL
+
+    else option = category
+
+    UI -> CTRL: getCategoryList()
+    activate CTRL
+
+        CTRL -> CR: getCategoryList()
+        activate CR
+
+        CR --> CTRL: categoryList()
+        deactivate CR
+
+        CTRL --> UI: categoryList()
+        deactivate CTRL
+
+
+    UI -> CRMCol: Asks for a category from the category list
+
+
+    CRMCol -> UI: Chooses a category
+
+    UI -> CTRL: getPublicCatalogWithCategory(chosenCategory)
+    activate CTRL
+
+    group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+        CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+    end group
+
+    CTRL -> FR : getPublicCatalogWithCategory(chosenCategory)
+        activate FR
+
+
+    loop for each Figure
+
+                FR -> Fig : getCategory()
+                activate Fig
+
+                Fig --> FR : category
+                deactivate Fig
+
+                alt if category = chosenCategory
+
+                FR -> Fig : getExclusivityStatus()
+                activate Fig
+
+                Fig --> FR : exclusivityStatus
+                deactivate Fig
+
+
+                alt if exclusivityStatus = "Public"
+
+                    FR -> Fig : getStatus()
+                    activate Fig
+
+                    Fig --> FR : status
+                    deactivate Fig
+
+                    alt if status = "Active"
+                        FR -> FR : add Figure to result list
+                    else else
+                        FR -> FR : skip Figure
+                    end
+
+                else else
+                    FR -> FR : skip Figure
+                end
+
+                else else
+
+                FR -> FR : skip Figure
+
+                end
+
+            end
+
+            FR --> CTRL: figureList
+            deactivate FR
+
+            CTRL --> UI: figureList
+            deactivate CTRL
+
+    end
+
+
+
+
+    UI --> CRMCol: Shows the selectable public catalog (with the chosen\n keyword/category)
+    deactivate UI
+
+    loop while option != 0
+
+        CRMCol -> UI : Selects a figure
+    activate UI
+
+    UI -> UI: keep figureID
+
+    end loop
+
+    UI --> CRMCol: Asks for confirmation
+    deactivate UI
+
+    CRMCol -> UI: Confirms the chosen figures
+    activate UI
+
+        UI --> CRMCol: Shows success message
+    deactivate UI
+
+
+deactivate CRMCol
+@enduml

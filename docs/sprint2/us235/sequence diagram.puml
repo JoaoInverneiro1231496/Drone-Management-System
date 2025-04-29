@@ -8,8 +8,7 @@ autonumber
 actor "CRM\n Collaborator/Manager" as crm
 participant "ListShowRequestUI" as UI
 participant "ListShowRequestController" as controller
-participant "AuthorizationService" as AS <<service>>
-participant "PersistanceContext" as PC
+participant "PersistenceContext" as PC
 participant "RepositoryFactory" as RF
 database "ShowRequestRepository" as SRR <<repository>>
 
@@ -21,26 +20,8 @@ activate crm
         UI -> controller**: create
         activate controller
 
-            controller -> AS: checkUserPermissions(CRMCOLLABORATOR)
-            activate AS
-
-                AS --> controller: checkedUser
-            deactivate AS
-
-            controller --> UI
-        deactivate controller
-
-        UI --> crm: Requests data(Customer's email)
-    deactivate UI
-
-    crm -> UI: Inserts data
-    activate UI
-
-        UI -> controller: listCustomerShowRequests(Customer's email)
-        activate controller
-
-            controller -> PC: repositories()
-            activate PC
+             controller -> PC: repositories()
+             activate PC
 
                 PC -> RF: create()
                 activate RF
@@ -56,6 +37,22 @@ activate crm
 
                 PC --> controller
             deactivate PC
+
+            controller --> UI
+        deactivate controller
+
+        UI --> crm: Requests data(Customer's email)
+    deactivate UI
+
+    crm -> UI: Inserts data
+    activate UI
+
+        UI -> controller: listCustomerShowRequests(Customer's email)
+        activate controller
+
+            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+               controller -> controller: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+            end
 
             controller -> SRR: list = listShowRequestsByCustomer(Customer's email)
             activate SRR

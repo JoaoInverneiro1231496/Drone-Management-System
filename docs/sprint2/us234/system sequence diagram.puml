@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM \nCollaborator" as CRMCol
+participant ":System" as SYS
+
+activate CRMCol
+
+    CRMCol -> SYS: Ask to decommission a figure from the public catalog
+    activate SYS
+
+    SYS --> CRMCol: Show public catalog
+    deactivate SYS
+
+    CRMCol -> SYS: Chooses figure to decommission
+    activate SYS
+
+    SYS --> CRMCol: Asks for confirmation
+    deactivate SYS
+
+    CRMCol -> SYS: Confirms to decommission the chosen figure
+    activate SYS
+
+    SYS --> CRMCol: Shows success message
+    deactivate SYS
+
+
+deactivate CRMCol
+@enduml

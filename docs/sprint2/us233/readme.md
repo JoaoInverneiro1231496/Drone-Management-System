@@ -72,7 +72,7 @@ Podemos considerar que, havendo uma figura com duas versoes diferentes, sao duas
 - US233.4 – The figure status is set to "Active" when created, allowing the figure to be used in shows if it is registered as public.
   It can be set to "Decommissioned" to prevent it from being used in future shows.
 - US233.5 – When a Figure is set as "Private", it needs to have an exclusivity period attached to it.
-- US233.6 – A figure refers to only one category. **(?????)**
+- US233.6 – A figure refers to only one category.
 
 **Dependencies/References:**
 
@@ -87,9 +87,12 @@ Creating a figure requires specific information, which is presented in this exce
 
 ![Domain Model](domain%20model.svg)
 
+### System Sequence Diagram
+
+![System Sequence Diagram](system%20sequence%20diagram.svg)
+
 ## 4. Design
 
-*In this sections, the team should present the solution design that was adopted to solve the requirement. This should include, at least, a diagram of the realization of the functionality (e.g., sequence diagram), a class diagram (presenting the classes that support the functionality), the identification and rational behind the applied design patterns and the specification of the main tests used to validade the functionality.*
 
 ### 4.1. Realization
 
