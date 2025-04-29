@@ -1,0 +1,19 @@
+@startuml
+
+package "FigureCategoryAggregate" {
+
+    entity FigureCategory <<  root  >>{}
+    class CategoryName << (V,#FFAAAA) >>{}
+    class CategoryDescription << (V,#FFAAAA) >>{}
+    class CategoryStatus << (V,#FFAAAA) >>{}
+    class CategoryCreationDate << (V,#FFAAAA) >>{}
+    class CategoryAlterationDate << (V,#FFAAAA) >>{}
+}
+
+FigureCategory "1" --> "1" CategoryName
+FigureCategory "1" --> "1" CategoryDescription
+FigureCategory "1" --> "1" CategoryStatus
+FigureCategory "1" --> "1" CategoryCreationDate
+FigureCategory "1" --> "1" CategoryAlterationDate
+
+@enduml
