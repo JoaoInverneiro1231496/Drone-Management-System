@@ -1,0 +1,153 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as ACTOR
+participant "RegisterCustomerUI" as UI <<presentation>>
+participant "RegisterCustomerController" as CTRL <<application>>
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+participant "UserManagementService" as UMS <<service>>
+participant "CurrentTimeCalendars" as CTC <<service>>
+participant "CustomerBuilder" as CB <<builder>>
+participant "RepresentativeFactory" as RPF <<factory>>
+participant "representative:Representative" as RP <<domain>>
+participant "customer:Customer" as CT <<domain>>
+database "CustomerRepository" as CR <<repository>>
+
+activate ACTOR
+
+    ACTOR -> UI : Ask to register a customer
+    activate UI
+
+        UI -> CTRL** : create
+        activate CTRL
+
+            CTRL -> AR : authorizationService()
+            activate AR
+
+                AR --> CTRL : authorizationService
+            deactivate AR
+
+            CTRL -> AR : userService()
+            activate AR
+
+                AR --> CTRL : userManagementService
+            deactivate AR
+
+            CTRL -> PC : repositories()
+            activate PC
+
+                PC -> RF** : create
+
+                PC --> CTRL :factory
+            deactivate PC
+
+            CTRL -> RF : customers()
+            activate RF
+
+                RF --> CTRL : customerRepository
+            deactivate RF
+
+            CTRL -> CB** : create
+
+        deactivate CTRL
+
+        UI --> ACTOR : Ask for the customer's information
+    deactivate UI
+
+    ACTOR -> UI : Insert customerName, address, VAT, membership
+    activate UI
+
+        UI --> ACTOR : Ask for a customer representative information
+    deactivate UI
+
+    ACTOR -> UI : Insert firstName, lastName,email,\npassword and position
+    activate UI
+
+        UI --> ACTOR : Show all data and request confirmation
+    deactivate UI
+
+    ACTOR -> UI : Confirms data
+    activate UI
+
+        UI -> CTRL : makeRepresentative(firstName, lastName,\nemail, password, position)
+        activate CTRL
+
+            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+            end group
+
+            CTRL -> CTC : now()
+            activate CTC
+
+                CTC --> CTRL : now
+            deactivate CTC
+
+            group "US211 - Register users" SD
+
+                CTRL -> UMS : registerNewUser(email, password,\nfirstName, lastName, CustomerRole, now)
+                activate UMS
+
+                    UMS --> CTRL : systemUser
+                deactivate UMS
+
+            end group
+
+            CTRL -> CB : withRepresentative(systemUser, position)
+            activate CB
+
+                CB -> RPF** : create
+
+                CB -> RPF : makeRepresentative(systemUser,\nposition)
+                activate RPF
+
+                    RPF -> RP** : create(systemUser, position)
+
+                    RPF --> CB : representative
+                deactivate RPF
+
+            deactivate CB
+
+            CTRL --> UI : true/false
+        deactivate CTRL
+
+        UI -> CTRL : registerCustomer(customerName, address,\nVAT, membership)
+        activate CTRL
+
+            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+            end group
+
+            CTRL -> CB : withName(customerName)
+            CTRL -> CB : withAddress(address)
+            CTRL -> CB : withVAT(VAT)
+            CTRL -> CB : withMembership(membership)
+
+            CTRL -> CB : build()
+            activate CB
+
+                CB -> CT** : create(customerName, address, VAT,\nmembership, representative)
+
+                CB --> CTRL : customer
+            deactivate CB
+
+            CTRL -> CR : save(customer)
+            activate CR
+
+                CR --> CTRL : customer
+            deactivate CR
+
+            CTRL --> UI : true/false
+        deactivate CTRL
+
+        UI --> ACTOR : Display operation success
+    deactivate UI
+
+
+
+@enduml

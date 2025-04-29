@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as ACTOR
+participant "System" as UI
+
+activate ACTOR
+
+    ACTOR -> UI : Ask to register a customer
+    activate UI
+
+        UI --> ACTOR : Ask for the customer's information
+    deactivate UI
+
+    ACTOR -> UI : Insert customerName, address, VAT, membership
+    activate UI
+
+        UI --> ACTOR : Ask for a customer representative information
+    deactivate UI
+
+    ACTOR -> UI : Insert firstName, lastName,email,\npassword and position
+    activate UI
+
+        UI --> ACTOR : Show all data and request confirmation
+    deactivate UI
+
+    ACTOR -> UI : Confirms data
+    activate UI
+
+        UI --> ACTOR : Display operation success
+    deactivate UI
+
+
+
+@enduml
