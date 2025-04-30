@@ -49,13 +49,12 @@ public class UpdateUserStatusUI extends AbstractUI {
      * of currently deactivated users.
      */
     private void activateAction(){
-        List<SystemUser> users = new ArrayList<>();
-        controller.deactivatedUsers().forEach(users::add);
+        List<SystemUser> users = controller.deactivatedUsers();
 
         int selectedUser;
         do{
             // Select the user to activate
-            selectedUser = showUsers(users, "activate");
+            selectedUser = showUsers(users);
 
             if(selectedUser != 0){
                 boolean updated = controller.activateUser(users.get(selectedUser - 1));
@@ -73,13 +72,12 @@ public class UpdateUserStatusUI extends AbstractUI {
      * of currently active users.
      */
     private void deactivateAction(){
-        List<SystemUser> users = new ArrayList<>();
-        controller.activeUsers().forEach(users::add);
+        List<SystemUser> users = controller.activeUsers();
 
         int selectedUser;
         do{
             // Select the user to activate
-            selectedUser = showUsers(users, "deactivate");
+            selectedUser = showUsers(users);
 
             if(selectedUser != 0){
                 boolean updated = controller.deactivateUser(users.get(selectedUser - 1));
@@ -96,11 +94,10 @@ public class UpdateUserStatusUI extends AbstractUI {
      * Displays a selection menu of users and returns the selected option.
      *
      * @param users  the list of users to show.
-     * @param action the action being performed ("activate" or "deactivate").
      * @return the index (1-based) of the selected user, or 0 if none selected.
      */
-    private int showUsers(Iterable<SystemUser> users, String action){
-        SelectWidget<SystemUser> selectWidget = new SelectWidget<>("Select the user to " + action, users, new SystemUserPrinter());
+    private int showUsers(Iterable<SystemUser> users){
+        SelectWidget<SystemUser> selectWidget = new SelectWidget<>(String.format("#  %-30s%-25s%-12s", "NAME", "EMAIL", "STATUS"), users, new SystemUserPrinter());
         selectWidget.show();
         return selectWidget.selectedOption();
     }

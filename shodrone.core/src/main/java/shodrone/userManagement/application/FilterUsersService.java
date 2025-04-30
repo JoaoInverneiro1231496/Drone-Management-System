@@ -17,9 +17,9 @@ public class FilterUsersService {
      * returning only backoffice users.
      *
      * @param users the full list of system users to filter.
-     * @return an iterable containing only users without the CUSTOMER role.
+     * @return a list containing only users without the CUSTOMER role.
      */
-    public static Iterable<SystemUser> filterBackofficeUsers(Iterable<SystemUser> users) {
+    public static List<SystemUser> filterBackofficeUsers(Iterable<SystemUser> users) {
         List<SystemUser> filteredUsers = new ArrayList<>();
 
         for(SystemUser user : users){

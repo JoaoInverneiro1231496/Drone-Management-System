@@ -7,6 +7,8 @@ import eapli.framework.infrastructure.authz.application.exceptions.Unauthenticat
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import shodrone.userManagement.domain.ShodroneRoles;
 
+import java.util.List;
+
 /**
  * Controller responsible for managing the activation and deactivation
  * of users in the Shodrone backoffice system.
@@ -18,10 +20,10 @@ public class UpdateUserStatusController {
     /**
      * Retrieves all currently active backoffice users.
      *
-     * @return an iterable of active {@link SystemUser} objects.
+     * @return a list of active {@link SystemUser} objects.
      * @throws UnauthenticatedException if the authenticated user does not have the necessary permissions.
      */
-    public Iterable<SystemUser> activeUsers(){
+    public List<SystemUser> activeUsers(){
         // Ensure the user performing the action has the proper privileges
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
 
@@ -32,10 +34,10 @@ public class UpdateUserStatusController {
     /**
      * Retrieves all currently deactivated backoffice users.
      *
-     * @return an iterable of deactivated {@link SystemUser} objects.
+     * @return a list of deactivated {@link SystemUser} objects.
      * @throws UnauthenticatedException if the authenticated user does not have the necessary permissions.
      */
-    public Iterable<SystemUser> deactivatedUsers(){
+    public List<SystemUser> deactivatedUsers(){
         // Ensure the user performing the action has the proper privileges
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
 
