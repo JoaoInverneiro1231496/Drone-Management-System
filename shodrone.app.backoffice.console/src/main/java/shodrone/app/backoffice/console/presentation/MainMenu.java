@@ -34,6 +34,7 @@ import eapli.framework.presentation.console.menu.MenuItemRenderer;
 import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 import shodrone.app.backoffice.console.presentation.authz.RegisterUserUI;
+import shodrone.app.backoffice.console.presentation.authz.UpdateUserStatusUI;
 import shodrone.app.common.console.presentation.authz.MyUserMenu;
 import shodrone.infrastructure.Application;
 import shodrone.userManagement.domain.ShodroneRoles;
@@ -131,6 +132,7 @@ public class MainMenu extends AbstractUI {
         int menuOption = 0;
 
         adminMenu.addItem(++menuOption, "Register User", new RegisterUserUI()::show);
+        adminMenu.addItem(++menuOption, "Update User Status", new UpdateUserStatusUI()::show);
 
         return adminMenu;
     }
