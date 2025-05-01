@@ -27,6 +27,10 @@
         class UserManagementService{
             + allUsers() : Iterable<SystemUser>
         }
+
+        class FilterUsersService{
+            + filterBackofficeUsers(Iterable<SystemUser>)\n: List<SystemUser>
+        }
     }
 
     package domain
@@ -37,7 +41,6 @@
                 - roles : RoleSet
 
                 + hasAny(Role...) : boolean
-                + roleTypes() : Collection<Role>
             }
         }
 
@@ -75,7 +78,9 @@
     ListUsersController --> "1" AuthorizationService : authz
     ListUsersController --> "1" UserManagementService : userSvc
 
-    ListUsersController ..> SystemUser
+    ListUsersController .> FilterUsersService
+
+    FilterUsersService ..> SystemUser
 
     AuthzRegistry --> "1" AuthorizationService : authorizationSvc
     AuthzRegistry --> "1" UserManagementService : userService

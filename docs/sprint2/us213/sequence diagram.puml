@@ -10,6 +10,7 @@ participant "ListUsersUI" as UI <<presentation>>
 participant "ListUsersController" as CTRL <<application>>
 participant "AuthzRegistry" as AR <<application>>
 participant "UserManagementService" as UMS <<service>>
+participant "FilterUsersService" as FUS <<service>>
 participant "systemUser:SystemUser" as SU <<domain>>
 database UserRepository as UR <<repository>>
 
@@ -53,15 +54,21 @@ activate ADMIN
                 UMS --> CTRL : systemUsers
             deactivate UMS
 
-            loop for each systemUser
+            CTRL -> FUS : filterBackofficeUsers(systemUsers)
+            activate FUS
 
-                CTRL -> SU : roleTypes()
-                activate SU
+                loop for each user
 
-                    SU --> CTRL : roleTypes
-                deactivate SU
+                    FUS -> SU : hasAny(CustomerRole)
+                    activate SU
 
-            end loop
+                        SU --> FUS : true/false
+                    deactivate SU
+
+                end loop
+
+                FUS --> CTRL : backofficeUsers
+            deactivate FUS
 
             CTRL --> UI : backofficeUsers
         deactivate CTRL
