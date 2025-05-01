@@ -67,6 +67,16 @@ activate ADMIN
                 CTRL -> FUS : filterBackofficeUsers(deactivatedUsers)
                 activate FUS
 
+                    loop for each user
+
+                        FUS -> SU : hasAny(CustomerRole)
+                        activate SU
+
+                            SU --> FUS : true/false
+                        deactivate SU
+
+                    end loop
+
                     FUS --> CTRL : backofficeUsers
                 deactivate FUS
 
@@ -96,6 +106,16 @@ activate ADMIN
 
                 CTRL -> FUS : filterBackofficeUsers(activeUsers)
                 activate FUS
+
+                    loop for each user
+
+                        FUS -> SU : hasAny(CustomerRole)
+                        activate SU
+
+                            SU --> FUS : true/false
+                        deactivate SU
+
+                    end loop
 
                     FUS --> CTRL : backofficeUsers
                 deactivate FUS

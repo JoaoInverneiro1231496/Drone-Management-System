@@ -97,6 +97,8 @@
 
     UpdateUserStatusController .> FilterUsersService
 
+    FilterUsersService ..> SystemUser
+
     AuthzRegistry --> "1" AuthorizationService : authorizationSvc
     AuthzRegistry --> "1" UserManagementService : userService
 
