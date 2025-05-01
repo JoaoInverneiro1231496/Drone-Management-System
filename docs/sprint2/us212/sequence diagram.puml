@@ -11,6 +11,7 @@ participant "UpdateUserStatusController" as CTRL <<application>>
 participant "AuthzRegistry" as AR <<application>>
 participant "UserManagementService" as UMS <<service>>
 participant "CurrentTimeCalendars" as CTC <<service>>
+participant "FilterUsersService" as FUS <<service>>
 participant "systemUser:SystemUser" as SU <<domain>>
 database UserRepository as UR <<repository>>
 
@@ -44,7 +45,7 @@ activate ADMIN
 
         alt if activating
 
-            UI -> CTRL : deactiveUsers()
+            UI -> CTRL : deactivatedUsers()
             activate CTRL
 
                 group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
@@ -63,7 +64,13 @@ activate ADMIN
                     UMS --> CTRL : deactivatedUsers
                 deactivate UMS
 
-                CTRL --> UI : users
+                CTRL -> FUS : filterBackofficeUsers(deactivatedUsers)
+                activate FUS
+
+                    FUS --> CTRL : backofficeUsers
+                deactivate FUS
+
+                CTRL --> UI : backofficeUsers
             deactivate CTRL
 
         else if deactivating
@@ -87,7 +94,13 @@ activate ADMIN
                     UMS --> CTRL : activeUsers
                 deactivate UMS
 
-                CTRL --> UI : users
+                CTRL -> FUS : filterBackofficeUsers(activeUsers)
+                activate FUS
+
+                    FUS --> CTRL : backofficeUsers
+                deactivate FUS
+
+                CTRL --> UI : backofficeUsers
             deactivate CTRL
 
         end alt
