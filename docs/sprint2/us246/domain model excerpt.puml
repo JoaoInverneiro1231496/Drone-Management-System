@@ -7,13 +7,13 @@ package "FigureCategoryAggregate" {
     class CategoryDescription << (V,#FFAAAA) >>{}
     class CategoryStatus << (V,#FFAAAA) >>{}
     class CategoryCreationDate << (V,#FFAAAA) >>{}
-    class CategoryAlterationDate << (V,#FFAAAA) >>{}
+    class CategoryStatusAlterationDate << (V,#FFAAAA) >>{}
 }
 
 FigureCategory "1" --> "1" CategoryName
 FigureCategory "1" --> "1" CategoryDescription
 FigureCategory "1" --> "1" CategoryStatus
 FigureCategory "1" --> "1" CategoryCreationDate
-FigureCategory "1" --> "1" CategoryAlterationDate
+FigureCategory "1" --> "1" CategoryStatusAlterationDate
 
 @enduml
