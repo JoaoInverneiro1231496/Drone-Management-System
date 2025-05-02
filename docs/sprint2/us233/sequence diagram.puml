@@ -1,0 +1,139 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Show \nDesigner" as SD
+participant ":CreateFigureUI" as UI <<presentation>>
+participant "CreateFigureController" as CTRL <<application>>
+participant "PersistenceContext" as PS
+participant "RepositoryFactory" as RF
+database FigureRepository as FR <<repository>>
+database CategoryRepository as CR <<repository>>
+database CostumerRepository as CosR <<repository>>
+participant Figure as Fig <<domain>>
+
+activate SD
+
+    SD -> UI: Ask to create a figure
+    activate UI
+
+    UI -> CTRL** : create
+            activate CTRL
+
+                CTRL -> PS: repositories()
+                activate PS
+
+                    PS -> RF: create()
+                    activate RF
+
+                        RF -> FR: create()
+                        activate FR
+                        deactivate FR
+
+                    deactivate RF
+
+                    PS --> CTRL: FigureRepository
+
+
+                    PS -> RF: create()
+                    activate RF
+
+                        RF -> CR: create()
+                        activate CR
+                        deactivate CR
+
+                    deactivate RF
+
+                    PS --> CTRL: CategoryRepository
+
+                PS -> RF: create()
+                                activate RF
+
+                                    RF -> CosR: create()
+                                    activate CosR
+                                    deactivate CosR
+
+                                deactivate RF
+
+                                PS --> CTRL: CostumerRepository
+                            deactivate PS
+
+            deactivate CTRL
+
+        UI --> SD: Requests data (name, description, exclusivity,\n keywords, costumerID)
+    deactivate UI
+
+    SD -> UI : Gives data
+    activate UI
+
+    alt exclusivity = private
+
+    UI --> SD : Requests exclusivity period date
+
+    SD -> UI : Gives an exclusivity period date
+
+    end
+
+    UI -> CTRL: getCategoryList()
+        activate CTRL
+
+            CTRL -> CR: getCategoryList()
+            activate CR
+
+            CR --> CTRL: categoryList()
+            deactivate CR
+
+            CTRL --> UI: categoryList()
+            deactivate CTRL
+
+
+
+     UI --> SD: Shows category list
+     deactivate UI
+
+     SD -> UI : Chooses category
+    activate UI
+
+    UI --> SD: Asks for confirmation of the given data
+    deactivate UI
+
+    SD -> UI: Confirms data
+    activate UI
+
+    UI -> CTRL: createFigure(name, description, exclusivity, keywords, costumerID, categoryID, [exclusivityPeriodDate])
+    activate CTRL
+
+    CTRL -> CR : getCategoryByID(categoryID)
+    activate CR
+
+    CR -> CTRL : category
+    deactivate CR
+
+    CTRL -> CosR : getCostumerByID(costumerID)
+    activate CosR
+
+    CosR -> CTRL : costumer
+    deactivate CosR
+
+    CTRL -> Fig : newFigure(name, description, exclusivity, keywords, costumer, category, [exclusivityPeriodDate])
+    activate Fig
+
+    note right of Fig: Sprint 3\nDSL Features
+
+    Fig -> CTRL : true/false
+    deactivate Fig
+
+    CTRL -> UI : true/false
+        deactivate Fig
+
+        UI --> SD: Shows success message
+    deactivate UI
+
+
+deactivate SD
+
+
+@enduml

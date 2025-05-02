@@ -46,7 +46,7 @@ activate CRMCol
 
                 deactivate RF
 
-                PS --> CTRL: FigureRepository
+                PS --> CTRL: CategoryRepository
             deactivate PS
 
         deactivate CTRL
