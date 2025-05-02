@@ -9,11 +9,10 @@ actor "Administrator" as ADMIN
 participant "ListUsersUI" as UI <<presentation>>
 participant "ListUsersController" as CTRL <<application>>
 participant "AuthzRegistry" as AR <<application>>
+participant "AuthorizationService" as AUS <<service>>
 participant "UserManagementService" as UMS <<service>>
 participant "FilterUsersService" as FUS <<service>>
 participant "systemUser:SystemUser" as SU <<domain>>
-database UserRepository as UR <<repository>>
-
 activate ADMIN
 
     ADMIN -> UI : Ask to list all backoffice users
@@ -38,18 +37,11 @@ activate ADMIN
 
         UI -> CTRL : backofficeUsers()
         activate CTRL
-            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(AdminRole)
-            end group
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(AdminRole)
 
             CTRL -> UMS : allUsers()
             activate UMS
-
-                UMS -> UR : findAll()
-                activate UR
-
-                    UR --> UMS : systemUsers
-                deactivate UR
 
                 UMS --> CTRL : systemUsers
             deactivate UMS

@@ -20,10 +20,6 @@
             + ensureAuthenticatedUserHasAnyOf(Role...) : void
         }
 
-        class UserSession{
-            + authenticatedUser() : SystemUser
-        }
-
         class UserManagementService{
             + allUsers() : Iterable<SystemUser>
         }
@@ -43,33 +39,6 @@
                 + hasAny(Role...) : boolean
             }
         }
-
-        package repositories
-        {
-            interface UserRepository {
-                + findAll() : Iterable<SystemUser>
-            }
-        }
-    }
-
-    package persistence
-    {
-        package impl
-        {
-            package jpa
-            {
-                class JpaUserRepository{
-                    + findAll() : Iterable<SystemUser>
-                }
-            }
-
-            package inmemory
-            {
-                class InMemoryUserRepository{
-                    + findAll() : Iterable<SystemUser>
-                }
-            }
-        }
     }
 
     ListUsersUI .> ListUsersController
@@ -84,15 +53,5 @@
 
     AuthzRegistry --> "1" AuthorizationService : authorizationSvc
     AuthzRegistry --> "1" UserManagementService : userService
-
-    UserManagementService --> "1" UserRepository : userRepository
-
-    AuthorizationService --> "1" UserSession : theSession
-    AuthorizationService ..> SystemUser
-
-    UserSession --> "1" SystemUser : authenticatedUser
-
-    UserRepository <|.. InMemoryUserRepository
-    UserRepository <|.. JpaUserRepository
 
 @enduml
