@@ -9,12 +9,7 @@ actor "User" as U
 participant "LoginUI" as UI <<presentation>>
 participant "AuthenticationCredentialHandler" as ACH <<application>>
 participant "AuthzRegistry" as AR <<application>>
-participant "AuthenticationService" as AS <<service>>
-participant "AuthorizationService" as AUS <<service>>
-participant "userSession:UserSession" as US <<domain>>
-participant "systemUser:SystemUser" as SU <<domain>>
-database UserRepository as UR <<repository>>
-participant "PasswordEncoder" as PE <<service>>
+participant "Authenticator" as AS <<application>>
 
 activate U
 
@@ -42,54 +37,6 @@ activate U
 
             ACH -> AS : authenticate(email, password, roles)
             activate AS
-
-                AS -> AS : retrieveUser(email)
-                activate AS
-
-                    AS -> UR : ofIdentity(email)
-                    activate UR
-
-                        UR --> AS : systemUser
-                    deactivate UR
-
-                    AS --> AS : systemUser
-                deactivate AS
-                
-                AS -> SU : passwordMatches(password, PasswordEncoder)
-                activate SU
-
-                    SU -> PE : matches(password, userPassword)
-                    activate PE
-
-                        PE --> SU : true/false
-                    deactivate PE
-
-                    SU --> AS : true/false
-                deactivate SU
-
-                AS -> SU : isActive()
-                activate SU
-
-                    SU --> AS : true/false
-                deactivate SU
-
-                AS -> SU : hasAny(Roles)
-                activate SU
-
-                    SU --> AS : true/false
-                deactivate SU
-
-                AS -> AUS : createSessionForUser(systemUser)
-                activate AUS
-
-                    AUS -> US : create(systemUser)
-                    activate US
-
-                        US --> AUS : userSession
-                    deactivate US
-
-                    AUS --> AS : userSession
-                deactivate AUS
 
                 AS --> ACH : userSession
             deactivate AS

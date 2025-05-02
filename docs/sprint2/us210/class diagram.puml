@@ -22,69 +22,10 @@
 
         class AuthenticationService{
             + authenticate(String, String, Role...) : Optional<UserSession>
-            + retrieveUser(String) : Optional<SystemUser>
         }
 
         class AuthzRegistry{
             + authenticationService() : AuthenticationService
-        }
-
-        class AuthorizationService{
-            + createSessionForUser(SystemUser) : Optional<UserSession>
-        }
-
-        class UserSession{
-            - token : UUID
-            - startedOn : Calendar
-
-            + UserSession(SystemUser)
-        }
-    }
-
-    package domain
-    {
-        package repositories
-        {
-            interface UserRepository{
-                + ofIdentity(UserName) : Optional<SystemUser>
-            }
-        }
-
-        package model
-        {
-            class SystemUser{
-                + passwordMatches(String, PasswordEncoder) : boolean
-                + isActive() : boolean
-                + hasAny(Role...) : boolean
-            }
-
-            interface PasswordEncoder{
-                + matches(CharSequence, String) : boolean
-            }
-
-            class PasswordHasher{
-                + matches(CharSequence, String) : boolean
-            }
-        }
-    }
-
-    package persistence
-    {
-        package impl
-        {
-            package jpa
-            {
-                class JpaUserRepository{
-                    + ofIdentity(UserName) : Optional<SystemUser>
-                }
-            }
-
-            package inmemory
-            {
-                class InMemoryUserRepository{
-                    + ofIdentity(UserName) : Optional<SystemUser>
-                }
-            }
         }
     }
 
@@ -98,20 +39,5 @@
     AuthzRegistry --> "1" AuthenticationService : authenticationService
 
     Authenticator <|.. AuthenticationService
-
-    AuthenticationService --> "1" UserRepository : repo
-    AuthenticationService ...> SystemUser
-    AuthorizationService " 1" <-  AuthenticationService : "   authz   "
-    AuthorizationService --> "1" UserSession : theSession
-
-    UserSession --> "1" SystemUser : authenticatedUser
-
-    AuthenticationService --> "1" PasswordEncoder : encoder
-
-    PasswordEncoder <. SystemUser
-    PasswordEncoder <|.. PasswordHasher
-
-    UserRepository <|... InMemoryUserRepository
-    UserRepository <|... JpaUserRepository
 
 @enduml
