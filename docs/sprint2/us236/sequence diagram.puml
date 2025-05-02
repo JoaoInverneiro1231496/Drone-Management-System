@@ -1,0 +1,113 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as crm
+participant "EditShowRequestUI" as UI <<presentation>>
+participant "EditShowRequestController" as controller <<application>>
+participant "PersistenceContext" as PC
+participant "RepositoryFactory" as RF
+database "ShowRequestRepository" as SRR <<repository>>
+participant "ShowRequest" as SR <<domain>>
+
+activate crm
+
+    crm -> UI: Asks to edit a show request
+    activate UI
+
+        UI -> controller**: create
+        activate controller
+
+            controller -> PC: repositories()
+            activate PC
+
+                PC -> RF: create()
+                activate RF
+
+                    RF -> SRR: create()
+                    activate SRR
+
+                        SRR --> RF
+                    deactivate SRR
+
+                    RF --> PC
+                deactivate RF
+
+                PC --> controller: ShowRequestRepository
+            deactivate PC
+
+            controller --> UI
+        deactivate controller
+
+        UI --> crm: Requests data(Customer's email)
+    deactivate UI
+
+    crm -> UI: Inserts data
+    activate UI
+
+        group US235 - List show requests of a client
+
+            UI -> controller: listCustomerShowRequests(Customer's email)
+            activate controller
+
+            deactivate controller
+        end
+
+        UI --> crm: Show requests list
+    deactivate UI
+
+    crm -> UI: Chooses show request
+    activate UI
+
+        UI -> UI: keep data
+    loop
+
+            UI --> crm: Presents the fields to edit
+    deactivate UI
+
+    crm -> UI: Chooses field to edit
+    activate UI
+
+        UI --> crm: Requests data
+    deactivate UI
+
+    crm -> UI: Inserts data
+    activate UI
+
+        UI --> crm: Asks for confirmation
+    deactivate UI
+
+    crm -> UI: Confirms data
+    activate UI
+
+    end
+
+        UI -> controller: editShowRequest(newData)
+        activate controller
+
+            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+               controller -> controller: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+            end
+
+            controller -> SR: editFields(newData)
+            activate SR
+
+            deactivate SR
+
+            controller -> SRR: save(editFields)
+
+            controller --> UI: Success
+        deactivate controller
+
+        UI --> crm: Shows success message
+    deactivate UI
+deactivate crm
+
+
+
+
+
+@enduml
