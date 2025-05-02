@@ -8,8 +8,8 @@
     package application
     {
         class UpdateUserStatusController{
-            + deactiveUsers() : Iterable<SystemUser>
-            + activeUsers() : Iterable<SystemUser>
+            + deactivatedUsers() : List<SystemUser>
+            + activeUsers() : List<SystemUser>
             + activateUser(systemUser) : boolean
             + deactivateUser(systemUser) : boolean
         }
@@ -28,7 +28,7 @@
         }
 
         class UserManagementService{
-            + deactiveUsers() : Iterable<SystemUser>
+            + deactivatedUsers() : Iterable<SystemUser>
             + activeUsers() : Iterable<SystemUser>
             + activateUser(systemUser) : SystemUser
             + deactivateUser(systemUser) : SystemUser
@@ -36,6 +36,10 @@
 
         class CurrentTimeCalendars{
             + now() : Calendar
+        }
+
+        class FilterUsersService{
+            + filterBackofficeUsers(Iterable<SystemUser>)\n: List<SystemUser>
         }
     }
 
@@ -90,6 +94,10 @@
 
     UpdateUserStatusController --> "1" AuthorizationService : authz
     UpdateUserStatusController --> "1" UserManagementService : userSvc
+
+    UpdateUserStatusController .> FilterUsersService
+
+    FilterUsersService ..> SystemUser
 
     AuthzRegistry --> "1" AuthorizationService : authorizationSvc
     AuthzRegistry --> "1" UserManagementService : userService

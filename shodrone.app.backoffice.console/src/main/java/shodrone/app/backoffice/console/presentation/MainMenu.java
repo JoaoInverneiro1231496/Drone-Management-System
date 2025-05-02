@@ -33,6 +33,9 @@ import eapli.framework.presentation.console.menu.HorizontalMenuRenderer;
 import eapli.framework.presentation.console.menu.MenuItemRenderer;
 import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
+import shodrone.app.backoffice.console.presentation.authz.ListUsersUI;
+import shodrone.app.backoffice.console.presentation.authz.RegisterUserUI;
+import shodrone.app.backoffice.console.presentation.authz.UpdateUserStatusUI;
 import shodrone.app.common.console.presentation.authz.MyUserMenu;
 import shodrone.infrastructure.Application;
 import shodrone.userManagement.domain.ShodroneRoles;
@@ -46,7 +49,6 @@ public class MainMenu extends AbstractUI {
 
     // The menu options
     private static final int EXIT_OPTION = 0;
-    private static final int MY_USER_OPTION = 1;
 
     // The authorization service
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
@@ -86,12 +88,21 @@ public class MainMenu extends AbstractUI {
     private Menu buildMainMenu() {
         final Menu mainMenu = new Menu();
 
+        // Attributes the option values for the main menu
+        int menuOption = 0;
+
         // System user menu
         final Menu myUserMenu = new MyUserMenu();
-        mainMenu.addSubMenu(MY_USER_OPTION, myUserMenu);
+        mainMenu.addSubMenu(++menuOption, myUserMenu);
 
         if (!Application.settings().isMenuLayoutHorizontal()) {
             mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
+        }
+
+        // The menu for the administrator
+        if(authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.ADMIN, ShodroneRoles.POWER_USER)){
+            final Menu adminMenu = buildAdminMenu();
+            mainMenu.addSubMenu(++menuOption, adminMenu);
         }
 
         /*
@@ -113,5 +124,18 @@ public class MainMenu extends AbstractUI {
     public String headline() {
         return authz.session().map(s -> "Shodrone [ " + s.authenticatedUser().identity() + " ]")
                 .orElse("Shodrone [ ==Anonymous== ]");
+    }
+
+    private Menu buildAdminMenu(){
+        final Menu adminMenu = new Menu("Administrator >");
+
+        // Attributes the option values for the admin menu
+        int menuOption = 0;
+
+        adminMenu.addItem(++menuOption, "Register User", new RegisterUserUI()::show);
+        adminMenu.addItem(++menuOption, "Update User Status", new UpdateUserStatusUI()::show);
+        adminMenu.addItem(++menuOption, "List Users", new ListUsersUI()::show);
+
+        return adminMenu;
     }
 }

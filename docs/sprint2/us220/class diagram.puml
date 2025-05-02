@@ -1,0 +1,266 @@
+@startuml
+
+    package presentation
+    {
+        class RegisterCustomerUI{}
+    }
+
+    package application
+    {
+        class RegisterCustomerController{
+            + makeRepresentative(String, String,\nString, String, String) : boolean
+            + registerCustomer(String, String, String,\nCustomerMembership) : boolean
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+            + userService() : UserManagementService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class UserSession{
+            + authenticatedUser() : SystemUser
+        }
+
+        class UserManagementService{
+            + registerNewUser(String, String, String, String, Set<Role>, Calendar)\n: SystemUser
+        }
+
+        class CurrentTimeCalendars{
+            + now() : Calendar
+        }
+
+        class SystemUserBuilder{
+            - username : Username
+            - name : Name
+            - email : EmailAddress
+            - createdOn : Calendar
+            - roles : RoleSet
+
+            + SystemUserBuilder(PasswordPolicy, PasswordEncoder)
+            + withEmailAsUsername(String) : SystemUserBuilder
+            + withPassword(String) : SystemUserBuilder
+            + withName(String, String) : SystemUserBuilder
+            + createdOn(Calendar) : SystemUserBuilder
+            + withRoles(Set<Role>) : SystemUserBuilder
+            + build() : SystemUser
+        }
+
+        class RepresentativeFactory{
+            + makeRepresentative(SystemUser, String)\n: Representative
+        }
+
+        class CustomerBuilder{
+            - name : CustomerName
+            - address : Address
+            - vat : VATNumber
+            - membership : CustomerMembership
+            - representatives : List<Representative>
+
+            + withName(String) : CustomerBuilder
+            + withAddress(String) : CustomerBuilder
+            + withVAT(String) : CustomerBuilder
+            + withMembership(CustomerMembership) : CustomerBuilder
+            + withRepresentative(Representative) : CustomerBuilder
+            + build() : Customer
+        }
+
+    }
+
+    package userManagement
+    {
+        package domain
+        {
+            package model
+            {
+                class SystemUser{
+                    - username : Username
+                    - name : Name
+                    - email : EmailAddress
+                    - createdOn : Calendar
+                    - roles : RoleSet
+                    - active : boolean
+
+                    + SystemUser(Username, Password, Name,\nEmailAddress, RoleSet, Calendar)
+                    + hasAny(Role...) : boolean
+                }
+
+                class Password{
+                    - value : String
+
+                    + encodedAndValid(String, PasswordPolicy, PasswordEncoder)\n: Optional<Password>
+                }
+
+                interface PasswordPolicy{
+                    + isSatisfiedBy(String) : boolean
+                }
+
+                interface PasswordEncoder{
+                    + encode(CharSequence) : String
+                }
+
+                class ShodronePasswordPolicy{
+                    + isSatisfiedBy(String) : boolean
+                }
+
+                class PasswordHasher{
+                    + encode(CharSequence) : String
+                }
+            }
+
+            package repositories
+            {
+                interface UserRepository {
+                    + save(SystemUser) : SystemUser
+                }
+            }
+        }
+
+    }
+
+    package customerManagement
+    {
+        package domain
+        {
+            package model
+            {
+                class Representative{
+                    - position : RepresentativePosition
+
+                    + Representative(SystemUser,\nRepresentativePosition)
+                }
+
+                class Customer{
+                    - name : CustomerName
+                    - address : Address
+                    - vat : VATNumber
+                    - membership : CustomerMembership
+
+                    + Customer(CustomerName, Address, VATNumber,\nCustomerMembership, Representative)
+                }
+            }
+
+            package repositories
+            {
+                interface CustomerRepository {
+                    + save(Customer) : Customer
+                }
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaUserRepository{
+                    + save(SystemUser) : SystemUser
+                }
+
+                class JpaCustomerRepository{
+                    + save(Customer) : Customer
+                }
+
+                class JpaRepositoryFactory {
+                    + customers() : CustomerRepository
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryUserRepository{
+                    + save(SystemUser) : SystemUser
+                }
+
+                class InMemoryCustomerRepository{
+                    + save(Customer) : Customer
+                }
+
+                class InMemoryRepositoryFactory{
+                    + customers() : CustomerRepository
+                }
+            }
+        }
+
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + customers() : CustomerRepository
+        }
+    }
+
+    RegisterCustomerUI .> RegisterCustomerController
+
+    RegisterCustomerController ..> AuthzRegistry
+    RegisterCustomerController .> CurrentTimeCalendars
+
+    RegisterCustomerController --> "1" AuthorizationService : authz
+    RegisterCustomerController --> "1" UserManagementService : userSvc
+    RegisterCustomerController ---> "1" CustomerBuilder : customerBuilder
+    RegisterCustomerController --> "1" CustomerRepository : customerRepository
+
+    RegisterCustomerController ..> PersistenceContext
+    RegisterCustomerController ..> RepositoryFactory
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+    AuthzRegistry --> "1" UserManagementService : userService
+
+    AuthorizationService --> "1" UserSession : theSession
+    AuthorizationService ..> SystemUser
+
+    UserSession --> "1" SystemUser : authenticatedUser
+
+    UserManagementService ..> SystemUserBuilder
+    UserManagementService --> "1" UserRepository : userRepository
+
+    SystemUserBuilder ..> SystemUser
+    SystemUserBuilder --> "0..1" Password : password
+    SystemUserBuilder --> "1" PasswordEncoder : encoder
+    SystemUserBuilder --> "1" PasswordPolicy : policy
+
+    Password ..> PasswordEncoder
+    Password ..> PasswordPolicy
+
+    UserRepository -right> SystemUser
+
+    SystemUser --> "1" Password : password
+
+    SystemUser "1" <-- Representative : systemUser
+
+    Customer --> "1..*" Representative : representatives
+
+    CustomerBuilder --> "*" Representative : representatives
+    CustomerBuilder ..> Customer
+
+    CustomerBuilder ..> RepresentativeFactory
+
+    RepresentativeFactory ..> Representative
+
+    PasswordEncoder <|.. PasswordHasher
+    PasswordPolicy <|.. ShodronePasswordPolicy
+
+    UserRepository <|.... InMemoryUserRepository
+    UserRepository <|... JpaUserRepository
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    JpaRepositoryFactory ..|> RepositoryFactory
+    InMemoryRepositoryFactory ..|> RepositoryFactory
+
+
+    InMemoryCustomerRepository <.. InMemoryRepositoryFactory
+    JpaCustomerRepository <.. JpaRepositoryFactory
+
+    CustomerRepository <|.. InMemoryCustomerRepository
+    CustomerRepository <|.. JpaCustomerRepository
+
+
+@enduml

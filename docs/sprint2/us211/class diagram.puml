@@ -143,7 +143,7 @@
     UserManagementService --> "1" UserRepository : \n\n\n\n\n\n\n\n\n\n\n\n\n\nuserRepository
 
     SystemUserBuilder ..> SystemUser
-    SystemUserBuilder --> "1" Password : password
+    SystemUserBuilder --> "0..1" Password : password
     SystemUserBuilder --> "1" PasswordEncoder : encoder
     SystemUserBuilder --> "1" PasswordPolicy : policy
 

@@ -12,8 +12,7 @@ participant "PersistenceContext" as PS
 participant "RepositoryFactory" as RF
 database FigureRepository as FR <<repository>>
 participant Figure as Fig <<domain>>
-participant "eapli.framework.presentation.console::SelectWidget" as SELECT <<presentation>>
-participant "Console" as CNS
+
 
 activate CRMCol
 
@@ -22,10 +21,6 @@ activate CRMCol
 
     UI -> CTRL** : create
     activate CTRL
-
-    group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-        CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-    end group
 
         CTRL -> PS: repositories()
         activate PS
@@ -39,15 +34,18 @@ activate CRMCol
 
             deactivate RF
 
-            PS --> CTRL: ShowRequestRepository
+            PS --> CTRL: FigureRepository
         deactivate PS
     deactivate CTRL
 
 
+
     UI -> CTRL : getPublicCatalog()
     activate CTRL
-    deactivate UI
 
+    group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+        CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+    end group
 
     CTRL -> FR : getPublicCatalog()
     activate FR
@@ -84,55 +82,20 @@ activate CRMCol
     FR --> CTRL: publicAndActiveFigureList
     deactivate FR
 
-
-    CTRL -> SELECT**: new SelectWidget(titleString, figureList)
-    activate SELECT
+    CTRL -> UI : publicAndActiveFigureList
     deactivate CTRL
 
-    SELECT -> SELECT: show()
-    activate SELECT
-
-
-
-
-        SELECT --> CRMCol: Shows the selectable public catalog
+        UI --> CRMCol: Shows the selectable public catalog
     deactivate UI
 
+    loop while option != 0
 
-    loop while (choice != 0)
-
-        CRMCol -> SELECT : Selects a figure
-
-        SELECT -> CNS : option = Console.readOption();
-        activate CNS
-
-        deactivate CNS
-        deactivate SELECT
-        deactivate SELECT
-
-        CTRL -> SELECT : selectedElement()
-
-        activate CTRL
-        activate SELECT
-
-        SELECT -> SELECT : fromIndex()
-        activate SELECT
-
-        SELECT --> SELECT : figure
-        deactivate SELECT
-
-
-
-        SELECT --> CTRL : selectedElement
-        deactivate SELECT
-
-
-    end
-
-    CTRL --> UI: selectedFiguresList
-    deactivate CTRL
+        CRMCol -> UI : Selects a figure
     activate UI
 
+    UI -> UI: keep figureID
+
+    end loop
 
     UI --> CRMCol: Asks for confirmation
     deactivate UI
