@@ -106,6 +106,10 @@ activate SD
     UI -> CTRL: createFigure(name, description, exclusivity, keywords, costumerID, categoryID, [exclusivityPeriodDate])
     activate CTRL
 
+    group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+        CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
+    end group
+
     CTRL -> CR : getCategoryByID(categoryID)
     activate CR
 
