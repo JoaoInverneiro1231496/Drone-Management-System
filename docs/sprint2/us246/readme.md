@@ -15,9 +15,7 @@ This user story will be fully documented and implemented within the duration of 
 ### Specifications:
 
 > * A Figure Category can have its name and description edited by the Show Designer, but the name must still be unique. In addition, the status' alteration will be tasked by another user story (US 248).
-> 
-> 
-> * When a Figure Category is edited correctly, the "Date of Alteration" will be updated automatically.
+
 
 **Client Specifications:**
 
@@ -30,7 +28,6 @@ This user story will be fully documented and implemented within the duration of 
 **Acceptance Criteria:**
 
 - US246.1 - The Figure Category name cannot have any special characters except for "," and "-" as well as accent marks.
-- US233.2 - The Figure Category's "Date of Alteration" is updated whenever an edit is successful.
 
 **Dependencies/References:**
 

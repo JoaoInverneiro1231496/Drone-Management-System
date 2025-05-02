@@ -13,7 +13,7 @@ activate SD
     SD -> SYS: Ask to create a figure
     activate SYS
 
-        SYS --> SD: Asks for data (name, description, exclusivity,\n keywords, clientID)
+        SYS --> SD: Requests data (name, description, exclusivity,\n keywords, clientID)
     deactivate SYS
 
     SD -> SYS : Gives data
@@ -21,7 +21,7 @@ activate SD
 
     alt exclusivity = private
 
-    SYS --> SD : Asks for an exclusivity period date
+    SYS --> SD : Requests exclusivity period date
 
     SD -> SYS : Gives an exclusivity period date
 

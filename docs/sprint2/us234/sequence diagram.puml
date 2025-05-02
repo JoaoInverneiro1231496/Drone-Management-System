@@ -1,0 +1,87 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM \nCollaborator" as CRMCol
+participant ":DecommissionFigureUI" as UI
+participant "DecommissionFigureController" as CTRL <<application>>
+participant "PersistenceContext" as PS
+participant "RepositoryFactory" as RF
+database FigureRepository as FR <<repository>>
+participant Figure as Fig <<domain>>
+
+activate CRMCol
+
+    CRMCol -> UI: Ask to decommission a figure from the public catalog
+    activate UI
+
+    UI -> CTRL** : create
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF: create()
+                activate RF
+
+                    RF -> FR: create()
+                    activate FR
+                    deactivate FR
+
+                deactivate RF
+
+                PS --> CTRL: FigureRepository
+            deactivate PS
+            deactivate CTRL
+
+            UI -> CTRL : getPublicCatalog()
+                activate CTRL
+
+                note right of CTRL: Represented on \nUS231: Figure catalogue
+
+            CTRL -> UI : publicCatalog
+                deactivate CTRL
+
+    UI --> CRMCol: Show public catalog
+    deactivate UI
+
+    CRMCol -> UI: Chooses figure to decommission
+    activate UI
+
+    UI --> CRMCol: Asks for confirmation
+    deactivate UI
+
+    CRMCol -> UI: Confirms to decommission the chosen figure
+    activate UI
+
+    UI -> CTRL: decommissionFigure(figureID)
+    activate CTRL
+
+    group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+        CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+    end group
+
+    CTRL -> FR : getFigureByID(figureID)
+    activate FR
+
+    FR -> CTRL : figure
+    deactivate FR
+
+    CTRL -> Fig : decommission()
+    activate Fig
+
+    Fig -> CTRL : true/false
+    deactivate Fig
+
+    CTRL -> UI : true/false
+        deactivate CTRL
+
+    UI --> CRMCol: Shows success message
+    deactivate UI
+
+
+deactivate CRMCol
+@enduml

@@ -22,7 +22,7 @@ This user story will be fully documented and implemented within the duration of 
 > 
 > * A Figure Category is created by the Show Designer by providing a name and a description. 
 > The status be automatically set to active and the date of creation will be automatically registered by the system.
-> The date of previous alteration is only filled in when a category's data is altered. 
+> The date of previous alteration is only filled in when a category's status is altered. 
 
 **Client Specifications:**
 
