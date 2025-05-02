@@ -9,11 +9,10 @@ actor "Administrator" as ADMIN
 participant "UpdateUserStatusUI" as UI <<presentation>>
 participant "UpdateUserStatusController" as CTRL <<application>>
 participant "AuthzRegistry" as AR <<application>>
+participant "AuthorizationService" as AUS <<service>>
 participant "UserManagementService" as UMS <<service>>
-participant "CurrentTimeCalendars" as CTC <<service>>
 participant "FilterUsersService" as FUS <<service>>
 participant "systemUser:SystemUser" as SU <<domain>>
-database UserRepository as UR <<repository>>
 
 activate ADMIN
 
@@ -48,18 +47,10 @@ activate ADMIN
             UI -> CTRL : deactivatedUsers()
             activate CTRL
 
-                group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(AdminRole)
-                end group
+                CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(AdminRole)
 
                 CTRL -> UMS : deactivatedUsers()
                 activate UMS
-
-                    UMS -> UR : findByActive(false)
-                    activate UR
-
-                        UR --> UMS : deactivatedUsers
-                    deactivate UR
 
                     UMS --> CTRL : deactivatedUsers
                 deactivate UMS
@@ -88,18 +79,10 @@ activate ADMIN
             UI -> CTRL : activeUsers()
             activate CTRL
 
-                group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(AdminRole)
-                end group
+                CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(AdminRole)
 
                 CTRL -> UMS : activeUsers()
                 activate UMS
-
-                    UMS -> UR : findByActive(true)
-                    activate UR
-
-                        UR --> UMS : activeUsers
-                    deactivate UR
 
                     UMS --> CTRL : activeUsers
                 deactivate UMS
@@ -138,21 +121,10 @@ loop option != 0
             UI -> CTRL : activateUser(systemUser)
             activate CTRL
 
-                group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(AdminRole)
-                end group
-
+                CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(AdminRole)
 
                 CTRL -> UMS : activateUser(systemUser)
                 activate UMS
-
-                    UMS -> SU : activate()
-
-                    UMS -> UR : save(systemUser)
-                    activate UR
-
-                        UR --> UMS : systemUser
-                    deactivate UR
 
                     UMS --> CTRL : systemUser
                 deactivate UMS
@@ -165,26 +137,10 @@ loop option != 0
             UI -> CTRL : deactivateUser(systemUser)
             activate CTRL
 
-                group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(AdminRole)
-                end group
+                CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(AdminRole)
 
                 CTRL -> UMS : deactivateUser(systemUser)
                 activate UMS
-
-                    UMS -> CTC : now()
-                    activate CTC
-
-                        CTC --> UMS : now
-                    deactivate CTC
-
-                    UMS -> SU : deactivate(now)
-
-                    UMS -> UR : save(systemUser)
-                    activate UR
-
-                        UR --> UMS : systemUser
-                    deactivate UR
 
                     UMS --> CTRL : systemUser
                 deactivate UMS

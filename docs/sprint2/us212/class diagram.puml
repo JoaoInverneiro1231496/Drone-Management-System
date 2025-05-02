@@ -23,19 +23,11 @@
             + ensureAuthenticatedUserHasAnyOf(Role...) : void
         }
 
-        class UserSession{
-            + authenticatedUser() : SystemUser
-        }
-
         class UserManagementService{
             + deactivatedUsers() : Iterable<SystemUser>
             + activeUsers() : Iterable<SystemUser>
             + activateUser(systemUser) : SystemUser
             + deactivateUser(systemUser) : SystemUser
-        }
-
-        class CurrentTimeCalendars{
-            + now() : Calendar
         }
 
         class FilterUsersService{
@@ -48,42 +40,9 @@
         package model
         {
             class SystemUser{
-                - active : boolean
                 - roles : RoleSet
 
                 + hasAny(Role...) : boolean
-                + activate() : void
-                + deactivate(Calendar) : void
-            }
-        }
-
-        package repositories
-        {
-            interface UserRepository {
-                + findByActive(boolean) : Iterable<SystemUser>
-                + save(SystemUser) : SystemUser
-            }
-        }
-    }
-
-    package persistence
-    {
-        package impl
-        {
-            package jpa
-            {
-                class JpaUserRepository{
-                    + findByActive(boolean) : Iterable<SystemUser>
-                    + save(SystemUser) : SystemUser
-                }
-            }
-
-            package inmemory
-            {
-                class InMemoryUserRepository{
-                    + findByActive(boolean) : Iterable<SystemUser>
-                    + save(SystemUser) : SystemUser
-                }
             }
         }
     }
@@ -101,18 +60,5 @@
 
     AuthzRegistry --> "1" AuthorizationService : authorizationSvc
     AuthzRegistry --> "1" UserManagementService : userService
-
-    CurrentTimeCalendars <. UserManagementService
-
-    UserManagementService --> "1" UserRepository : userRepository
-    UserManagementService ..> SystemUser
-
-    AuthorizationService -> "1" UserSession : theSession
-    AuthorizationService ..> SystemUser
-
-    UserSession --> "1" SystemUser : authenticatedUser
-
-    UserRepository <|.. InMemoryUserRepository
-    UserRepository <|.. JpaUserRepository
 
 @enduml
