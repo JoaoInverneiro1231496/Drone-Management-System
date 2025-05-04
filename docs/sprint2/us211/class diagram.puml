@@ -9,7 +9,7 @@
     {
         class RegisterUserController{
             + getRoleTypes() : Role[]
-            + registerUser(String, String, String, String, Set<Role>) : boolean
+            + registerUser(String, String, String, String, String, Set<Role>) : boolean
         }
 
         class AuthzRegistry{
@@ -32,6 +32,10 @@
         class Preconditions {
             + ensure(boolean, String) : void
         }
+
+        class ShodroneUserFactory {
+            + makeUser(SystemUser, String) : ShodroneUser
+        }
     }
 
     package domain
@@ -41,6 +45,52 @@
             class ShodroneRoles{
                 + nonCostumerValues() : Role[]
             }
+
+            class ShodroneUser {
+                + ShodroneUser(SystemUser, PhoneNumber)
+            }
+        }
+
+        package repositories {
+            interface ShodroneUserRepository {
+                + save(ShodroneUser) : ShodroneUser
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaShodroneUserRepository{
+                    + save(ShodroneUser) : ShodroneUser
+                }
+
+                class JpaRepositoryFactory {
+                    + shodroneUsers() : ShodroneUserRepository
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryShodroneUserRepository{
+                    + save(ShodroneUser) : ShodroneUser
+                }
+
+                class InMemoryRepositoryFactory{
+                    + shodroneUsers() : ShodroneUserRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + shodroneUsers() : ShodroneUserRepository
         }
     }
 
@@ -55,7 +105,28 @@
 
     RegisterUserController ..> Preconditions
 
+    RegisterUserController ....> PersistenceContext
+    RegisterUserController ..> RepositoryFactory
+    RegisterUserController --> "1" ShodroneUserRepository : shodroneUserRepository
+
+    RegisterUserController ..> ShodroneUserFactory
+
+    ShodroneUserFactory ...> ShodroneUser
+
     AuthzRegistry --> "1" AuthorizationService : authorizationSvc
     AuthzRegistry --> "1" UserManagementService : userService
+
+    InMemoryRepositoryFactory ..> InMemoryShodroneUserRepository
+    JpaRepositoryFactory ..> JpaShodroneUserRepository
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    RepositoryFactory <|.. InMemoryRepositoryFactory
+    RepositoryFactory <|.. JpaRepositoryFactory
+
+    InMemoryShodroneUserRepository .|> ShodroneUserRepository
+    JpaShodroneUserRepository .|> ShodroneUserRepository
+
+/'    AuthorizationService .[hidden].> PersistenceContext'/
 
 @enduml
