@@ -13,7 +13,7 @@ activate col
     col -> sys: Ask to create a show request
     activate sys
 
-        sys --> col: Requests data(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, Customer's exclusivity)
+        sys --> col: Requests data(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, CustomerMembership)
     deactivate sys
 
     col -> sys: Inserts requested data
