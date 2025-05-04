@@ -1,0 +1,47 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+participant "ShodroneUserService" as SUS <<service>>
+participant "CurrentTimeCalendars" as CTC <<service>>
+participant "UserManagementService" as UMS <<service>>
+participant "ShodroneUserFactory" as SUF <<factory>>
+participant "shodroneUser:ShodroneUser" as SU <<domain>>
+database "ShodroneUserRepository" as SUR <<repository>>
+
+-> SUS : registerShodroneUser(firstName, lastName,\nemail, password, phoneNumber, roles)
+
+activate SUS
+
+    SUS -> CTC : now()
+    activate CTC
+
+        CTC --> SUS : now
+    deactivate CTC
+
+    SUS -> UMS : registerNewUser(email, password,\nfirstName, lastName, roles, now)
+    activate UMS
+
+        UMS --> SUS : systemUser
+    deactivate UMS
+
+    SUS -> SUF : makeUser(systemUser, phoneNumber)
+    activate SUF
+
+        SUF -> SU** : create(systemUser, phoneNumber)
+
+        SUF --> SUS : shodroneUser
+    deactivate SUF
+
+    SUS -> SUR : save(shodroneUser)
+    activate SUR
+
+        SUR --> SUS : shodroneUser
+    deactivate SUR
+
+    <-- SUS : shodroneUser
+
+@enduml
