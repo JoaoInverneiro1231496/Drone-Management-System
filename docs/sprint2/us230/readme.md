@@ -84,6 +84,9 @@ process of planning and producing costumized drone shows for costumers.*
 
 ![Sequence Diagram](sequence%20diagram.svg) 
 
+### 4.2. Class Diagram
+
+![Class Diagram](class%20diagram.svg)
 
 ### 4.3. Applied Patterns
 

@@ -1,0 +1,102 @@
+@startuml
+
+    package presentation
+    {
+        class ShowRequestUI{}
+    }
+
+    package application
+    {
+        class ShowRequestController{
+            + registerShowRequest(Customer, String, Date, \nint, int, File, CustomerMembership): boolean
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+    }
+
+    package ShowRequestManagement
+    {
+        package domain
+        {
+            package model
+            {
+                class ShowRequest{
+                    - customer : Customer
+                    - place : Place
+                    - time : Time
+                    - numberOfDrones : NumberOfDrones
+                    - duration : Duration
+                    - descriptionDocument : DescriptionDocument
+                    - membership : CustomerMembership
+
+                    + ShowRequest(Customer, Place, Time, NumberOfDrones, \nDuration, DescriptionDocument, CustomerMembership)
+                }
+            }
+            package repositories
+            {
+                class ShowRequestRepository{
+                    + save(ShowRequest): ShowRequest
+                }
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaShowRequestRepository{
+                    + save(ShowRequest): ShowRequest
+                }
+
+                class JpaRepositoryFactory{
+                    + showRequests(): ShowRequestRepository
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryShowRequestRepository{
+                    + save(ShowRequest) : ShowRequest
+                }
+
+                class InMemoryRepositoryFactory{
+                    + showRequests() : ShowRequestRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + showRequests() : ShowRequestRepository
+        }
+    }
+
+    ShowRequestUI .> ShowRequestController
+
+    ShowRequestController --> "1" AuthorizationService : authz
+    ShowRequestController --> "1" ShowRequestRepository : showRequestRepository
+
+    ShowRequestController ..> PersistenceContext
+    ShowRequestController ..> RepositoryFactory
+
+    ShowRequestRepository <|.. InMemoryShowRequestRepository
+    ShowRequestRepository <|.. JpaShowRequestRepository
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    JpaRepositoryFactory ..|> RepositoryFactory
+    InMemoryRepositoryFactory ..|> RepositoryFactory
+
+    JpaShowRequestRepository <.. JpaRepositoryFactory
+    InMemoryShowRequestRepository <.. InMemoryRepositoryFactory
+
+
+@enduml

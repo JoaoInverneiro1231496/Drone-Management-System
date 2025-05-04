@@ -22,10 +22,6 @@ activate col
         UI -> controller**: create
         activate controller
 
-            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                controller -> controller: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-            end
-
             controller -> PS: repositories()
             activate PS
 
@@ -57,10 +53,14 @@ activate col
     col -> UI: Confirms data
     activate UI
 
-        UI -> controller: registerShowRequest(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, Customer's exclusivity)
+        UI -> controller: registerShowRequest(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, CustomerMembership)
         activate controller
 
-            controller -> SR: newShowRequest(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, Customer's exclusivity)
+            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                controller -> controller: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+            end
+
+            controller -> SR: newShowRequest(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, CustomerMembership)
             activate SR
             deactivate SR
 

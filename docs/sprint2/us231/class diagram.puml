@@ -1,0 +1,166 @@
+@startuml
+package presentation{
+    class CatalogUI {
+        + getPublicCatalog()
+    }
+}
+
+package figure{
+
+    package domain{
+
+        package model{
+
+            class FigureName {
+              - name: String
+            }
+
+            class FigureStatus {
+              - status: String
+            }
+
+            class FigureExclusivityStatus {
+              - exclusivityStatus: String
+              - startDate: Calendar
+              - endDate: Calendar
+            }
+
+            class FigureKeyword {
+              - name: String
+            }
+
+            class Figure {
+              - id: int
+              - name: FigureName
+              - status: FigureStatus
+              - exclusivityStatus: ExclusivityStatus
+              - keywords: List<FigureKeyword>
+              - costumerId: int
+              - crmCollaboratorId: int
+
+              + getExclusivityStatus() : exclusivityStatus
+              + getStatus() : status
+            }
+        }
+
+
+        package repositories{
+            interface FigureRepository {
+                + getPublicCatalog() : List<Figures>
+            }
+        }
+    }
+
+}
+
+
+package category{
+
+    package domain{
+
+        package model{
+
+            class CategoryName {
+              - name: String
+            }
+
+            class CategoryStatus {
+              - name: String
+            }
+
+            class CategoryDescription {
+              - description: String
+            }
+
+            class Category {
+              - id: int
+              - name: CategoryName
+              - status: CategoryStatus
+              - description: CategoryDescription
+            }
+        }
+    }
+}
+
+
+package application{
+
+    class CatalogController {
+        + ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+        + repositories()
+        + getPublicCatalog(): List<Figure>
+    }
+
+}
+
+
+package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+
+                class JpaFigureRepository{
+                }
+
+                class JpaRepositoryFactory {
+                    + figures() : FigureRepository
+                }
+            }
+
+            package inmemory
+            {
+
+                class InMemoryFigureRepository{
+                }
+
+                class InMemoryRepositoryFactory{
+                    + figures() : FigureRepository
+                }
+            }
+        }
+
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + figures() : FigureRepository
+        }
+    }
+
+Figure --> FigureName
+Figure --> FigureStatus
+Figure --> FigureExclusivityStatus
+Figure --> FigureKeyword
+CatalogUI --> CatalogController
+
+CatalogController ...> PersistenceContext
+CatalogController ..> RepositoryFactory
+
+CatalogController ----> FigureRepository
+
+JpaRepositoryFactory ..|> RepositoryFactory
+InMemoryRepositoryFactory ..|> RepositoryFactory
+
+InMemoryFigureRepository <.. InMemoryRepositoryFactory
+JpaFigureRepository <.. JpaRepositoryFactory
+
+PersistenceContext -> "1" RepositoryFactory : theFactory
+
+InMemoryFigureRepository .|> FigureRepository
+JpaFigureRepository .|> FigureRepository
+
+FigureRepository -> Figure
+
+
+Category --> CategoryName
+Category --> CategoryStatus
+Category --> CategoryDescription
+
+Figure -> Category
+
+
+@enduml

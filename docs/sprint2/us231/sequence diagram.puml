@@ -8,8 +8,8 @@ autonumber
 actor "CRM \nCollaborator" as CRMCol
 participant ":CatalogUI" as UI <<presentation>>
 participant "CatalogController" as CTRL <<application>>
-participant "PersistenceContext" as PS
-participant "RepositoryFactory" as RF
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
 database FigureRepository as FR <<repository>>
 participant Figure as Fig <<domain>>
 
@@ -25,17 +25,20 @@ activate CRMCol
         CTRL -> PS: repositories()
         activate PS
 
-            PS -> RF: create()
+            PS -> RF**: create()
+
+            PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: figures()
+
             activate RF
 
-                RF -> FR: create()
-                activate FR
-                deactivate FR
+                            RF -> FR: create()
 
+            RF --> CTRL: figureRepository
             deactivate RF
 
-            PS --> CTRL: FigureRepository
-        deactivate PS
     deactivate CTRL
 
 
