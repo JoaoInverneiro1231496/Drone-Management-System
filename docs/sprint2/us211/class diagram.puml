@@ -33,6 +33,11 @@
             + ensure(boolean, String) : void
         }
 
+        class ShodroneUserService{
+            + ShodroneUserService(UserManagementService,\nShodroneUserRepository)
+            + registerShodroneUser(String, String, String, String,\nString, Set<Role>) : ShodroneUser
+        }
+
         class ShodroneUserFactory {
             + makeUser(SystemUser, String) : ShodroneUser
         }
@@ -47,6 +52,9 @@
             }
 
             class ShodroneUser {
+                - phoneNumber : PhoneNumber
+                - systemUser : SystemUser
+
                 + ShodroneUser(SystemUser, PhoneNumber)
             }
         }
@@ -97,19 +105,14 @@
     RegisterUserUI .> RegisterUserController
 
     RegisterUserController ..> AuthzRegistry
-    RegisterUserController .> CurrentTimeCalendars
     RegisterUserController ..> ShodroneRoles
 
     RegisterUserController --> "1" AuthorizationService : authz
-    RegisterUserController --> "1" UserManagementService : userSvc
 
     RegisterUserController ..> Preconditions
 
-    RegisterUserController ....> PersistenceContext
+    RegisterUserController ..> PersistenceContext
     RegisterUserController ..> RepositoryFactory
-    RegisterUserController --> "1" ShodroneUserRepository : shodroneUserRepository
-
-    RegisterUserController ..> ShodroneUserFactory
 
     ShodroneUserFactory ...> ShodroneUser
 
@@ -127,6 +130,12 @@
     InMemoryShodroneUserRepository .|> ShodroneUserRepository
     JpaShodroneUserRepository .|> ShodroneUserRepository
 
-/'    AuthorizationService .[hidden].> PersistenceContext'/
+    ShodroneUserService -> "1" UserManagementService : userSvc
+    RegisterUserController --> "1" ShodroneUserService : shodroneUserSvc
+
+    CurrentTimeCalendars <. ShodroneUserService
+
+    ShodroneUserService ..> ShodroneUserFactory
+    ShodroneUserService --> "1" ShodroneUserRepository : userRepository
 
 @enduml

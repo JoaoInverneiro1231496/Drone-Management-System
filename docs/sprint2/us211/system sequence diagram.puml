@@ -16,7 +16,7 @@ activate ADMIN
         UI --> ADMIN : Ask for user information
     deactivate UI
 
-    ADMIN -> UI : Insert firstName, lastName,\nemail and password
+    ADMIN -> UI : Insert firstName, lastName,\nphoneNumber, email and password
     activate UI
 
         UI --> ADMIN : Show list of role types
