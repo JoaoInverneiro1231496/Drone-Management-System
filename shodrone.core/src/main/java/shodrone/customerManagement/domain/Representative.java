@@ -5,6 +5,7 @@ import eapli.framework.domain.model.DomainEntity;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
+import shodrone.userManagement.domain.ShodroneUser;
 
 /**
  * Entity that represents a customer's representative in the system.
@@ -27,17 +28,11 @@ public class Representative implements DomainEntity<Long> {
     private RepresentativePosition position;
 
     /**
-     * The system user associated with this representative.
-     * Each representative is backed by exactly one system user.
+     * The shodrone user associated with this representative.
+     * Each representative is backed by exactly one shodrone user.
      */
     @OneToOne(optional = false)
-    private SystemUser systemUser;
-
-    /**
-     * The customer to whom this representative is assigned.
-     */
-    @ManyToOne(optional = false)
-    private Customer customer;
+    private ShodroneUser shodroneUser;
 
     /**
      * Version field for optimistic locking.
@@ -48,13 +43,13 @@ public class Representative implements DomainEntity<Long> {
     /**
      * Constructs a new representative with the specified user and position.
      *
-     * @param systemUser the system user representing the representative
-     * @param position   the position held by the representative
+     * @param shodroneUser the shodrone user representing the representative
+     * @param position     the position held by the representative
      * @throws IllegalArgumentException if either parameter is null
      */
-    public Representative(final SystemUser systemUser, final RepresentativePosition position) {
-        Preconditions.noneNull(systemUser, position);
-        this.systemUser = systemUser;
+    public Representative(final ShodroneUser shodroneUser, final RepresentativePosition position) {
+        Preconditions.noneNull(shodroneUser, position);
+        this.shodroneUser = shodroneUser;
         this.position = position;
     }
 
