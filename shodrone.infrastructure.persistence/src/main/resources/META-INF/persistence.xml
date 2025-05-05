@@ -12,6 +12,10 @@
 		<class>eapli.framework.infrastructure.authz.domain.model.RoleSet</class>
 		<class>eapli.framework.infrastructure.authz.domain.model.RoleAssignment</class>
 
+		<class>shodrone.userManagement.domain.ShodroneUser</class>
+		<class>shodrone.customerManagement.domain.Representative</class>
+		<class>shodrone.customerManagement.domain.Customer</class>
+
 		<properties>
 			<property name="jakarta.persistence.jdbc.url" value="jdbc:h2:tcp://localhost/~/shodrone" />
 			<!--<property name="jakarta.persistence.jdbc.url" value="jdbc:h2:~\shodrone" />-->

@@ -12,6 +12,9 @@ import shodrone.userManagement.domain.ShodroneUser;
  * A representative is a system user associated with a customer and holds a specific position.
  */
 @Entity
+@Table(
+        name = "T_REPRESENTATIVE"
+)
 public class Representative implements DomainEntity<Long> {
 
     /**
@@ -24,7 +27,7 @@ public class Representative implements DomainEntity<Long> {
     /**
      * The position held by the representative (e.g., Manager, Director).
      */
-    @Column(nullable = false)
+    @Embedded
     private RepresentativePosition position;
 
     /**

@@ -18,6 +18,9 @@ import java.util.Set;
  * The entity is versioned for optimistic locking and supports identity-based equality.
  */
 @Entity
+@Table(
+        name = "T_CUSTOMER"
+)
 public class Customer implements AggregateRoot<VATNumber> {
 
     /**
@@ -29,13 +32,13 @@ public class Customer implements AggregateRoot<VATNumber> {
     /**
      * The name of the customer. Cannot be null.
      */
-    @Column(nullable = false)
+    @Embedded
     private CustomerName name;
 
     /**
      * The address of the customer. Cannot be null.
      */
-    @Column(nullable = false)
+    @Embedded
     private Address address;
 
     /**
@@ -56,7 +59,7 @@ public class Customer implements AggregateRoot<VATNumber> {
      * Mapped by the {@code customer} field in the {@link Representative} entity.
      */
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "customer")
+    @JoinColumn(name = "customer_id", nullable = false)
     Set<Representative> representatives = new HashSet<>();
 
     /**

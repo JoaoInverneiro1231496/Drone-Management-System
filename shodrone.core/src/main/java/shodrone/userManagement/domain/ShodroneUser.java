@@ -12,6 +12,9 @@ import shodrone.common.domain.PhoneNumber;
  * This entity contains the system user and their associated phone number.
  */
 @Entity
+@Table(
+        name = "T_SHODRONEUSER"
+)
 public class ShodroneUser implements AggregateRoot<Long> {
 
     /**
@@ -26,7 +29,6 @@ public class ShodroneUser implements AggregateRoot<Long> {
      * This is embedded and should be unique to the user.
      */
     @Embedded
-    @Column(name = "phone_number", length = 20, nullable = false)
     private PhoneNumber phoneNumber;
 
     /**

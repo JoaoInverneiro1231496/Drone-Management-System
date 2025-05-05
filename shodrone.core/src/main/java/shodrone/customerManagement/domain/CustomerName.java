@@ -2,6 +2,7 @@ package shodrone.customerManagement.domain;
 
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
 /**
@@ -13,6 +14,7 @@ import jakarta.persistence.Embeddable;
 public class CustomerName implements ValueObject {
     private static final long serialVersionUID = 1L;
 
+    @Column(nullable = false)
     private String name;
 
     /**

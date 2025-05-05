@@ -27,6 +27,7 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
 import shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
 import shodrone.infrastructure.persistence.RepositoryFactory;
+import shodrone.userManagement.repositories.ShodroneUserRepository;
 
 /**
  * @author nuno on 20/03/16.
@@ -46,6 +47,16 @@ public class InMemoryRepositoryFactory implements RepositoryFactory {
 	@Override
 	public UserRepository users() {
 		return users(null);
+	}
+
+	@Override
+	public ShodroneUserRepository shodroneUsers(TransactionalContext autoTx) {
+		return new InMemoryShodroneUserRepository();
+	}
+
+	@Override
+	public ShodroneUserRepository shodroneUsers() {
+		return shodroneUsers(null);
 	}
 
 	@Override

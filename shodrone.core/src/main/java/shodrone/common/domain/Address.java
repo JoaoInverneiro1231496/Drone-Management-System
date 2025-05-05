@@ -2,6 +2,7 @@ package shodrone.common.domain;
 
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
 /**
@@ -14,6 +15,7 @@ import jakarta.persistence.Embeddable;
 public class Address implements ValueObject, Comparable<Address> {
     private static final long serialVersionUID = 1L;
 
+    @Column(nullable = false)
     private String address;
 
     /**
