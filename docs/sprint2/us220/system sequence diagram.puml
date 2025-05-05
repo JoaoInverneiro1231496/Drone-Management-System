@@ -22,7 +22,7 @@ activate ACTOR
         UI --> ACTOR : Ask for a customer representative information
     deactivate UI
 
-    ACTOR -> UI : Insert firstName, lastName,email,\npassword and position
+    ACTOR -> UI : Insert firstName, lastName,email,\npassword, phoneNumber and position
     activate UI
 
         UI --> ACTOR : Show all data and request confirmation

@@ -11,15 +11,10 @@ participant "RegisterUserController" as CTRL <<application>>
 participant "AuthzRegistry" as AR <<application>>
 participant "PersistenceContext" as PC <<persistence>>
 participant "RepositoryFactory" as RF <<factory>>
+participant "ShodroneUserService" as SUS <<service>>
 participant "ShodroneRoles" as SR <<domain>>
 participant "AuthorizationService" as AUS <<service>>
 participant "Preconditions" as P <<service>>
-participant "CurrentTimeCalendars" as CTC <<service>>
-participant "UserManagementService" as UMS <<service>>
-
-participant "ShodroneUserFactory" as SUF <<factory>>
-participant "shodroneUser:ShodroneUser" as SU <<domain>>
-database "ShodroneUserRepository" as SUR <<repository>>
 
 activate ADMIN
 
@@ -54,6 +49,8 @@ activate ADMIN
 
                 RF --> CTRL : shodroneUserRepository
             deactivate RF
+
+            CTRL -> SUS** : create(userManagementService, shodroneUserRepository)
 
         deactivate CTRL
 
@@ -94,31 +91,16 @@ activate ADMIN
 
             CTRL -> P : ensure(true/false, message)
 
-            CTRL -> CTC : now()
-            activate CTC
+            CTRL -> SUS : registerShodroneUser(firstName, lastName,\nemail, password, phoneNumber, roles)
+            activate SUS
 
-                CTC --> CTRL : now
-            deactivate CTC
+                ref over SUS
+                  Refer to: "Register Shodrone User" sequence diagram
+                  (see: util/registerShodroneUser.svg)
+                end ref
 
-            CTRL -> UMS : registerNewUser(email, password,\nfirstName, lastName, roles, now)
-            activate UMS
-
-                UMS --> CTRL : systemUser
-            deactivate UMS
-
-            CTRL -> SUF : makeUser(systemUser, phoneNumber)
-            activate SUF
-
-                SUF -> SU** : create(systemUser, phoneNumber)
-
-                SUF --> CTRL : shodroneUser
-            deactivate SUF
-
-            CTRL -> SUR : save(shodroneUser)
-            activate SUR
-
-                SUR --> CTRL : shodroneUser
-            deactivate SUR
+                SUS --> CTRL : shodroneUser
+            deactivate SUS
 
             CTRL --> UI : true/false
         deactivate CTRL

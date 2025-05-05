@@ -33,7 +33,6 @@ Quanto ao tipo de cliente, i.e. "Regular" ou "VIP", pode ser uma escolha de quem
 
 **Dependencies/References:**
 
-- This user story builds upon **US 211 - Register users**, as it reuses the mechanisms for registering customer representatives.
 - The bootstrap process for creating both customers and their representatives must be included to support automated initialization.
 
 ## 3. Analysis

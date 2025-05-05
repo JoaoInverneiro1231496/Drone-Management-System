@@ -55,7 +55,8 @@ public class Customer implements AggregateRoot<VATNumber> {
      * <p>
      * Mapped by the {@code customer} field in the {@link Representative} entity.
      */
-    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "customer")
     Set<Representative> representatives = new HashSet<>();
 
     /**

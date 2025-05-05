@@ -3,6 +3,7 @@
 package "CostumerAggregate" {
 
     Entity Costumer <<  root  >> {}
+    class CostumerName << (V,#FFAAAA) >>{}
     class CostumerMembership << (V,#FFAAAA) >>{}
     class CostumerStatus << (V,#FFAAAA) >>{}
     class CostumerVATNumber << (V,#FFAAAA) >>{}
@@ -12,12 +13,13 @@ package "CostumerAggregate" {
     class RepresentativePosition << (V,#FFAAAA) >>{}
 }
 
+CostumerName "1" <-- "1  " Costumer
 CostumerVATNumber "1" <-- "1  " Costumer
 CostumerAddress "1" <-- "1" Costumer
 CostumerStatus "1" <-- "1" Costumer
 CostumerMembership "1" <-- "1" Costumer
 
 RepresentativePosition "1" <-- "*" Representative
-Costumer "1" <- "1..*" Representative : from <
+Costumer "1" <- "1..*" Representative : has >
 
 @enduml

@@ -8,11 +8,16 @@ autonumber
 actor "CRM\nCollaborator" as ACTOR
 participant "RegisterCustomerUI" as UI <<presentation>>
 participant "RegisterCustomerController" as CTRL <<application>>
+
 participant "AuthzRegistry" as AR <<application>>
 participant "PersistenceContext" as PC <<persistence>>
 participant "RepositoryFactory" as RF <<factory>>
-participant "UserManagementService" as UMS <<service>>
-participant "CurrentTimeCalendars" as CTC <<service>>
+
+participant "ShodroneUserService" as SUS <<service>>
+participant "CustomerManagementService" as CMS <<service>>
+
+participant "AuthorizationService" as AUS <<service>>
+
 participant "CustomerBuilder" as CB <<builder>>
 participant "RepresentativeFactory" as RPF <<factory>>
 participant "representative:Representative" as RP <<domain>>
@@ -24,7 +29,7 @@ activate ACTOR
     ACTOR -> UI : Ask to register a customer
     activate UI
 
-        UI -> CTRL** : create
+        UI -> CTRL : create
         activate CTRL
 
             CTRL -> AR : authorizationService()
@@ -47,13 +52,23 @@ activate ACTOR
                 PC --> CTRL :factory
             deactivate PC
 
+            CTRL -> RF : shodroneUsers()
+            activate RF
+
+                RF --> CTRL : shodroneUserRepository
+            deactivate RF
+
             CTRL -> RF : customers()
             activate RF
 
                 RF --> CTRL : customerRepository
             deactivate RF
 
+            CTRL -> SUS** : create(userManagementService, shodroneUserRepository)
+
             CTRL -> CB** : create
+
+            CTRL -> CMS** : create(customerBuilder, customerRepository)
 
         deactivate CTRL
 
@@ -66,7 +81,7 @@ activate ACTOR
         UI --> ACTOR : Ask for a customer representative information
     deactivate UI
 
-    ACTOR -> UI : Insert firstName, lastName,email,\npassword and position
+    ACTOR -> UI : Insert firstName, lastName,email,\npassword, phoneNumber and position
     activate UI
 
         UI --> ACTOR : Show all data and request confirmation
@@ -75,43 +90,40 @@ activate ACTOR
     ACTOR -> UI : Confirms data
     activate UI
 
-        UI -> CTRL : makeRepresentative(firstName, lastName,\nemail, password, position)
+        UI -> CTRL : makeRepresentative(firstName, lastName,\nemail, password, phoneNumber, position)
         activate CTRL
 
-            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-            end group
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
 
-            CTRL -> CTC : now()
-            activate CTC
+            CTRL -> SUS : registerShodroneUser(firstName, lastName,\nemail, password, phoneNumber, roles)
+            activate SUS
 
-                CTC --> CTRL : now
-            deactivate CTC
+                ref over SUS
+                  Refer to: "Register Shodrone User" sequence diagram
+                  (see: util/registerShodroneUser.svg)
+                end ref
 
-            group "US211 - Register users" SD
+                SUS --> CTRL : shodroneUser
+            deactivate SUS
 
-                CTRL -> UMS : registerNewUser(email, password,\nfirstName, lastName, CustomerRole, now)
-                activate UMS
+            CTRL -> CMS : addRepresentative(shodroneUser, position)
+            activate CMS
 
-                    UMS --> CTRL : systemUser
-                deactivate UMS
+                CMS -> CB : withRepresentative(shodroneUser, position)
+                activate CB
 
-            end group
+                    CB -> RPF : makeRepresentative(shodroneUser,\nposition)
+                    activate RPF
 
-            CTRL -> CB : withRepresentative(systemUser, position)
-            activate CB
+                        RPF -> RP** : create(shodroneUser, position)
 
-                CB -> RPF** : create
+                        RPF --> CB : representative
+                    deactivate RPF
 
-                CB -> RPF : makeRepresentative(systemUser,\nposition)
-                activate RPF
+                deactivate CB
 
-                    RPF -> RP** : create(systemUser, position)
-
-                    RPF --> CB : representative
-                deactivate RPF
-
-            deactivate CB
+                CMS --> CTRL : representative
+            deactivate CMS
 
             CTRL --> UI : true/false
         deactivate CTRL
@@ -119,35 +131,41 @@ activate ACTOR
         UI -> CTRL : registerCustomer(customerName, address,\nVAT, membership)
         activate CTRL
 
-            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-            end group
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
 
-            CTRL -> CB : withName(customerName)
-            CTRL -> CB : withAddress(address)
-            CTRL -> CB : withVAT(VAT)
-            CTRL -> CB : withMembership(membership)
+            CTRL -> CMS : registerCustomer(customerName, address, VAT, membership)
+            activate CMS
 
-            CTRL -> CB : build()
-            activate CB
+                CMS -> CB : withName(customerName)
+                CMS -> CB : withAddress(address)
+                CMS -> CB : withVAT(VAT)
+                CMS -> CB : withMembership(membership)
 
-                CB -> CT** : create(customerName, address, VAT,\nmembership, representative)
+                CMS -> CB : build()
+                activate CB
 
-                CB --> CTRL : customer
-            deactivate CB
+                    CB -> CT** : create(customerName, address, VAT,\nmembership, representative)
 
-            CTRL -> CR : save(customer)
-            activate CR
+                    CB --> CMS : customer
+                deactivate CB
 
-                CR --> CTRL : customer
-            deactivate CR
+                CMS -> CR : save(customer)
+                activate CR
+
+                    CR --> CMS : customer
+                deactivate CR
+
+                CMS --> CTRL : customer
+            deactivate CMS
+
+
 
             CTRL --> UI : true/false
         deactivate CTRL
 
+
         UI --> ACTOR : Display operation success
     deactivate UI
-
 
 
 @enduml
