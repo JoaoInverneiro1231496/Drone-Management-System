@@ -122,7 +122,7 @@ activate ACTOR
 
                 deactivate CB
 
-                CMS --> CTRL : representative
+                CMS --> CTRL : true/false
             deactivate CMS
 
             CTRL --> UI : true/false

@@ -40,7 +40,7 @@
 
         class CustomerManagementService {
             + CustomerManagementService(CustomerBuilder,\nCustomerRepository)
-            + addRepresentative(ShodroneUser, String) : Representative
+            + addRepresentative(ShodroneUser, String) : boolean
             + registerCustomer(String, String, String,\nCustomerMembership) : Customer
         }
 
@@ -81,7 +81,7 @@
                 - vat : VATNumber
                 - membership : CustomerMembership
 
-                + Customer(CustomerName, Address, VATNumber,\nCustomerMembership, Representative)
+                + Customer(CustomerName, Address, VATNumber,\nCustomerMembership, Set<Representative>)
             }
 
             class Representative {
