@@ -60,7 +60,7 @@ public class Customer implements AggregateRoot<VATNumber> {
      */
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "customer_id", nullable = false)
-    Set<Representative> representatives = new HashSet<>();
+    private Set<Representative> representatives = new HashSet<>();
 
     /**
      * Version field for optimistic concurrency control.
@@ -94,13 +94,13 @@ public class Customer implements AggregateRoot<VATNumber> {
      * @param address       the customer's address
      * @param vatNumber     the customer's VAT number
      * @param membership    the customer's membership level
-     * @param representative the customer's representative
+     * @param representatives the customer's representatives
      * @throws IllegalArgumentException if any parameter is null
      */
-    public Customer(CustomerName name, Address address, VATNumber vatNumber, CustomerMembership membership, Representative representative) {
+    public Customer(CustomerName name, Address address, VATNumber vatNumber, CustomerMembership membership, Set<Representative> representatives) {
         this(name, address, vatNumber, membership);
-        Preconditions.nonNull(representative);
-        this.representatives.add(representative);
+        Preconditions.nonNull(representatives);
+        this.representatives.addAll(representatives);
     }
 
     /**
@@ -108,6 +108,17 @@ public class Customer implements AggregateRoot<VATNumber> {
      */
     protected Customer() {
         // for ORM only
+    }
+
+    /**
+     * Adds a {@link Representative} to the customer
+     *
+     * @param representative the customer's representatives
+     * @throws IllegalArgumentException if the representative is null
+     */
+    public void addRepresentative(Representative representative) {
+        Preconditions.nonNull(representative);
+        representatives.add(representative);
     }
 
     /**

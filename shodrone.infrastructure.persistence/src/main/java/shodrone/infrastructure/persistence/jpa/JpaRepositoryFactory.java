@@ -31,6 +31,7 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.jpa.JpaAutoTxEventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.jpa.JpaAutoTxEventRecordRepository;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
+import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.infrastructure.Application;
 import shodrone.infrastructure.persistence.RepositoryFactory;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
@@ -64,6 +65,16 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	@Override
 	public ShodroneUserRepository shodroneUsers() {
 		return new JpaShodroneUserRepository(Application.settings().persistenceUnitName());
+	}
+
+	@Override
+	public CustomerRepository customers(TransactionalContext autoTx) {
+		return new JpaCustomerRepository(autoTx);
+	}
+
+	@Override
+	public CustomerRepository customers() {
+		return new JpaCustomerRepository(Application.settings().persistenceUnitName());
 	}
 
 	@Override

@@ -1,8 +1,7 @@
-package shodrone.userManagement.application;
+package shodrone.userManagement.domain;
 
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import shodrone.common.domain.PhoneNumber;
-import shodrone.userManagement.domain.ShodroneUser;
 
 /**
  * Factory class for creating instances of {@link ShodroneUser}.

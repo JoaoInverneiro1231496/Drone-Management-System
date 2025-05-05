@@ -5,6 +5,7 @@ import eapli.framework.infrastructure.authz.domain.model.Role;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.time.util.CurrentTimeCalendars;
 import shodrone.userManagement.domain.ShodroneUser;
+import shodrone.userManagement.domain.ShodroneUserFactory;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
 import java.util.Set;
