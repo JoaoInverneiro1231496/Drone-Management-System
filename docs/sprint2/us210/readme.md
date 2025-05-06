@@ -69,20 +69,78 @@ public void ensureXxxxYyyy() {
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**AuthenticationCredentialHandler:**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+```java
+public class AuthenticationCredentialHandler implements CredentialHandler {
+
+    private final Authenticator authenticationService = AuthzRegistry.authenticationService();
+
+    @Override
+    public boolean authenticated(String email, String password, Role onlyWithThis) {
+        return authenticationService.authenticate(email, password, onlyWithThis).isPresent();
+    }
+
+}
+````
+
+**PasswordHasher:**
+
+```java
+public final class PasswordHasher implements PasswordEncoder {
+
+    private static final int STRENGTH = 12; // log rounds; default is 10
+
+    private final BCryptPasswordEncoder encoder;
+    
+    public PasswordHasher() {
+        this.encoder = new BCryptPasswordEncoder(STRENGTH);
+    }
+    
+    @Override
+    public String encode(CharSequence rawPassword) {
+        return encoder.encode(rawPassword);
+    }
+    
+    @Override
+    public boolean matches(CharSequence rawPassword, String encodedPassword) {
+        return encoder.matches(rawPassword, encodedPassword);
+    }
+}
+````
+
+
+### Main Commits:
+
+> **20/04/2025 11:36** feat: Added the initial login mechanism
+> 
+> Implemented the base for the authentication and authorization mechanism, using eCafeteria as a base for some classes and methods.
+> 
+> - Added the base UI for each application (backoffice, customer app and bootstrap).
+> - Added the application layer for authentication purposes.
+> - Added the presentation layer for authentication purposes.
+
+> **21/04/2025 13:00** feat: Added menus with authentication to the app
+> 
+> Added the main menus for the backoffice and customer app. These menus also contain the base for authorization.
+> 
+
+> **25/04/2025 15:04** feat: Updated the login to use email instead of username
+> 
+> Updated how the system user stores the primary key, from a username to an email.
+> Changed what the login UI asks, now being the email and password.
+
+> **25/04/2025 19:42** feat: Updated how the password is encoded
+> 
+> Implemented a password encoder in the system.
+> 
+> - Made a password hasher that manly uses BCrypt hashing algorithm.
+> - Updated how a password is stored in the database, from plain text to hash.
 
 ## 6. Integration/Demonstration
 
-*In this section the team should describe the efforts realized in order to integrate this functionality with the other parts/components of the system*
-
-*It is also important to explain any scripts or instructions required to execute an demonstrate this functionality*
+![Demonstration.png](demonstration.png)
 
 ## 7. Observations
 
-*This section should be used to include any content that does not fit any of the previous sections.*
-
-*The team should present here, for instance, a critical prespective on the developed work including the analysis of alternative solutioons or related works*
-
-*The team should include in this section statements/references regarding third party works that were used in the development this work.*
+Field "Username" in SystemUser was filled with contents of the email.
