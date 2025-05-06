@@ -1,15 +1,14 @@
 package shodrone.userManagement.domain;
 
 import eapli.framework.domain.model.AggregateRoot;
-import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
 import shodrone.common.domain.PhoneNumber;
 
 /**
- * The aggregate root representing a Shodrone User.
- * This entity contains the system user and their associated phone number.
+ * Domain entity representing a Shodrone user, which wraps a {@link SystemUser}
+ * and includes domain-specific data such as a phone number.
  */
 @Entity
 @Table(
@@ -65,14 +64,45 @@ public class ShodroneUser implements AggregateRoot<Long> {
     }
 
     /**
-     * Checks if another object is the same as this one, based on domain identity.
+     * Checks if the user has the specified phone number.
      *
-     * @param other the object to compare
-     * @return {@code true} if the object has the same identity, {@code false} otherwise
+     * @param phoneNumber the phone number string to check
+     * @return {@code true} if the stored phone number matches the input; {@code false} otherwise
+     */
+    public boolean hasPhoneNumber(String phoneNumber) {
+        return phoneNumber != null && this.phoneNumber.toString().equals(phoneNumber);
+    }
+
+    /**
+     * Checks if the user has the specified phone number.
+     *
+     * @param phoneNumber the phone number to check
+     * @return {@code true} if the stored phone number matches the input; {@code false} otherwise
+     */
+    public boolean hasPhoneNumber(PhoneNumber phoneNumber) {
+        return this.phoneNumber.equals(phoneNumber);
+    }
+
+    /**
+     * Checks whether the given system user is associated with this Shodrone user.
+     *
+     * @param systemUser the system user to compare
+     * @return {@code true} if the given system user is the same as the associated one
+     */
+    public boolean isSystemUser(SystemUser systemUser) {
+        return this.systemUser.equals(systemUser);
+    }
+
+    /**
+     * Compares this Shodrone user to another for equality based on the system user.
+     *
+     * @param other the other object to compare
+     * @return {@code true} if the system users are the same; {@code false} otherwise
      */
     @Override
     public boolean sameAs(Object other) {
-        return DomainEntities.areEqual(this, other);
+        if (!(other instanceof ShodroneUser)) return false;
+        return this.systemUser.equals(((ShodroneUser) other).systemUser);
     }
 
     /**
