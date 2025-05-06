@@ -113,7 +113,7 @@ public class RegisterUserUI extends AbstractUI {
      * @param roles selected roles.
      */
     private void showData(String firstName, String lastName, String email, String phoneNumber, Set<Role> roles){
-        System.out.println("First name: " + firstName);
+        System.out.println("\nFirst name: " + firstName);
         System.out.println("Last name: " + lastName);
         System.out.println("E-Mail: " + email);
         System.out.println("Phone number: " + phoneNumber);
