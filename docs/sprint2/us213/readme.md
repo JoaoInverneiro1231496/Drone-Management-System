@@ -67,20 +67,52 @@ public void ensureXxxxYyyy() {
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**ListUsersController:**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+```java
+public class ListUsersController {
+    private final AuthorizationService authz = AuthzRegistry.authorizationService();
+    private final UserManagementService userSvc = AuthzRegistry.userService();
+    
+    public Iterable<SystemUser> backofficeUsers() {
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
+
+        // Get all backoffice users
+        return FilterUsersService.filterBackofficeUsers(userSvc.allUsers());
+    }
+}
+````
+
+**FilterUsersService:**
+
+```java
+public class FilterUsersService {
+    
+    public static List<SystemUser> filterBackofficeUsers(Iterable<SystemUser> users) {
+        List<SystemUser> filteredUsers = new ArrayList<>();
+
+        for(SystemUser user : users){
+            if(!user.hasAny(ShodroneRoles.CUSTOMER)){
+                filteredUsers.add(user);
+            }
+        }
+
+        return filteredUsers;
+    }
+}
+````
+
+### Main Commits:
+
+> **30/04/2025 23:05** feat: Implemented the backoffice user listing
+> 
+> Developed the application and presentation layers to display a list of backoffice users.
 
 ## 6. Integration/Demonstration
 
-*In this section the team should describe the efforts realized in order to integrate this functionality with the other parts/components of the system*
-
-*It is also important to explain any scripts or instructions required to execute an demonstrate this functionality*
+![Demonstration.png](demonstration.png)
 
 ## 7. Observations
 
-*This section should be used to include any content that does not fit any of the previous sections.*
-
-*The team should present here, for instance, a critical prespective on the developed work including the analysis of alternative solutioons or related works*
-
-*The team should include in this section statements/references regarding third party works that were used in the development this work.*
+None.
