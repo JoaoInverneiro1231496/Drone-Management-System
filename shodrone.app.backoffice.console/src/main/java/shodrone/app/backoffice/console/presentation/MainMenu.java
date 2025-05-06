@@ -36,6 +36,7 @@ import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 import shodrone.app.backoffice.console.presentation.authz.ListUsersUI;
 import shodrone.app.backoffice.console.presentation.authz.RegisterUserUI;
 import shodrone.app.backoffice.console.presentation.authz.UpdateUserStatusUI;
+import shodrone.app.backoffice.console.presentation.customers.RegisterCustomerUI;
 import shodrone.app.common.console.presentation.authz.MyUserMenu;
 import shodrone.infrastructure.Application;
 import shodrone.userManagement.domain.ShodroneRoles;
@@ -105,6 +106,12 @@ public class MainMenu extends AbstractUI {
             mainMenu.addSubMenu(++menuOption, adminMenu);
         }
 
+        // The menu for the CRM collaborator
+        if(authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.POWER_USER)){
+            final Menu collaboratorMenu = buildCRMCollaboratorMenu();
+            mainMenu.addSubMenu(++menuOption, collaboratorMenu);
+        }
+
         /*
          * Add role-specific menus here.
          * Each role should be checked using "authz.isAuthenticatedUserAuthorizedTo(Role...)".
@@ -137,5 +144,16 @@ public class MainMenu extends AbstractUI {
         adminMenu.addItem(++menuOption, "List Users", new ListUsersUI()::show);
 
         return adminMenu;
+    }
+
+    private Menu buildCRMCollaboratorMenu(){
+        final Menu collaboratorMenu = new Menu("CRM Collaborator >");
+
+        // Attributes the option values for the CRM menu
+        int menuOption = 0;
+
+        collaboratorMenu.addItem(++menuOption, "Register Customer", new RegisterCustomerUI()::show);
+
+        return collaboratorMenu;
     }
 }

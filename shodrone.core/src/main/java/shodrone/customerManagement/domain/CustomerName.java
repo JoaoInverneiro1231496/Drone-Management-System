@@ -24,7 +24,7 @@ public class CustomerName implements ValueObject {
      * @throws IllegalArgumentException if the name is null or empty
      */
     protected CustomerName(String name) {
-        Preconditions.nonEmpty(name, " Name should neither be null nor empty");
+        Preconditions.nonEmpty(name, "Name should neither be null nor empty");
         this.name = name;
     }
 
