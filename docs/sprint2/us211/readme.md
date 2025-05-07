@@ -78,20 +78,161 @@ public void ensureXxxxYyyy() {
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**RegisterUserController:**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+```java
+public class RegisterUserController {
+  private final AuthorizationService authz;
+  private final ShodroneUserService shodroneUserSvc;
+
+  public RegisterUserController() {
+    UserManagementService userSvc = AuthzRegistry.userService();
+    ShodroneUserRepository userRepository = PersistenceContext.repositories().shodroneUsers();
+    this.authz = AuthzRegistry.authorizationService();
+    this.shodroneUserSvc = new ShodroneUserService(userSvc, userRepository);
+  }
+  
+  public Role[] getRoleTypes(){
+    return ShodroneRoles.nonCostumerValues();
+  }
+  
+  public boolean registerUser(String firstName, String lastName, String email, String password, String phoneNumber, Set<Role> roles){
+
+    // Ensure the user performing the action has the proper privileges
+    authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
+
+    // Ensure the email is valid for the organization's domain
+    Preconditions.ensure(email.toLowerCase().endsWith("@shodrone.com"), "The email address must belong to the Shodrone domain (i.e., end with @shodrone.com)");
+
+    try{
+      // Delegate to the service layer for user creation logic
+      shodroneUserSvc.registerShodroneUser(firstName, lastName, email, password, phoneNumber, roles);
+      return true;
+    }catch (IllegalArgumentException e){
+      return false;
+    }
+  }
+}
+````
+
+**ShodroneUserService:**
+
+```java
+public class ShodroneUserService {
+  private final UserManagementService userSvc;
+  private final ShodroneUserRepository userRepository;
+  
+  public ShodroneUserService(final UserManagementService userSvc, final ShodroneUserRepository userRepository) {
+    this.userSvc = userSvc;
+    this.userRepository = userRepository;
+  }
+  
+  public ShodroneUser registerShodroneUser(String firstName, String lastName, String email, String password, String phoneNumber, Set<Role> roles) {
+    SystemUser systemUser = userSvc.registerNewUser(email, password, firstName, lastName, roles,CurrentTimeCalendars.now());
+    ShodroneUser shodroneUser = ShodroneUserFactory.makeUser(systemUser, phoneNumber);
+    return userRepository.save(shodroneUser);
+  }
+}
+````
+
+**ShodroneUserFactory:**
+
+```java
+public class ShodroneUserFactory {
+    
+  public static ShodroneUser makeUser(SystemUser systemUser, String phoneNumber) {
+    PhoneNumber number = PhoneNumber.valueOf(phoneNumber);
+    return new ShodroneUser(systemUser, number);
+  }
+}
+````
+
+**ShodroneUser:**
+
+```java
+@Entity
+@Table(
+        name = "T_SHODRONEUSER"
+)
+public class ShodroneUser implements AggregateRoot<Long> {
+    
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+  
+  @Embedded
+  private PhoneNumber phoneNumber;
+  
+  @OneToOne(optional = false)
+  private SystemUser systemUser;
+
+  @Version
+  private Long version;
+  
+  public ShodroneUser(final SystemUser systemUser, final PhoneNumber phoneNumber) {
+    Preconditions.noneNull(systemUser, phoneNumber);
+    this.systemUser = systemUser;
+    this.phoneNumber = phoneNumber;
+  }
+
+  protected ShodroneUser() {
+    // for ORM only
+  }
+
+  public boolean hasPhoneNumber(String phoneNumber) {
+    return phoneNumber != null && this.phoneNumber.toString().equals(phoneNumber);
+  }
+
+  public boolean hasPhoneNumber(PhoneNumber phoneNumber) {
+    return this.phoneNumber.equals(phoneNumber);
+  }
+
+  public boolean isSystemUser(SystemUser systemUser) {
+    return this.systemUser.equals(systemUser);
+  }
+
+  @Override
+  public boolean sameAs(Object other) {
+    if (!(other instanceof ShodroneUser)) return false;
+    return this.systemUser.equals(((ShodroneUser) other).systemUser);
+  }
+  
+  @Override
+  public Long identity() {
+    return this.id;
+  }
+}
+````
+
+### Main Commits:
+
+> **30/04/2025 17:44** feat: Implemented registration for backoffice users
+>
+> Developed the application and presentation layers to support the registration of backoffice users.
+
+> **05/05/2025 13:26** feat: Added the ShodroneUser domain entity
+> 
+> Defined the core domain entities related to the Shodrone user.
+> 
+>  - Created the `PhoneNumber` value object, used within `ShodroneUser`.
+>  - Added the `ShodroneUser` entity in the domain layer.
+>  - Refactored the `Representative` entity to use `ShodroneUser` instead of `SystemUser`.
+
+> **05/05/2025 22:03** feat: Improved the user registration system
+> 
+> Completed integration of the `ShodroneUser` entity into the user registration system.
+> 
+> - Enhanced the presentation layer for user registration.
+> - Added a service for managing Shodrone users.
+> - Added a factory for `ShodroneUser` instantiation.
+> - Implemented a repository and persistence mechanism for `ShodroneUser`.
 
 ## 6. Integration/Demonstration
 
-*In this section the team should describe the efforts realized in order to integrate this functionality with the other parts/components of the system*
+- This functionality required introducing the `ShodroneUser` entity, as the existing `SystemUser` provided by the framework did not support storing a phone number, which was a client requirement.
 
-*It is also important to explain any scripts or instructions required to execute an demonstrate this functionality*
+![Demonstration.png](demonstration.png)
 
 ## 7. Observations
 
-*This section should be used to include any content that does not fit any of the previous sections.*
-
-*The team should present here, for instance, a critical prespective on the developed work including the analysis of alternative solutioons or related works*
-
-*The team should include in this section statements/references regarding third party works that were used in the development this work.*
+None.

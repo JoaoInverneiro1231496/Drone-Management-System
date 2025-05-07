@@ -7,12 +7,15 @@ import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
 import eapli.framework.strings.util.StringPredicates;
+import shodrone.app.common.console.util.InputValidation;
 import shodrone.userManagement.application.RegisterUserController;
 import shodrone.userManagement.domain.ShodronePasswordPolicy;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 /**
@@ -24,6 +27,9 @@ public class RegisterUserUI extends AbstractUI {
 
     private final RegisterUserController controller = new RegisterUserController();
 
+    private static final Pattern VALID_NAME = Pattern.compile("^[\\pL\\pM\\p{Nl}][\\pL\\pM\\p{Nl} ',.\\-]*$");
+    private static final String ALLOWED_DOMAIN = "@shodrone.com";
+
     /**
      * Executes the UI logic for user registration.
      *
@@ -32,56 +38,37 @@ public class RegisterUserUI extends AbstractUI {
     @Override
     protected boolean doShow() {
 
-        // Get valid first and last names
-        final String firstName = getName("First name:");
-        final String lastName = getName("Last Name:");
+        final String firstName = InputValidation.getValidStringInput("First name:",
+                name -> VALID_NAME.matcher(name).matches(),
+                () -> "The name cannot contain any special characters!");
 
-        // Get a valid email
-        String email;
-        boolean validEmail;
-        do {
-            validEmail = true;
-            email = Console.readLine("E-Mail:");
+        final String lastName = InputValidation.getValidStringInput("Last name:",
+                name -> VALID_NAME.matcher(name).matches(),
+                () -> "The name cannot contain any special characters!");
 
-            // Check if the email is in a valid format
-            if(!StringPredicates.isEmail(email)){
-                validEmail = false;
-                System.out.println("Invalid email format!");
-                continue;
-            }
+        final String phoneNumber = InputValidation.getValidStringInput("Phone number:",
+                number -> Pattern.matches("^\\+[1-9]\\d{1,14}$", normalize(number)),
+                () -> "Phone number must follow the international standard! (e.g., +351912345678)");
 
-            // Check if the email is in the Shodrone domain
-            if(!email.contains("@shodrone")){
-                validEmail = false;
-                System.out.println("E-Mail must be of Shodrone domain (i.e., end with @shodrone)!");
-            }
+        final String email = InputValidation.getValidStringInput("E-Mail:",
+                mail -> StringPredicates.isEmail(mail) && mail.toLowerCase().endsWith(ALLOWED_DOMAIN),
+                () -> "Email must be valid and end with '@shodrone.com'.");
 
-        }while (!validEmail);
-
-        // Get valid password
-        String password;
-        boolean validPassword;
         PasswordPolicy policy = new ShodronePasswordPolicy();
-        do {
-            validPassword = true;
-            password = Console.readLine("Password:");
-
-            if(!policy.isSatisfiedBy(password)){
-                validPassword = false;
-                System.out.println("Password must be at least 8 characters and include an uppercase letter, a lowercase letter, and a digit.");
-            }
-        }while (!validPassword);
+        final String password = InputValidation.getValidStringInput("Password:",
+                policy::isSatisfiedBy,
+                () -> "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, and a digit.");
         /*final String confirmPassword = Console.readLine("Confirm Password");*/
 
         // Stores the selected roles
         Set<Role> selectedRole = showRoles(controller.getRoleTypes());
 
         // Confirm and register user
-        showData(firstName, lastName, email, selectedRole);
+        showData(firstName, lastName, email, phoneNumber, selectedRole);
         boolean confirm = Console.readBoolean("Do you want to register the user? (y/n)");
 
         // Register the user
-        if(confirm) submitData(firstName, lastName, email, password, selectedRole);
+        if(confirm) submitData(firstName, lastName, email, password, phoneNumber, selectedRole);
 
         return false;
     }
@@ -125,10 +112,11 @@ public class RegisterUserUI extends AbstractUI {
      * @param email user's email.
      * @param roles selected roles.
      */
-    private void showData(String firstName, String lastName, String email, Set<Role> roles){
-        System.out.println("First name: " + firstName);
+    private void showData(String firstName, String lastName, String email, String phoneNumber, Set<Role> roles){
+        System.out.println("\nFirst name: " + firstName);
         System.out.println("Last name: " + lastName);
         System.out.println("E-Mail: " + email);
+        System.out.println("Phone number: " + phoneNumber);
 
         // TODO: If needed update it to be able to show multiple roles
         System.out.print("Role: ");
@@ -147,11 +135,11 @@ public class RegisterUserUI extends AbstractUI {
      * @param password user's password.
      * @param roles selected roles.
      */
-    private void submitData(String firstName, String lastName, String email, String password, Set<Role> roles){
+    private void submitData(String firstName, String lastName, String email, String password, String phoneNumber, Set<Role> roles){
         boolean wasRegistered;
 
         try {
-            wasRegistered = controller.registerUser(firstName, lastName, email, password, roles);
+            wasRegistered = controller.registerUser(firstName, lastName, email, password, phoneNumber, roles);
 
             if(wasRegistered) System.out.println("User successfully registered!");
             else System.out.println("User could not be registered!");
@@ -164,28 +152,10 @@ public class RegisterUserUI extends AbstractUI {
     }
 
     /**
-     * Prompts the user for a name and validates it using a regex.
-     *
-     * @param prompt the prompt to display.
-     * @return a valid name entered by the user.
+     * Normalized phone number string.
      */
-    private String getName(String prompt){
-        final Pattern nameRegex = Pattern.compile("^[\\pL\\pM\\p{Nl}][\\pL\\pM\\p{Nl} ',.\\-]*$", 2);
-
-        String name;
-        boolean validName;
-        do{
-            validName = true;
-            name = Console.readLine(prompt);
-
-            // Check if the name is in the correct format
-            if(!nameRegex.matcher(name).find()){
-                validName = false;
-                System.out.println("The name cannot contain any special characters!");
-            }
-        }while(!validName);
-
-        return name;
+    private String normalize(String input) {
+        return input.replaceAll("[\\s\\-()]", "");
     }
 
     /**

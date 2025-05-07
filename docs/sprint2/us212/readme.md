@@ -69,20 +69,94 @@ public void ensureXxxxYyyy() {
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**UpdateUserStatusController:**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+```java
+public class UpdateUserStatusController {
+    private final AuthorizationService authz = AuthzRegistry.authorizationService();
+    private final UserManagementService userSvc = AuthzRegistry.userService();
+
+    public List<SystemUser> activeUsers(){
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
+
+        // Get the backoffice active users
+        return FilterUsersService.filterBackofficeUsers(userSvc.activeUsers());
+    }
+
+    public List<SystemUser> deactivatedUsers(){
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
+
+        // Get the backoffice deactivated users
+        return FilterUsersService.filterBackofficeUsers(userSvc.deactivatedUsers());
+    }
+
+    public boolean activateUser(SystemUser user){
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
+
+        // Activate the user
+        try {
+            userSvc.activateUser(user);
+            return true;
+        }catch (Exception e){
+            return false;
+        }
+    }
+    
+    public boolean deactivateUser(SystemUser user){
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
+
+        // Deactivate the user
+        try {
+            userSvc.deactivateUser(user);
+            return true;
+        }catch (Exception e){
+            return false;
+        }
+    }
+}
+````
+
+**FilterUsersService:**
+
+```java
+public class FilterUsersService {
+    
+    public static List<SystemUser> filterBackofficeUsers(Iterable<SystemUser> users) {
+        List<SystemUser> filteredUsers = new ArrayList<>();
+
+        for(SystemUser user : users){
+            if(!user.hasAny(ShodroneRoles.CUSTOMER)){
+                filteredUsers.add(user);
+            }
+        }
+
+        return filteredUsers;
+    }
+}
+````
+
+> **30/04/2025 22:24** feat: Implemented the activation and deactivation of backoffice users
+> 
+> Developed the application and presentation layers to support activating and deactivating backoffice users.
+> 
+> - Introduced `FilterUserService` to distinguish backoffice users from customer users.
+> - Added the necessary UI components and controller.
+
+> **30/04/2025 23:12** feat: Changed return type of user filtering service
+> 
+> Changed the return type of the backoffice user filtering method from `Iterable<SystemUser>` to `List<SystemUser>` for improved usability.
 
 ## 6. Integration/Demonstration
 
-*In this section the team should describe the efforts realized in order to integrate this functionality with the other parts/components of the system*
+- Implemented `FilterUserService` to distinguish backoffice users from customer users and enable the use of the framework's `UserManagementService` for retrieving active and disabled users.
 
-*It is also important to explain any scripts or instructions required to execute an demonstrate this functionality*
+![Demonstration-1.png](demonstration-1.png)
+![Demonstration-2.png](demonstration-2.png)
 
 ## 7. Observations
 
-*This section should be used to include any content that does not fit any of the previous sections.*
-
-*The team should present here, for instance, a critical prespective on the developed work including the analysis of alternative solutioons or related works*
-
-*The team should include in this section statements/references regarding third party works that were used in the development this work.*
+None.

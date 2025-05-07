@@ -27,6 +27,8 @@ import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
+import shodrone.customerManagement.repositories.CustomerRepository;
+import shodrone.userManagement.repositories.ShodroneUserRepository;
 
 /**
  * The interface for the repository factory.
@@ -56,6 +58,33 @@ public interface RepositoryFactory {
 	 */
 	UserRepository users();
 
+	/**
+	 * @param autoTx the transactional context to enroll
+	 *
+	 * @return
+	 */
+	ShodroneUserRepository shodroneUsers(TransactionalContext autoTx);
+
+	/**
+	 * repository will be created in auto transaction mode
+	 *
+	 * @return
+	 */
+	ShodroneUserRepository shodroneUsers();
+
+	/**
+	 * @param autoTx the transactional context to enroll
+	 *
+	 * @return
+	 */
+	CustomerRepository customers(TransactionalContext autoTx);
+
+	/**
+	 * repository will be created in auto transaction mode
+	 *
+	 * @return
+	 */
+	CustomerRepository customers();
 
 	EventConsumptionRepository eventConsumption();
 

@@ -2,6 +2,7 @@ package shodrone.customerManagement.domain;
 
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
 /**
@@ -13,6 +14,7 @@ import jakarta.persistence.Embeddable;
 public class CustomerName implements ValueObject {
     private static final long serialVersionUID = 1L;
 
+    @Column(nullable = false)
     private String name;
 
     /**
@@ -22,7 +24,7 @@ public class CustomerName implements ValueObject {
      * @throws IllegalArgumentException if the name is null or empty
      */
     protected CustomerName(String name) {
-        Preconditions.nonEmpty(name, " Name should neither be null nor empty");
+        Preconditions.nonEmpty(name, "Name should neither be null nor empty");
         this.name = name;
     }
 

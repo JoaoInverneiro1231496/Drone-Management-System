@@ -83,20 +83,315 @@ public void ensureXxxxYyyy() {
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**RegisterCustomerController:**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+```java
+public class RegisterCustomerController {
+    private final AuthorizationService authz;
+    private final ShodroneUserService shodroneUserSvc;
+    private final CustomerManagerService customerSvc;
+
+    public RegisterCustomerController() {
+        UserManagementService userSvc = AuthzRegistry.userService();
+        ShodroneUserRepository userRepository = PersistenceContext.repositories().shodroneUsers();
+        CustomerRepository customerRepository = PersistenceContext.repositories().customers();
+        this.authz = AuthzRegistry.authorizationService();
+        this.shodroneUserSvc = new ShodroneUserService(userSvc, userRepository);
+        this.customerSvc = new CustomerManagerService(new CustomerBuilder(), customerRepository);
+    }
+
+    public boolean makeRepresentative(String firstName, String lastName, String email, String password, String phoneNumber, String position) {
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        try{
+            Set<Role> roles = new HashSet<>();
+            roles.add(ShodroneRoles.CUSTOMER);
+
+            // Create the shodrone user
+            ShodroneUser shodroneUser = shodroneUserSvc.registerShodroneUser(firstName, lastName, email, password, phoneNumber, roles);
+
+            // Assign as representative
+            return customerSvc.addRepresentative(shodroneUser, position);
+        }catch (IllegalArgumentException e){
+            return false;
+        }
+    }
+    
+    public boolean registerCustomer(String customerName, String address, String vat, CustomerMembership membership) {
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        try{
+            // Register the customer
+            customerSvc.registerCustomer(customerName, address, vat, membership);
+            return true;
+        }catch (IllegalArgumentException e){
+            return false;
+        }
+    }
+}
+````
+
+**CustomerManagerService:**
+
+```java
+public class CustomerManagerService {
+    private final CustomerBuilder customerBuilder;
+    private final CustomerRepository customerRepository;
+
+    public CustomerManagerService(CustomerBuilder customerBuilder, CustomerRepository customerRepository) {
+        this.customerBuilder = customerBuilder;
+        this.customerRepository = customerRepository;
+    }
+
+    public boolean addRepresentative(ShodroneUser user, String position) {
+        try{
+            this.customerBuilder.withRepresentative(user, position);
+            return true;
+        }catch (IllegalArgumentException e){
+            return false;
+        }
+    }
+
+    public Customer registerCustomer(String customerName, String address, String vat, CustomerMembership membership) {
+        this.customerBuilder.withName(customerName).withAddress(address).withVAT(vat).withMembership(membership);
+        Customer customer = customerBuilder.build();
+        return this.customerRepository.save(customer);
+    }
+}
+````
+
+**CustomerBuilder:**
+
+```java
+public class CustomerBuilder implements DomainFactory<Customer> {
+    private CustomerName name;
+    private Address address;
+    private VATNumber vat;
+    private CustomerMembership membership;
+    private Set<Representative> representatives = new HashSet<>();
+
+    public CustomerBuilder withRepresentative(ShodroneUser shodroneUser, String position) {
+        Representative representative = RepresentativeFactory.makeRepresentative(shodroneUser, position);
+        this.representatives.add(representative);
+        return this;
+    }
+
+    public CustomerBuilder withRepresentative(Representative representative) {
+        Preconditions.nonNull(representative);
+        this.representatives.add(representative);
+        return this;
+    }
+
+    public CustomerBuilder withRepresentatives(Set<Representative> representatives) {
+        Preconditions.nonNull(representatives);
+        this.representatives.addAll(representatives);
+        return this;
+    }
+
+    public CustomerBuilder withName(String name) {
+        this.name = CustomerName.valueOf(name);
+        return this;
+    }
+
+    public CustomerBuilder withName(CustomerName name) {
+        Preconditions.nonNull(name);
+        this.name = name;
+        return this;
+    }
+
+    public CustomerBuilder withAddress(String address) {
+        this.address = Address.valueOf(address);
+        return this;
+    }
+
+    public CustomerBuilder withAddress(Address address) {
+        Preconditions.nonNull(address);
+        this.address = address;
+        return this;
+    }
+
+    public CustomerBuilder withVAT(String vatNumber) {
+        this.vat = VATNumber.valueOf(vatNumber);
+        return this;
+    }
+
+    public CustomerBuilder withVAT(VATNumber vatNumber) {
+        Preconditions.nonNull(vatNumber);
+        this.vat = vatNumber;
+        return this;
+    }
+
+    public CustomerBuilder withMembership(CustomerMembership membership) {
+        Preconditions.nonNull(membership);
+        this.membership = membership;
+        return this;
+    }
+
+    @Override
+    public Customer build() {
+        return new Customer(this.name, this.address, this.vat, this.membership, this.representatives);
+    }
+}
+````
+
+**RepresentativeFactory:**
+
+```java
+public class RepresentativeFactory {
+    
+    public static Representative makeRepresentative(ShodroneUser user, String representativePosition) {
+        RepresentativePosition position = RepresentativePosition.valueOf(representativePosition);
+        return new Representative(user, position);
+    }
+}
+````
+
+**Representative:**
+
+```java
+@Entity
+@Table(
+        name = "T_REPRESENTATIVE"
+)
+public class Representative implements DomainEntity<Long> {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @Embedded
+    private RepresentativePosition position;
+    
+    @OneToOne(optional = false)
+    private ShodroneUser shodroneUser;
+
+    @Version
+    private Long version;
+
+    public Representative(final ShodroneUser shodroneUser, final RepresentativePosition position) {
+        Preconditions.noneNull(shodroneUser, position);
+        this.shodroneUser = shodroneUser;
+        this.position = position;
+    }
+    
+    protected Representative() {
+        // for ORM only
+    }
+
+    @Override
+    public boolean sameAs(Object other) {
+        return DomainEntities.areEqual(this, other);
+    }
+
+    @Override
+    public Long identity() {
+        return this.id;
+    }
+}
+````
+
+**Customer:**
+
+```java
+@Entity
+@Table(
+        name = "T_CUSTOMER"
+)
+public class Customer implements AggregateRoot<VATNumber> {
+
+    @EmbeddedId
+    private VATNumber vat;
+
+    @Embedded
+    private CustomerName name;
+
+    @Embedded
+    private Address address;
+
+    @Enumerated(EnumType.STRING)
+    private CustomerMembership membership;
+
+    @Enumerated(EnumType.STRING)
+    private CustomerStatus status;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Set<Representative> representatives = new HashSet<>();
+
+    @Version
+    private Long version;
+
+    public Customer(CustomerName name, Address address, VATNumber vatNumber, CustomerMembership membership) {
+        Preconditions.noneNull(name, address,vatNumber, membership);
+        this.vat = vatNumber;
+        this.name = name;
+        this.address = address;
+        this.membership = membership;
+
+        this.status = CustomerStatus.CREATED;
+    }
+
+    public Customer(CustomerName name, Address address, VATNumber vatNumber, CustomerMembership membership, Set<Representative> representatives) {
+        this(name, address, vatNumber, membership);
+        Preconditions.nonNull(representatives);
+        this.representatives.addAll(representatives);
+    }
+
+    protected Customer() {
+        // for ORM only
+    }
+
+    public void addRepresentative(Representative representative) {
+        Preconditions.nonNull(representative);
+        representatives.add(representative);
+    }
+
+    @Override
+    public boolean sameAs(Object other) {
+        return DomainEntities.areEqual(this, other);
+    }
+
+    @Override
+    public VATNumber identity() {
+        return this.vat;
+    }
+}
+````
+
+### Main Commits:
+
+> **01/05/2025 23:51** feat: Added a customer and its representative to the domain
+> 
+> Defined the core domain entities related to the customer.
+> 
+> - Created all necessary value objects for the `Customer` and `Representative` entities.
+> - Added the `Customer` entity to the domain layer.
+> - Added the `Representative` entity to the domain layer.
+
+> **06/05/2025 00:00** feat: Implemented the application layer for us220
+> 
+> Developed the application logic for registering a customer in the system.
+> 
+> - Added a controller to orchestrate the registration process.
+> - Introduced `CustomerManagerService` to manage `Customer` entities.
+> - Created `CustomerBuilder` to handle `Customer` instantiation.
+> - Added `RepresentativeFactory` for creating new `Representative` instances.
+> - Implemented a repository and persistence mechanism for `Customer`.
+
+> **06/05/2025 01:12** feat: Implemented the presentation layer for us220
+> 
+> Built the presentation layer to support customer registration in the system.
 
 ## 6. Integration/Demonstration
 
-*In this section the team should describe the efforts realized in order to integrate this functionality with the other parts/components of the system*
+- `CustomerManagerService` was introduced to decouple business logic from the controller, delegating responsibilities such as creation and persistence.
 
-*It is also important to explain any scripts or instructions required to execute an demonstrate this functionality*
+![Demonstration-1.png](demonstration-1.png)
+![Demonstration-2.png](demonstration-2.png)
 
 ## 7. Observations
 
-*This section should be used to include any content that does not fit any of the previous sections.*
-
-*The team should present here, for instance, a critical prespective on the developed work including the analysis of alternative solutioons or related works*
-
-*The team should include in this section statements/references regarding third party works that were used in the development this work.*
+Since this feature reuses most of the functionality implemented in **US211 - Register Users**, the related class implementations are not shown in this file. 
+Refer to the **US211** file for details if needed.

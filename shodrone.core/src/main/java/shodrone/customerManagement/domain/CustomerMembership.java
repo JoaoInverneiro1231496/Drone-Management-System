@@ -48,4 +48,14 @@ public enum CustomerMembership {
     public boolean isRegular() {
         return this == REGULAR;
     }
+
+    /**
+     * Returns a human-readable description of the membership level.
+     *
+     * @return the membership description
+     */
+    @Override
+    public String toString() {
+        return getDescription();
+    }
 }

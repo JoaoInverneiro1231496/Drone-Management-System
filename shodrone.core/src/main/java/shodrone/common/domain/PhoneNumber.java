@@ -23,6 +23,7 @@ public class PhoneNumber implements ValueObject {
     /**
      * Normalized phone number string.
      */
+    @Column(name = "phone_number", length = 20, nullable = false)
     private String number;
 
     /**

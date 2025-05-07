@@ -2,6 +2,7 @@ package shodrone.customerManagement.domain;
 
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
 import java.util.regex.Pattern;
@@ -21,6 +22,7 @@ public class RepresentativePosition implements ValueObject {
      */
     private static final Pattern VALID_POSITION_REGEX = Pattern.compile("^[\\pL\\pM\\p{Nl}][\\pL\\pM\\p{Nl} ',.\\-]*$", Pattern.UNICODE_CASE);
 
+    @Column(nullable = false)
     private String position;
 
     /**

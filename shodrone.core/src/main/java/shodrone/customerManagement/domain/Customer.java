@@ -18,6 +18,9 @@ import java.util.Set;
  * The entity is versioned for optimistic locking and supports identity-based equality.
  */
 @Entity
+@Table(
+        name = "T_CUSTOMER"
+)
 public class Customer implements AggregateRoot<VATNumber> {
 
     /**
@@ -29,13 +32,13 @@ public class Customer implements AggregateRoot<VATNumber> {
     /**
      * The name of the customer. Cannot be null.
      */
-    @Column(nullable = false)
+    @Embedded
     private CustomerName name;
 
     /**
      * The address of the customer. Cannot be null.
      */
-    @Column(nullable = false)
+    @Embedded
     private Address address;
 
     /**
@@ -56,8 +59,8 @@ public class Customer implements AggregateRoot<VATNumber> {
      * Mapped by the {@code customer} field in the {@link Representative} entity.
      */
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "customer")
-    Set<Representative> representatives = new HashSet<>();
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Set<Representative> representatives = new HashSet<>();
 
     /**
      * Version field for optimistic concurrency control.
@@ -91,13 +94,13 @@ public class Customer implements AggregateRoot<VATNumber> {
      * @param address       the customer's address
      * @param vatNumber     the customer's VAT number
      * @param membership    the customer's membership level
-     * @param representative the customer's representative
+     * @param representatives the customer's representatives
      * @throws IllegalArgumentException if any parameter is null
      */
-    public Customer(CustomerName name, Address address, VATNumber vatNumber, CustomerMembership membership, Representative representative) {
+    public Customer(CustomerName name, Address address, VATNumber vatNumber, CustomerMembership membership, Set<Representative> representatives) {
         this(name, address, vatNumber, membership);
-        Preconditions.nonNull(representative);
-        this.representatives.add(representative);
+        Preconditions.nonNull(representatives);
+        this.representatives.addAll(representatives);
     }
 
     /**
@@ -105,6 +108,17 @@ public class Customer implements AggregateRoot<VATNumber> {
      */
     protected Customer() {
         // for ORM only
+    }
+
+    /**
+     * Adds a {@link Representative} to the customer
+     *
+     * @param representative the customer's representatives
+     * @throws IllegalArgumentException if the representative is null
+     */
+    public void addRepresentative(Representative representative) {
+        Preconditions.nonNull(representative);
+        representatives.add(representative);
     }
 
     /**
