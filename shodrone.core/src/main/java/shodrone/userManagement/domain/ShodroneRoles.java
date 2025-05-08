@@ -78,10 +78,10 @@ public final class ShodroneRoles {
     /**
      * Checks if a role is one of the employee roles.
      *
-     * @param role
+     * @param role the role to check
      * @return {@code true} if a role is one of the employee roles
      */
-    public boolean isCollaborator(final Role role) {
+    public static boolean isEmployee(final Role role) {
         return role != CUSTOMER;
     }
 }
