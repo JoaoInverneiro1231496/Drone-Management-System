@@ -28,6 +28,7 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
 import shodrone.infrastructure.persistence.RepositoryFactory;
+import shodrone.showRequestManagement.repositories.ShowRequestRepository;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
 /**
@@ -69,6 +70,12 @@ public class InMemoryRepositoryFactory implements RepositoryFactory {
 	public CustomerRepository customers() {
 		return customers(null);
 	}
+
+	@Override
+	public ShowRequestRepository showRequests(TransactionalContext autoTx) {return new InMemoryShowRequestRepository();}
+
+	@Override
+	public ShowRequestRepository showRequests() {return showRequests(null);}
 
 	@Override
 	public TransactionalContext newTransactionalContext() {
