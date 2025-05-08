@@ -19,7 +19,7 @@ import jakarta.persistence.*;
 @Table(
     name = "T_SHOWREQUEST"
 )
-public class ShowRequest implements AggregateRoot<Integer> {
+public class ShowRequest implements AggregateRoot<Long> {
 
     /**
      * Unique identifier for the show request (primary key).
@@ -118,7 +118,7 @@ public class ShowRequest implements AggregateRoot<Integer> {
      * @return the integer representation of the request's unique identifier
      */
     @Override
-    public Integer identity() {
-        return Math.toIntExact(this.id);
+    public Long identity() {
+        return this.id;
     }
 }
