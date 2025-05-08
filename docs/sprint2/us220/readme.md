@@ -67,17 +67,115 @@ The team decided to allow the CRM Collaborator to select the customer type, eith
 
 ### 4.4. Acceptance Tests
 
-Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
+**Test 1:** Verifies that a `Customer` built with the `CustomerBuilder` including a representative is created successfully.
 
-**Test 1:** *Verifies that it is not possible to ...*
+**Refers to Acceptance Criteria:** US220.2
 
-**Refers to Acceptance Criteria:** US101.1
+````java
+@Test
+void buildCustomerWithRepresentative() {
+    Customer customer = new CustomerBuilder()
+            .withName(name)
+            .withAddress(address)
+            .withVAT(vat)
+            .withMembership(membership)
+            .withRepresentative(user, representativePosition)
+            .build();
 
+    assertEquals(1, customer.representatives().size());
+}
+````
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+**Test 2:** Ensures that attempting to build a `Customer` without all mandatory fields results in an exception.
+
+````java
+@Test
+void buildShouldThrowIfMandatoryFieldsMissing() {
+    CustomerBuilder builder = new CustomerBuilder();
+
+    assertThrows(IllegalArgumentException.class, builder::build);
+
+    // Setting name only
+    assertThrows(IllegalArgumentException.class, () ->
+            builder.withName(name).build()
+    );
+
+    // Setting name and address
+    assertThrows(IllegalArgumentException.class, () ->
+            builder.withName(name)
+                    .withAddress(address)
+                    .build()
+    );
+
+    // Setting name, address, VAT
+    assertThrows(IllegalArgumentException.class, () ->
+            builder.withName(name)
+                    .withAddress(address)
+                    .withVAT(vat)
+                    .build()
+    );
+}
+````
+
+**Test 3:** Validates that a `Customer` created using the basic constructor is initialized with the correct values and default status `CREATED`.
+
+**Refers to Acceptance Criteria:** US220.3
+
+````java
+@Test
+void customerShouldBeCreatedWithBasicConstructor() {
+    Customer customer = new Customer(name, address, vat, membership);
+
+    assertEquals(name, customer.name());
+    assertEquals(address, customer.address());
+    assertEquals(vat, customer.identity());
+    assertEquals(membership, customer.membership());
+    assertEquals(CustomerStatus.CREATED, customer.status()); // Check if the customer has the "created" status by default
+    assertTrue(customer.representatives().isEmpty());
+}
+````
+
+**Test 4:** Checks that a `Customer` is successfully created with a set of representatives.
+
+**Refers to Acceptance Criteria:** US220.2
+
+````java
+@Test
+void customerShouldBeCreatedWithRepresentatives() {
+    Set<Representative> reps = Set.of(representative);
+    Customer customer = new Customer(name, address, vat, membership, reps);
+
+    assertEquals(1, customer.representatives().size());
+    assertTrue(customer.representatives().contains(representative));
+}
+````
+
+**Test 5:** Verifies that a `Representative` can be instantiated with valid data.
+
+````java
+@Test
+void createValidRepresentativeShouldSucceed() {
+    ShodroneUser user = getDummyShodroneUser("email@example.com");
+    RepresentativePosition position = RepresentativePosition.valueOf("Manager");
+
+    Representative representative = new Representative(user, position);
+
+    assertEquals(position, representative.position());
+    assertEquals(user, representative.shodroneUser());
+}
+````
+
+**Test 6:** Ensures that the `RepresentativeFactory` correctly creates a `Representative` from valid data.
+
+````java
+@Test
+void createValidDataShouldCreateRepresentative() {
+    ShodroneUser user = getDummyShodroneUser();
+    Representative rep = RepresentativeFactory.makeRepresentative(user, "Manager");
+
+    assertNotNull(rep);
+    assertEquals(user, rep.shodroneUser());
+    assertEquals("Manager", rep.position().toString());
 }
 ````
 

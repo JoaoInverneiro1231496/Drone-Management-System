@@ -138,12 +138,16 @@ public class CustomerBuilder implements DomainFactory<Customer> {
     }
 
     /**
-     * Constructs a new {@link Customer} using the values provided to the builder.
+     * Builds a {@link Customer} instance using the provided builder fields.
+     * <p>
+     * If no representatives are specified, a Customer is created without them.
+     * Otherwise, a Customer with the specified representatives is created.
      *
-     * @return a new {@code Customer} instance
+     * @return a new {@code Customer} instance with or without representatives
      */
     @Override
     public Customer build() {
+        if(this.representatives.isEmpty()) return new Customer(this.name, this.address, this.vat, this.membership);
         return new Customer(this.name, this.address, this.vat, this.membership, this.representatives);
     }
 }

@@ -1,8 +1,6 @@
 package shodrone.customerManagement.domain;
 
-import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.domain.model.DomainEntity;
-import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
 import shodrone.userManagement.domain.ShodroneUser;
@@ -64,6 +62,24 @@ public class Representative implements DomainEntity<Long> {
     }
 
     /**
+     * Retrieves the position of this Representative.
+     *
+     * @return the {@link RepresentativePosition} instance
+     */
+    public RepresentativePosition position() {
+        return this.position;
+    }
+
+    /**
+     * Retrieves the Shodrone user associated with this Representative.
+     *
+     * @return the {@link ShodroneUser} instance
+     */
+    public ShodroneUser shodroneUser() {
+        return this.shodroneUser;
+    }
+
+    /**
      * Checks if another object is the same as this one, based on domain identity.
      *
      * @param other the object to compare
@@ -71,7 +87,8 @@ public class Representative implements DomainEntity<Long> {
      */
     @Override
     public boolean sameAs(Object other) {
-        return DomainEntities.areEqual(this, other);
+        if (!(other instanceof Representative)) return false;
+        return this.shodroneUser.equals(((Representative) other).shodroneUser);
     }
 
     /**
