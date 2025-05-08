@@ -62,17 +62,114 @@ Password strength rules were defined by the team to strike a balance between sec
 
 ### 4.4. Acceptance Tests
 
-Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
+**Test 1:** Verifies that a `ShodroneUser` is correctly created with a valid `SystemUser` and `PhoneNumber`, and that its internal fields are properly assigned.
 
-**Test 1:** *Verifies that it is not possible to ...*
+````java
+@Test
+void createValidShodroneUser() {
+  SystemUser user = getDummyUser("email@example.com");
+  PhoneNumber phoneNumber = getDummyPhoneNumber();
 
-**Refers to Acceptance Criteria:** US101.1
+  ShodroneUser shodroneUser = new ShodroneUser(user, phoneNumber);
 
+  assertNotNull(shodroneUser);
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+  assertEquals(user, shodroneUser.systemUser());
+  assertEquals(phoneNumber, shodroneUser.phoneNumber());
+}
+````
+
+**Test 2:** Ensures that a newly created `ShodroneUser` has the `active` status set by default.
+
+**Refers to Acceptance Criteria:** US211.2
+
+````java
+@Test
+void createValidShodroneUserWithDefaultStatus() {
+  SystemUser user = getDummyUser("email@example.com");
+  PhoneNumber phoneNumber = getDummyPhoneNumber();
+
+  ShodroneUser shodroneUser = new ShodroneUser(user, phoneNumber);
+
+  assertNotNull(shodroneUser);
+  assertTrue(shodroneUser.systemUser().isActive()); // Check if the user has the "active" status by default
+}
+````
+
+**Test 3:** Checks that a valid phone number string is properly accepted.
+
+**Refers to Acceptance Criteria:** US211.3
+
+````java
+@Test
+void validPhoneNumberShouldBeCreatedAndNormalized() {
+  String rawNumber = "+351 912-345-678";
+  PhoneNumber phoneNumber = PhoneNumber.valueOf(rawNumber);
+
+  assertEquals("+351912345678", phoneNumber.toString());
+}
+````
+
+**Test 4:** Ensures that an invalid phone number format is not accepted.
+
+**Refers to Acceptance Criteria:** US211.3
+
+````java
+@Test
+void invalidPhoneNumberShouldThrowException() {
+  assertThrows(IllegalArgumentException.class, () -> PhoneNumber.valueOf("123456789"));
+}
+````
+
+**Test 5:** Confirms that a password with at least one digit, one uppercase letter, and a minimum length of 8 characters is accepted.
+
+**Refers to Acceptance Criteria:** US211.4
+
+````java
+@Test
+void ensurePasswordHasAtLeastOneDigitOneCapitalAnd8CharactersLong() {
+  assertTrue(subject.isSatisfiedBy("abCfefgh1"));
+}
+````
+
+**Test 6 - 9:** Validates that passwords that don't follow the minimum password criteria are rejected.
+
+**Refers to Acceptance Criteria:** US211.4
+
+````java
+@Test
+void ensurePasswordsSmallerThan8CharactersAreNotAllowed() {
+  assertFalse(subject.isSatisfiedBy("Ab1c"));
+}
+
+@Test
+void ensurePasswordsWithoutDigitsAreNotAllowed() {
+  assertFalse(subject.isSatisfiedBy("Abcefghijkl"));
+}
+
+@Test
+void ensurePasswordsWithoutCapitalLetterAreNotAllowed() {
+  assertFalse(subject.isSatisfiedBy("abcefghi1"));
+}
+
+@Test
+void ensurePasswordsWithoutLowerCaseLetterAreNotAllowed() {
+  assertFalse(subject.isSatisfiedBy("ABCDEFGHI1"));
+}
+````
+
+**Test 10:** Verifies that a password is successfully encoded. 
+
+**Refers to Acceptance Criteria:** US211.5
+
+````java
+@Test
+void encodeShouldReturnNonNullHash() {
+  String rawPassword = "MySecurePass123";
+  String encoded = hasher.encode(rawPassword);
+
+  assertNotNull(encoded);
+  assertNotEquals(rawPassword, encoded);
 }
 ````
 

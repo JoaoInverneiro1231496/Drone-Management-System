@@ -64,7 +64,7 @@ void matchesShouldReturnTrueForValidMatch() {
 }
 ````
 
-**Test 2** Verifies that `PasswordHasher` can successfully identify an incorrect match.
+**Test 2:** Verifies that `PasswordHasher` can successfully identify an incorrect match.
 ````java
 @Test
 void matchesShouldReturnFalseForWrongPassword() {
@@ -76,7 +76,7 @@ void matchesShouldReturnFalseForWrongPassword() {
 }
 ````
 
-**Test 3** Verifies that `PasswordHasher` can handle null types when matching passwords.
+**Test 3:** Verifies that `PasswordHasher` can handle null types when matching passwords.
 ````java
 @Test
 void matchesShouldReturnFalseWhenEncodedPasswordIsNull() {
@@ -84,7 +84,7 @@ void matchesShouldReturnFalseWhenEncodedPasswordIsNull() {
 }
 ````
 
-**Test 4** Verifies that `PasswordHasher` can handle incorrect parameters when matching passwords.
+**Test 4:** Verifies that `PasswordHasher` can handle incorrect parameters when matching passwords.
 ````java
 @Test
 void matchesShouldThrowIllegalArgumentExceptionWhenRawPasswordIsNull() {
