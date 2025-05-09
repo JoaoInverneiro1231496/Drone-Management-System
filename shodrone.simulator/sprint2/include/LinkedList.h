@@ -4,8 +4,8 @@
  * @brief A node in a singly linked list that contains a HashSet.
  */
 typedef struct HashSetNode {
-    HashSet set;        /**< The hash set stored in this node >*/
-    HashSetNode* next;  /**< Pointer to the next node in the list >*/
+    HashSet set;               /**< The hash set stored in this node >*/
+    struct HashSetNode* next;  /**< Pointer to the next node in the list >*/
 } HashSetNode;
 
 /**
