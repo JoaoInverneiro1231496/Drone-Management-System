@@ -1,13 +1,4 @@
-/**
- * @brief Represents a point in 3D space.
- *
- * A simple structure containing integer coordinates for the x, y, and z axes.
- */
-typedef struct {
-    int x;
-    int y;
-    int z;
-} Point3D;
+#include "Point3D.h"
 
 /**
  * @brief Generates a random float (as int) between the given min and max values (inclusive).

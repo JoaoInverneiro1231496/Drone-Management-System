@@ -3,6 +3,8 @@
 #include <string.h>
 
 #include "../include/random.h"
+#include "../include/console_handler.h"
+#include "../include/coordinator.h"
 
 void print_help() {
     printf("Usage:\n");
@@ -48,13 +50,12 @@ int main(int argc, char *argv[]){
             status = handle_random_args(argv, i, argc);
             i += 4; // Skip the arguments handled
         }
-        else fprintf(stderr, "Warning: Unknown flag '%s'. Ignoring.\n", argv[i]);
+        else print_error_value("Warning: Unknown flag", argv[i]);
 
         if(status == -1) return 1;
     }
 
-
-    // The rest of the code
+    start_simulation();
 
     return 0;
 }

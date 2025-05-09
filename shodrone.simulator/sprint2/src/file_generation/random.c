@@ -2,26 +2,16 @@
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
-#include <errno.h>
 #include <unistd.h>
 #include <sys/wait.h>
 
 #include "../../include/random.h"
 
+#include "../../include/console_handler.h"
 #include "../../include/file_handler.h"
 #include "../../include/string_handler.h"
 
-#define POINT_QUANT 100
-#define BUFFER_SIZE 128
-
-#define DIRECTORY_NAME "resources/"
-#define FILE_NAME_BASE "drone_script_"
-#define FILE_NAME_LENGTH 64
-
-void print_error2(const char *msg) {
-    fprintf(stderr, "%s: %s\n", msg, strerror(errno));
-    fflush(stderr); // Flush to ensure output isn't duplicated
-}
+#include "../../include/config.h"
 
 /**
  * @brief Generates a random float (as int) between the given min and max values (inclusive).
@@ -112,7 +102,7 @@ int generate_random_file(char* filename, int x_max, int y_max, int z_max) {
     // Get the random points
     Point3D* points = random_points(POINT_QUANT, x_max, y_max, z_max);
     if (!points) {
-        print_error2("Error: Failed to generate the 3D points");
+        print_error("Error: Failed to generate the 3D points");
         return -1;
     }
 
@@ -124,7 +114,7 @@ int generate_random_file(char* filename, int x_max, int y_max, int z_max) {
         result = append_string(result, temp);
         if (!result) {
             free(points);
-            print_error2("Error: String allocation failed");
+            print_error("Error: String allocation failed");
             return -1;
         }
     }
@@ -164,14 +154,14 @@ int generate_random_files(int quantity, int x_max, int y_max, int z_max) {
 
         // Check if the fork was successfull
         if(cpid < 0) {
-            print_error2("Error: Fork failed");
+            print_error("Error: Fork failed");
             success = -1;
             break;
         }
 
         if(cpid == 0){ // Child process
             char filename[FILE_NAME_LENGTH];
-            snprintf(filename, sizeof(filename), "%s%s%d.csv", DIRECTORY_NAME, FILE_NAME_BASE, i);
+            snprintf(filename, sizeof(filename), "%s/%s%d.csv", DIRECTORY_NAME, FILE_NAME_BASE, i);
 
             int result = generate_random_file(filename, x_max, y_max, z_max);
             exit(result);
@@ -182,7 +172,7 @@ int generate_random_files(int quantity, int x_max, int y_max, int z_max) {
     for (int i = 0; i < quantity; i++) {
         int status;
         if (wait(&status) == -1) {
-            print_error2("Error: Wait failed");
+            print_error("Error: Wait failed");
             success = -1;
         } else if (WIFEXITED(status) && WEXITSTATUS(status) != 0) {
             success = -1;  // At least one child failed

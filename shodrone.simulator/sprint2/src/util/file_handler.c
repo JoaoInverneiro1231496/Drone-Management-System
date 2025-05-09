@@ -1,20 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <errno.h>
 #include <unistd.h>
 #include <dirent.h>
 #include <sys/stat.h>
 
 #include "../../include/file_handler.h"
-
-// Helper function to safely print error messages to stderr
-void print_error1(const char *msg, const char *filename) {
-    if(filename) fprintf(stderr, "%s '%s': %s\n", msg, filename, strerror(errno));
-    else fprintf(stderr, "%s: %s\n", msg, strerror(errno));
-
-    fflush(stderr); // Flush to ensure output isn't duplicated
-}
+#include "../../include/console_handler.h"
 
 /**
  * @brief Writes a null-terminated string to a specified file.
@@ -29,7 +21,7 @@ void print_error1(const char *msg, const char *filename) {
 int write_file(const char *filename, const char *text) {
     FILE *fp = fopen(filename, "w");
     if(fp == NULL){
-        print_error1("Failed to open file for writing", filename);
+        print_error_value("Failed to open file for writing", filename);
         return -1;
     }
 
@@ -53,7 +45,7 @@ int write_file(const char *filename, const char *text) {
 char* read_file(const char *filename) {
     FILE *fp = fopen(filename, "r");
     if(fp == NULL){
-        print_error1("Failed to open file for reading", filename);
+        print_error_value("Failed to open file for reading", filename);
         return NULL;
     }
 
@@ -65,7 +57,7 @@ char* read_file(const char *filename) {
     // Allocate memory for the file contents
     char *buffer = (char *)malloc(length + 1);
     if (buffer == NULL) {
-        print_error1("Failed to allocate buffer", NULL);
+        print_error("Failed to allocate buffer");
         fclose(fp);
         return NULL;
     }
@@ -92,7 +84,7 @@ int remove_all(const char *path) {
 
     // Get information about the path
     if (lstat(path, &statbuf) != 0) {
-        print_error1("Error: lstat failed on", path);
+        print_error_value("Error: lstat failed on", path);
         return -1;
     }
 
@@ -100,7 +92,7 @@ int remove_all(const char *path) {
         // Path is a directory, open it and process contents
         DIR *dir = opendir(path);
         if (!dir) {
-            print_error1("Error: Cannot open subdirectory", path);
+            print_error_value("Error: Cannot open subdirectory", path);
             return -1;
         }
 
@@ -115,7 +107,7 @@ int remove_all(const char *path) {
             snprintf(child_path, sizeof(child_path), "%s/%s", path, entry->d_name);
 
             if (remove_all(child_path) != 0) {
-                print_error1("Warning: Failed to remove", child_path);
+                print_error_value("Warning: Failed to remove", child_path);
                 closedir(dir);
                 return -1;
             }
@@ -125,13 +117,13 @@ int remove_all(const char *path) {
 
         // After removing contents, remove the empty directory
         if (rmdir(path) != 0) {
-            print_error1("Error: Failed to remove directory", path);
+            print_error_value("Error: Failed to remove directory", path);
             return -1;
         }
     } else {
         // It's a file or symlink, remove it
         if (unlink(path) != 0) {
-            print_error1("Error: Failed to remove file", path);
+            print_error_value("Error: Failed to remove file", path);
             return -1;
         }
     }
@@ -151,7 +143,7 @@ int remove_all(const char *path) {
 int clean_dir(const char *dir_path) {
     DIR *dir = opendir(dir_path);
     if (!dir) {
-        print_error1("Error: Cannot open directory", dir_path);
+        print_error_value("Error: Cannot open directory", dir_path);
         return -1;
     }
 
@@ -169,7 +161,7 @@ int clean_dir(const char *dir_path) {
 
         // Recursively delete the entry (file or directory)
         if (remove_all(full_path) != 0) {
-            print_error1("Warning: Failed to remove", full_path);
+            print_error_value("Warning: Failed to remove", full_path);
             return -1;
         }
     }
