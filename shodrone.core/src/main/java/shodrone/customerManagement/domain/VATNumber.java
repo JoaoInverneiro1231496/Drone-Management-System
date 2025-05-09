@@ -34,7 +34,7 @@ public class VATNumber implements ValueObject, Comparable<VATNumber>{
     protected VATNumber(String vatNumber) {
         Preconditions.nonEmpty(vatNumber, "VAT number must not be null nor empty");
         Preconditions.matches(VALID_VAT_REGEX, vatNumber, "Invalid VAT number");
-        this.value = vatNumber;
+        this.value = vatNumber.toUpperCase();
     }
 
     /**

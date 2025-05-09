@@ -64,33 +64,21 @@ public class ShodroneUser implements AggregateRoot<Long> {
     }
 
     /**
-     * Checks if the user has the specified phone number.
+     * Retrieves the phone number of this Shodrone user.
      *
-     * @param phoneNumber the phone number string to check
-     * @return {@code true} if the stored phone number matches the input; {@code false} otherwise
+     * @return the {@link PhoneNumber} instance
      */
-    public boolean hasPhoneNumber(String phoneNumber) {
-        return phoneNumber != null && this.phoneNumber.toString().equals(phoneNumber);
+    public PhoneNumber phoneNumber() {
+        return this.phoneNumber;
     }
 
     /**
-     * Checks if the user has the specified phone number.
+     * Retrieves the system user associated with this Shodrone user.
      *
-     * @param phoneNumber the phone number to check
-     * @return {@code true} if the stored phone number matches the input; {@code false} otherwise
+     * @return the {@link SystemUser} instance
      */
-    public boolean hasPhoneNumber(PhoneNumber phoneNumber) {
-        return this.phoneNumber.equals(phoneNumber);
-    }
-
-    /**
-     * Checks whether the given system user is associated with this Shodrone user.
-     *
-     * @param systemUser the system user to compare
-     * @return {@code true} if the given system user is the same as the associated one
-     */
-    public boolean isSystemUser(SystemUser systemUser) {
-        return this.systemUser.equals(systemUser);
+    public SystemUser systemUser() {
+        return this.systemUser;
     }
 
     /**

@@ -53,17 +53,43 @@ Since the User Story does not specify a particular functionality, the Sequence D
 
 ### 4.4. Acceptance Tests
 
-Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
+**Test 1:** Ensures that `PasswordHasher` correctly validates a raw password against its encoded version.
+````java
+@Test
+void matchesShouldReturnTrueForValidMatch() {
+    String rawPassword = "MySecurePass123";
+    String encoded = hasher.encode(rawPassword);
 
-**Test 1:** *Verifies that it is not possible to ...*
+    assertTrue(hasher.matches(rawPassword, encoded));
+}
+````
 
-**Refers to Acceptance Criteria:** US101.1
+**Test 2:** Verifies that `PasswordHasher` can successfully identify an incorrect match.
+````java
+@Test
+void matchesShouldReturnFalseForWrongPassword() {
+    String rawPassword = "RightPassword";
+    String wrongPassword = "WrongPassword";
+    String encoded = hasher.encode(rawPassword);
 
+    assertFalse(hasher.matches(wrongPassword, encoded));
+}
+````
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+**Test 3:** Verifies that `PasswordHasher` can handle null types when matching passwords.
+````java
+@Test
+void matchesShouldReturnFalseWhenEncodedPasswordIsNull() {
+    assertFalse(hasher.matches("validPassword", null));
+}
+````
+
+**Test 4:** Verifies that `PasswordHasher` can handle incorrect parameters when matching passwords.
+````java
+@Test
+void matchesShouldThrowIllegalArgumentExceptionWhenRawPasswordIsNull() {
+    String encoded = hasher.encode("validPassword");
+    assertThrows(IllegalArgumentException.class, () -> hasher.matches(null, encoded));
 }
 ````
 

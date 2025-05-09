@@ -1,6 +1,9 @@
 package shodrone.userManagement.domain;
 
-import eapli.framework.infrastructure.authz.domain.model.*;
+import eapli.framework.infrastructure.authz.domain.model.NilPasswordPolicy;
+import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
+import eapli.framework.infrastructure.authz.domain.model.SystemUserBuilder;
 import org.junit.jupiter.api.Test;
 import shodrone.common.domain.PhoneNumber;
 
@@ -8,13 +11,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class ShodroneUserTest {
 
-    public static SystemUser getDummyUser(final String email) {
+    private static SystemUser getDummyUser(final String email) {
         final SystemUserBuilder userBuilder = new SystemUserBuilder(new NilPasswordPolicy(), new PlainTextEncoder());
         return userBuilder.withEmailAsUsername(email).withName("FirstName", "LastName")
-                          .withPassword("Password1").withRoles(ShodroneRoles.ADMIN).build();
+                .withPassword("Password1").withRoles(ShodroneRoles.ADMIN).build();
     }
 
-    public static PhoneNumber getDummyPhoneNumber() {
+    private static PhoneNumber getDummyPhoneNumber() {
         return PhoneNumber.valueOf("+351912345678");
     }
 
@@ -26,8 +29,20 @@ public class ShodroneUserTest {
         ShodroneUser shodroneUser = new ShodroneUser(user, phoneNumber);
 
         assertNotNull(shodroneUser);
-        assertTrue(shodroneUser.isSystemUser(user));
-        assertTrue(shodroneUser.hasPhoneNumber("+351912345678"));
+
+        assertEquals(user, shodroneUser.systemUser());
+        assertEquals(phoneNumber, shodroneUser.phoneNumber());
+    }
+
+    @Test
+    void createValidShodroneUserWithDefaultStatus() {
+        SystemUser user = getDummyUser("email@example.com");
+        PhoneNumber phoneNumber = getDummyPhoneNumber();
+
+        ShodroneUser shodroneUser = new ShodroneUser(user, phoneNumber);
+
+        assertNotNull(shodroneUser);
+        assertTrue(shodroneUser.systemUser().isActive()); // Check if the user has the "active" status by default
     }
 
     @Test
@@ -76,24 +91,6 @@ public class ShodroneUserTest {
         ShodroneUser shodroneUser = new ShodroneUser(user, phone);
 
         assertFalse(shodroneUser.sameAs(null));
-    }
-
-    @Test
-    void hasPhoneNumberReturnsTrueWithPhoneNumberObject() {
-        SystemUser user = getDummyUser("email@example.com");
-        PhoneNumber phone = getDummyPhoneNumber();
-        ShodroneUser shodroneUser = new ShodroneUser(user, phone);
-
-        assertTrue(shodroneUser.hasPhoneNumber(PhoneNumber.valueOf("+351912345678")));
-    }
-
-    @Test
-    void hasPhoneNumberReturnsFalseWhenNullProvided() {
-        SystemUser user = getDummyUser("email@example.com");
-        PhoneNumber phone = getDummyPhoneNumber();
-        ShodroneUser shodroneUser = new ShodroneUser(user, phone);
-
-        assertFalse(shodroneUser.hasPhoneNumber((String) null));
     }
 
     @Test

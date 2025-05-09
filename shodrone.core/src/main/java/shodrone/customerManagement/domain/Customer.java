@@ -111,6 +111,51 @@ public class Customer implements AggregateRoot<VATNumber> {
     }
 
     /**
+     * Retrieves the name of this Customer.
+     *
+     * @return the {@link CustomerName} instance
+     */
+    public CustomerName name() {
+        return this.name;
+    }
+
+    /**
+     * Retrieves the address of this Customer.
+     *
+     * @return the {@link Address} instance
+     */
+    public Address address() {
+        return this.address;
+    }
+
+    /**
+     * Retrieves the membership of this Customer.
+     *
+     * @return the {@link CustomerMembership} instance
+     */
+    public CustomerMembership membership() {
+        return this.membership;
+    }
+
+    /**
+     * Retrieves the status of this Customer.
+     *
+     * @return the {@link CustomerStatus} instance
+     */
+    public CustomerStatus status() {
+        return this.status;
+    }
+
+    /**
+     * Returns an immutable copy of the customer's representatives.
+     *
+     * @return the set of representatives
+     */
+    public Set<Representative> representatives() {
+        return Set.copyOf(this.representatives);
+    }
+
+    /**
      * Adds a {@link Representative} to the customer
      *
      * @param representative the customer's representatives

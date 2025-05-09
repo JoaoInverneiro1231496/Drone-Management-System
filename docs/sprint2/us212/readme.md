@@ -53,17 +53,24 @@ Pagination was also introduced to enhance usability and performance when browsin
 
 ### 4.4. Acceptance Tests
 
-Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
+**Test 1:** Verifies that the `FilterUsersService` returns the correct users.
 
-**Test 1:** *Verifies that it is not possible to ...*
+````java
+@Test
+void filterBackofficeUsersShouldReturnOnlyUsersWithoutCustomerRole() {
+    SystemUser user1 = getDummyUser("admin@example.com", ShodroneRoles.ADMIN);
+    SystemUser user2 = getDummyUser("customer@example.com", ShodroneRoles.CUSTOMER);
+    SystemUser user3 = getDummyUser("collaborator@example.com", ShodroneRoles.CRM_COLLABORATOR);
+    SystemUser user4 = getDummyUser("customerCollaborator@example.com", ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CUSTOMER);
 
-**Refers to Acceptance Criteria:** US101.1
+    List<SystemUser> input = List.of(user1, user2, user3, user4);
+    List<SystemUser> result = FilterUsersService.filterBackofficeUsers(input);
 
-
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+    assertEquals(2, result.size());
+    assertTrue(result.contains(user1));
+    assertTrue(result.contains(user3));
+    assertFalse(result.contains(user2));
+    assertFalse(result.contains(user4));
 }
 ````
 
