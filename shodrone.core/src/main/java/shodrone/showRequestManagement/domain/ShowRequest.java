@@ -8,6 +8,9 @@ import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerMembership;
 import shodrone.userManagement.domain.ShodroneUser;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Represents a drone show request in the system.
  * <p>
@@ -85,6 +88,9 @@ public class ShowRequest implements AggregateRoot<Long> {
     @OneToOne(cascade = CascadeType.ALL)
     private ShodroneUser shodroneUser;
 
+    @ElementCollection
+    private List<ShowRequestHistory> historyList = new ArrayList<>();
+
     /**
      * The version field used for optimistic locking by JPA.
      */
@@ -94,11 +100,6 @@ public class ShowRequest implements AggregateRoot<Long> {
     public Customer getCustomer() {
         return customer;
     }
-
-    public void setCustomer(Customer customer) {
-        this.customer = customer;
-    }
-
 
     /**
      * Constructs a new {@code ShowRequest} with the specified parameters.
@@ -115,7 +116,7 @@ public class ShowRequest implements AggregateRoot<Long> {
      * @param customerMembership the membership of the customer
      * @throws NullPointerException if any argument is null
      */
-    public ShowRequest(Customer customer, ShowPlace place, ShowDuration duration, ShowDate requestDate, ShowDroneQtd droneQtd, ShowRequestDescriptionFile descriptionFile, CustomerMembership customerMembership) {
+    public ShowRequest(Customer customer, ShowPlace place, ShowDuration duration, ShowDate requestDate, ShowDroneQtd droneQtd, ShowRequestDescriptionFile descriptionFile, CustomerMembership customerMembership, ShodroneUser shodroneUser) {
         Preconditions.noneNull(place, duration, status, requestDate, droneQtd, descriptionFile);
 
         this.customer = customer;
@@ -126,6 +127,9 @@ public class ShowRequest implements AggregateRoot<Long> {
         this.droneQtd = droneQtd;
         this.descriptionFile = descriptionFile;
         this.customerMembership = customerMembership;
+        this.shodroneUser = shodroneUser;
+
+        this.historyList.add(ShowRequestHistory.created());
     }
 
     /**
@@ -145,9 +149,9 @@ public class ShowRequest implements AggregateRoot<Long> {
     }
 
     /**
-     * Returns the identity of the show request as an {@code Integer}.
+     * Returns the identity of the show request as an {@code Long}.
      *
-     * @return the integer representation of the request's unique identifier
+     * @return the Long representation of the request's unique identifier
      */
     @Override
     public Long identity() {
