@@ -118,7 +118,13 @@ void coordinate_drones(int pipes[][2], int script_count, int child_pids[]) {
 
             // Add point to the HashMap
             int added = add(&list.tail->map, point, child_pids[i]);
-            if(added) continue; // Continue if no colision ocurred
+            
+            // Continue if no colision ocurred
+            if(added){ 
+                if(kill(child_pids[i], SIGUSR2) == -1)
+                    print_error("Error: Failed to send process continuation signal");
+                continue;
+            } 
 
             // Drone colosion ocurred
             colision_count++;
@@ -127,7 +133,7 @@ void coordinate_drones(int pipes[][2], int script_count, int child_pids[]) {
             int drone_pid;
             get(&list.tail->map, point, &drone_pid);
 
-            // Make the colision warining log
+            // Make the colision warning log
             char msg[256];
             snprintf(msg, sizeof(msg),
                 "Timestep %d: Collision detected at (%d, %d, %d) between drone \"%d\" and drone \"%d\"",
