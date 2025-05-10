@@ -1,10 +1,12 @@
 package shodrone.showRequestManagement.domain;
 
 import eapli.framework.domain.model.DomainFactory;
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.validations.Preconditions;
 import shodrone.common.domain.Address;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerMembership;
+import shodrone.userManagement.domain.ShodroneUser;
 
 /**
  * Builder class for constructing {@link ShowRequest} instances.
@@ -17,6 +19,7 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
     private ShowDroneQtd droneQtd;
     private ShowRequestDescriptionFile descriptionFile;
     private CustomerMembership customerMembership;
+    private ShodroneUser shodroneUser;
 
     /**
      * Sets the customer who made the show request.
@@ -152,6 +155,11 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
         return this;
     }
 
+    public ShowRequestBuilder withShodroneUser(ShodroneUser shodroneUser) {
+        this.shodroneUser = shodroneUser;
+        return this;
+    }
+
     /**
      * Builds and returns the configured {@link ShowRequest} instance.
      *
@@ -160,6 +168,6 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
      */
     @Override
     public ShowRequest build() {
-        return new ShowRequest(this.customer,this.place,this.duration,this.date,this.droneQtd,this.descriptionFile,this.customerMembership);
+        return new ShowRequest(this.customer,this.place,this.duration,this.date,this.droneQtd,this.descriptionFile,this.customerMembership,this.shodroneUser);
     }
 }
