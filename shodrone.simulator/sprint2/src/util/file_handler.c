@@ -11,7 +11,7 @@
 /**
  * @brief Writes a null-terminated string to a specified file.
  *
- * Opens the file in write mode, writes the provided text, and closes the file.
+ * Opens the file in append mode, writes the provided text, and closes the file.
  * If the file cannot be opened, an error message is printed.
  *
  * @param filename The path to the file to write.
@@ -19,7 +19,7 @@
  * @return 0 on success, -1 on failure.
  */
 int write_file(const char *filename, const char *text) {
-    FILE *fp = fopen(filename, "w");
+    FILE *fp = fopen(filename, "a");
     if(fp == NULL){
         print_error_value("Failed to open file for writing", filename);
         return -1;

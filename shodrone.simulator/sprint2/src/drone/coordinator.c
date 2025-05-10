@@ -11,6 +11,7 @@
 #include "../../include/console_handler.h"
 #include "../../include/LinkedList.h"
 #include "../../include/drone.h"
+#include "../../include/logger.h"
 
 #include "../../include/coordinator.h"
 
@@ -114,6 +115,7 @@ void coordinate_drones(int pipes[][2], int script_count, int child_pids[]) {
             // Add point to the HashMap
             int added = add(&list.tail->map, point, child_pids[i]);
 
+            // Check if a drone colosion has ocurred
             if(!added){
                 // Drone colision
             }
