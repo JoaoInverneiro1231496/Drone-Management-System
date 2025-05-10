@@ -5,6 +5,7 @@
 #include <string.h>
 #include <dirent.h>
 #include <unistd.h>
+#include <signal.h>
 #include <sys/wait.h>
 
 #include "../../include/config.h"
@@ -101,6 +102,9 @@ void coordinate_drones(int pipes[][2], int script_count, int child_pids[]) {
     init_hashmap_list(&list);
 
     int finished_reads = 0;
+    int timestep = 0;
+    int colision_count = 0; // Stores the quantity of colisions that ocurred
+
     while(finished_reads < script_count){
 
         // Add an HashMap to the list
@@ -114,13 +118,45 @@ void coordinate_drones(int pipes[][2], int script_count, int child_pids[]) {
 
             // Add point to the HashMap
             int added = add(&list.tail->map, point, child_pids[i]);
+            if(added) continue; // Continue if no colision ocurred
 
-            // Check if a drone colosion has ocurred
-            if(!added){
-                // Drone colision
+            // Drone colosion ocurred
+            colision_count++;
+
+            // Get the PID of the drone that have colided
+            int drone_pid;
+            get(&list.tail->map, point, &drone_pid);
+
+            // Make the colision warining log
+            char msg[256];
+            snprintf(msg, sizeof(msg),
+                "Timestep %d: Collision detected at (%d, %d, %d) between drone \"%d\" and drone \"%d\"",
+                timestep, point.x, point.y, point.z, drone_pid, child_pids[i]);
+            log_message(msg, LOG_WARNING);
+
+            // Notify drones of colision
+            if (kill(child_pids[i], SIGUSR1) == -1 || kill(drone_pid, SIGUSR1) == -1) 
+                print_error("Error: Failed to send colision message to drone");
+            
+            // Check if colisions exceed the threshold
+            if(colision_count >= COLISION_THRESHOLD){
+
+                // Kill drone processes
+                kill_processes(child_pids, script_count);
+
+                // Log 
+                snprintf(msg, sizeof(msg),
+                    "Collision threshold exceeded: %d collisions detected", colision_count);
+                log_message(msg, LOG_ERROR);
+                printf("Collision threshold exceeded: %d collisions detected!\n", colision_count);
+
+                // Finish the drone coordination
+                finished_reads = script_count;
+                break;
             }
         }
 
+        timestep++; // Advance the time step
     }
 
     free_hashmap_list(&list);
