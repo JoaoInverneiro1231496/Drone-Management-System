@@ -4,29 +4,29 @@
 #include "../../include/LinkedList.h"
 
 /**
- * @brief Initializes a HashSetList to be empty.
+ * @brief Initializes a HashMapList to be empty.
  *
  * Sets both head and tail to NULL.
  *
- * @param list Pointer to the HashSetList to initialize.
+ * @param list Pointer to the HashMapList to initialize.
  */
-void init_hashset_list(HashSetList* list) {
+void init_hashmap_list(HashMapList* list) {
     list->head = NULL;
     list->tail = NULL;
 }
 
 /**
- * @brief Appends a new HashSet to the end of the list.
+ * @brief Appends a new HashMap to the end of the list.
  *
  * The new node is allocated and initialized with the given capacity.
  *
- * @param list Pointer to the HashSetList.
- * @param capacity Minimum capacity for the new HashSet.
+ * @param list Pointer to the HashMapList.
+ * @param capacity Minimum capacity for the new HashMap.
  */
-void append_hashset(HashSetList* list, int capacity) {
+void append_hashmap(HashMapList* list, int capacity) {
     // Allocate new node
-    HashSetNode* node = malloc(sizeof(HashSetNode));
-    init_set(&node->set, capacity); // Initialize internal HashSet
+    HashMapNode* node = malloc(sizeof(HashMapNode));
+    init_map(&node->map, capacity); // Initialize internal HashMap
     node->next = NULL;
 
     // If list isn't empty, add after current tail
@@ -40,17 +40,17 @@ void append_hashset(HashSetList* list, int capacity) {
 }
 
 /**
- * @brief Frees all memory associated with a HashSetList.
+ * @brief Frees all memory associated with a HashMapList.
  *
- * Recursively frees all nodes and their internal HashSets.
+ * Recursively frees all nodes and their internal HashMaps.
  *
- * @param list Pointer to the HashSetList to free.
+ * @param list Pointer to the HashMapList to free.
  */
-void free_hashset_list(HashSetList* list) {
-    HashSetNode* current = list->head;
+void free_hashmap_list(HashMapList* list) {
+    HashMapNode* current = list->head;
     while (current) {
-        HashSetNode* next = current->next;
-        free_set(&current->set); // Free internal HashSet
+        HashMapNode* next = current->next;
+        free_map(&current->map); // Free internal HashMap
         free(current);
         current = next;
     }

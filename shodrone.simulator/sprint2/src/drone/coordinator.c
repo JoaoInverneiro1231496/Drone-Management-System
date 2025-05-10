@@ -92,25 +92,36 @@ int make_drones(struct dirent **scripts, int script_count, int pipes[][2], pid_t
     return script_count;
 }
 
-void read_all_child_data(int pipes[][2], int script_count, int child_pids[]) {
+void coordinate_drones(int pipes[][2], int script_count, int child_pids[]) {
     Point3D point;
+
+    // Create the HashMap list
+    HashMapList list;
+    init_hashmap_list(&list);
 
     int finished_reads = 0;
     while(finished_reads < script_count){
-        printf("\n--- Reading from drones ---\n");
-        ssize_t bytes_read;
+
+        // Add an HashMap to the list
+        append_hashmap(&list, script_count);
 
         for(int i = 0; i < script_count; i++){
-            if(!(bytes_read = read(pipes[i][0], &point, sizeof(Point3D)))){
+            if(!read(pipes[i][0], &point, sizeof(Point3D))){
                 finished_reads++;
                 continue;
             }
 
-            print_point(point);
-            printf("PID:%d\n", child_pids[i]);
+            // Add point to the HashMap
+            int added = add(&list.tail->map, point, child_pids[i]);
+
+            if(!added){
+                // Drone colision
+            }
         }
 
     }
+
+    free_hashmap_list(&list);
 }
 
 int start_simulation() {
@@ -140,7 +151,7 @@ int start_simulation() {
     free_scripts(scripts, script_count);
 
     // Coordinator code
-    read_all_child_data(pipes, script_count, child_pids);
+    coordinate_drones(pipes, script_count, child_pids);
 
     // Close read after coordinator process finishes
     close_read_pipes(pipes, script_count);
