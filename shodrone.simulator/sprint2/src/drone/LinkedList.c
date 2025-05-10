@@ -15,7 +15,6 @@ void init_hashset_list(HashSetList* list) {
     list->tail = NULL;
 }
 
-
 /**
  * @brief Appends a new HashSet to the end of the list.
  *
