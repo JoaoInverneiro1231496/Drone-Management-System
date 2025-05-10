@@ -298,4 +298,6 @@ Module.symvers
 Mkfile.old
 dkms.conf
 
+shodrone.simulator/*/simulator
+
 # End of https://www.toptal.com/developers/gitignore/api/maven,intellij+all,eclipse,git,netbeans,java,visualstudiocode,c
