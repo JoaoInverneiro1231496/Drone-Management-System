@@ -1,0 +1,142 @@
+@startuml
+package presentation{
+    class CreateCategoryUI {
+    }
+}
+
+package category{
+
+    package domain{
+
+        package model{
+
+            class CategoryName {
+              - name: String
+            }
+
+            class CategoryDescription {
+              - description: String
+            }
+
+            class CategoryStatus {
+              - status: Boolean
+            }
+
+            class CategoryCreationDate {
+              - date: Calendar
+            }
+
+            class CategoryAlterationDate {
+              - date: Calendar
+            }
+
+            class Category {
+              - id: int
+              - name: CategoryName
+              - status: CategoryStatus
+              - description: CategoryDescription
+              - creationDate: CategoryCreationDate
+              - statusAlterationDate: CategoryAlterationDate
+
+              + Category(CategoryName, CategoryDescription)
+              + toggleStatus() : Category
+            }
+        }
+
+        package repositories{
+            interface CategoryRepository {
+                + getCategoryCatalogue() : List<Category>
+                + findById(int) : Category
+            }
+        }
+    }
+
+}
+
+package application{
+
+    class CreateCategoryController {
+        + ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
+        + repositories()
+        + getCategoryCatalogue() : List<Category>
+        + toggleCategoryStatus(int) : boolean
+    }
+
+    class CategoryManagementService {
+        + CategoryManagementService(CategoryRepository)
+        + getCategoryCatalogue() : List<Category>
+        + toggleCategoryStatus(int) : Category
+    }
+
+}
+
+
+package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+
+                class JpaCategoryRepository{
+                    + getCategoryCatalogue() : List<Category>
+                    + findById(int) : Category
+                }
+
+                class JpaRepositoryFactory {
+                    + categories() : CategoryRepository
+                }
+            }
+
+            package inmemory
+            {
+
+                class InMemoryCategoryRepository{
+                    + getCategoryCatalogue() : List<Category>
+                    + findById(int) : Category
+                }
+
+                class InMemoryRepositoryFactory{
+                    + categories() : CategoryRepository
+                }
+            }
+        }
+
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + categories() : CategoryRepository
+        }
+    }
+CreateCategoryUI ---> CreateCategoryController
+
+CreateCategoryController ...> PersistenceContext
+CreateCategoryController ...> RepositoryFactory
+CreateCategoryController -> CategoryManagementService: categoryService
+
+CategoryManagementService ...> Category
+CategoryManagementService ----> CategoryRepository: categoryRepository
+
+JpaRepositoryFactory ..|> RepositoryFactory
+InMemoryRepositoryFactory ..|> RepositoryFactory
+
+InMemoryCategoryRepository <.. InMemoryRepositoryFactory
+JpaCategoryRepository <.. JpaRepositoryFactory
+
+PersistenceContext -> "1" RepositoryFactory : theFactory
+
+InMemoryCategoryRepository .|> CategoryRepository
+JpaCategoryRepository .|> CategoryRepository
+
+
+
+Category --> CategoryName
+Category --> CategoryStatus
+Category --> CategoryDescription
+Category --> CategoryCreationDate
+Category --> CategoryAlterationDate
+
+@enduml

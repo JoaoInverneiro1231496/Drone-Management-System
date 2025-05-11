@@ -1,0 +1,16 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+actor "Show Designer/\nCRM Collaborator" as SD
+participant ":System" as sys
+
+activate SD
+
+    SD -> sys: Asks to list all figure categories
+    activate sys
+
+        sys --> SD: Displays a list of all figure categories\n and shows success message
+    deactivate sys
+@enduml

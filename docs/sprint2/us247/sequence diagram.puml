@@ -1,0 +1,66 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Show Designer/\nCRM Collaborator" as user
+participant "ListFigureCategoryUI" as UI <<presentation>>
+participant "ListFigureCategoryController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "CategoryManagementService" as CMS <<service>>
+participant "RepositoryFactory" as RF <<factory>>
+database "CategoryRepository" as CR <<repository>>
+
+activate user
+
+user -> UI: Asks to list all figure categories
+    activate UI
+
+        UI -> CTRL**: create()
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF**: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: categories()
+            activate RF
+
+                RF -> CR : create()
+                RF --> CTRL : categoryRepository
+            deactivate RF
+
+            CTRL -> CMS**: create(categoryRepository)
+        deactivate CTRL
+
+        UI -> CTRL: getCategoryCatalogue()
+        activate CTRL
+
+            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
+            end group
+
+            CTRL -> CMS: getCategoryCatalogue()
+            activate CMS
+
+                CMS -> CR: getCategoryCatalogue()
+                activate CR
+
+                    CR --> CMS: categoryList
+                deactivate CR
+
+                CMS --> CTRL: categoryList
+            deactivate CMS
+
+            CTRL --> UI: categoryList
+        deactivate CTRL
+
+        UI --> user: Displays a list of all figure categories\n and shows success message
+    deactivate UI
+
+@enduml
