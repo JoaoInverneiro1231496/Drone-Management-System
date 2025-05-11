@@ -50,15 +50,21 @@ In order to be created, a Figure Category requires certain information, which ca
 
 ![Domain Model](domain%20model%20excerpt.svg)
 
-## 4. Design
+**System Sequence Diagram**
 
-*In this sections, the team should present the solution design that was adopted to solve the requirement. This should include, at least, a diagram of the realization of the functionality (e.g., sequence diagram), a class diagram (presenting the classes that support the functionality), the identification and rational behind the applied design patterns and the specification of the main tests used to validade the functionality.*
+![System Sequence Diagram](system%20sequence%20diagram.svg)
+
+## 4. Design
 
 ### 4.1. Realization
 
-![a class diagram](class-diagram-01.svg "A Class Diagram")
+![Sequence Diagram](sequence%20diagram.svg)
 
-### 4.3. Applied Patterns
+### 4.2. Class Diagram
+
+![Class Diagram](class%20diagram.svg)
+
+### 4.3 Applied Patterns
 
 ### 4.4. Acceptance Tests
 
