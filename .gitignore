@@ -299,5 +299,7 @@ Mkfile.old
 dkms.conf
 
 shodrone.simulator/*/simulator
+shodrone.simulator/*/tests/test
+shodrone.simulator/*/tests/test_dir/
 
 # End of https://www.toptal.com/developers/gitignore/api/maven,intellij+all,eclipse,git,netbeans,java,visualstudiocode,c

@@ -5,13 +5,13 @@
 #include "Point3D.h"
 
 /**
- * @brief Generates a random float (as int) between the given min and max values (inclusive).
+ * @brief Generates a random int between the given min and max values (inclusive).
  *
  * @param min The minimum value.
  * @param max The maximum value.
- * @return A random float value between min and max.
+ * @return A random int value between min and max.
  */
-float rand_between(int min, int max);
+int rand_between(int min, int max);
 
 /**
  * @brief Generates a random 3D point with coordinates within the given bounds.

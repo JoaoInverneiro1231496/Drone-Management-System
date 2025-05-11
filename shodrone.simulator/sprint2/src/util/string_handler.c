@@ -89,6 +89,19 @@ char* append_string(char* original, const char* addition) {
     return new_str;
 }
 
+/**
+ * @brief Appends a formatted string to an existing dynamically allocated string.
+ *
+ * This function formats a string using printf-style formatting and appends it
+ * to the end of an existing string. Memory for the result is dynamically reallocated
+ * inside `append_string`. The original string can be NULL.
+ *
+ * @param original The original string to append to. Can be NULL.
+ * @param format The format string (like printf).
+ * @param ... The values to format into the string.
+ * @return A newly allocated string with the formatted text appended.
+ *         The caller is responsible for freeing the result.
+ */
 char* append_formatted(char* original, const char* format, ...) {
     va_list args;
     va_start(args, format);
