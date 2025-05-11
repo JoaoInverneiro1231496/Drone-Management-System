@@ -72,7 +72,7 @@ int main(int argc, char *argv[]){
 
         if(strcmp(argv[i], "-help") == 0){
             print_help();
-            status = 1;
+            status = -1;
         }
         else if(strcmp(argv[i], "-random") == 0){
             status = handle_random_args(argv, i, argc);

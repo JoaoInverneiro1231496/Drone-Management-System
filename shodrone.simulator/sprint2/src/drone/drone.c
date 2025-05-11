@@ -3,7 +3,6 @@
 #include <string.h>
 #include <unistd.h>
 #include <signal.h>
-#include <time.h>
 
 #include "../../include/config.h"
 #include "../../include/file_handler.h"

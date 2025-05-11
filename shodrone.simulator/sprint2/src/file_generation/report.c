@@ -76,6 +76,23 @@ void free_report(SimulationReport *report) {
 }
 
 /**
+ * @brief Checks if a specific drone was involved in any recorded collisions.
+ *
+ *
+ * @param drone The drone ID to check.
+ * @param collisions Pointer to an array of CollisionEvent structures.
+ * @param collition_count Number of elements in the collisions array.
+ * @return 1 if the drone was involved in any collision, 0 otherwise.
+ */
+int has_collided(int drone, CollisionEvent *collisions, int collition_count) {
+    for(int i = 0; i < collition_count; i++)
+        if(collisions[i].drone1_id == drone || collisions[i].drone2_id == drone )
+            return 1;
+
+    return 0;
+}
+
+/**
  * @brief Generates a timestamped report file summarizing the simulation.
  *
  * The report includes drone IDs, validation status, and details of all recorded collisions.
@@ -94,29 +111,50 @@ void write_simulation_report(SimulationReport *report) {
 
     // Make the report text
     char* result = NULL;
-    strftime(timestamp, sizeof(timestamp), "%d/%m/%Y %H:%M", t);
-    result = append_formatted(result, "Simulation Report - %s\n", timestamp);
-    result = append_string(result, "====================================\n\n");
-    result = append_formatted(result, "Total Drones: %d\n", report->total_drones);
-    result = append_formatted(result, "Validation Status: %s\n", report->validation_passed ? "PASSED" : "FAILED");
-    result = append_formatted(result, "Total Collisions: %d\n", report->collision_count);
-    result = append_string(result, "\n====================================\n");
+    result = append_string(result, "------------------------------------------------------------\n");
+    result = append_string(result, "                 DRONE SIMULATION REPORT\n");
 
-    result = append_string(result, "\nDrones Simulated:\n");
+    strftime(timestamp, sizeof(timestamp), "%d %b %Y", t);
+    result = append_formatted(result, "                   Date: %s\n", timestamp);
+    strftime(timestamp, sizeof(timestamp), "%H:%M", t);
+    result = append_formatted(result, "                   Time: %s\n", timestamp);
+    result = append_string(result, "------------------------------------------------------------\n");
+
+    result = append_string(result, "SUMMARY\n");
+    result = append_string(result, "------------------------------------------------------------\n");
+    result = append_formatted(result, "Total Drones Simulated : %d\n", report->total_drones);
+    result = append_formatted(result, "Validation Status      : %s\n", report->validation_passed ? "PASSED" : "FAILED");
+    result = append_formatted(result, "Total Collisions       : %d\n\n", report->collision_count);
+
+    result = append_string(result, "DRONE STATUS OVERVIEW\n");
+    result = append_string(result, "------------------------------------------------------------\n");
+    result = append_string(result, " Drone ID   |    PID    |    Status\n");
+    result = append_string(result, "------------|-----------|-------------\n");
+
     for(int i = 0; i < report->total_drones; i++){
-        result = append_formatted(result, "  Drone %3d# (PID: %d)\n", i + 1, report->drones[i]);
+        result = append_formatted(result, "   %3d#     |   %d   |  %s\n", i + 1, report->drones[i],
+        has_collided(report->drones[i], report->collisions, report->collision_count) ? "Collided" : "OK");
     }
+
 
     // Add collision details
     if(report->collision_count > 0){
-        result = append_string(result, "\nCollision Details:\n");
+        result = append_string(result, "\nCOLLISION LOG\n");
+        result = append_string(result, "------------------------------------------------------------\n");
+        result = append_string(result, " Timestep | Location       | Drones Involved (PIDs)\n");
+        result = append_string(result, "----------|----------------|-------------------------\n");
 
         for(int i = 0; i < report->collision_count; ++i){
             CollisionEvent event = report->collisions[i];
 
-            result = append_formatted(result, "  Timestep %3d: Collision at (%d, %d, %d) between drones %d and %d\n", 
-                event.timestep, event.location.x, event.location.y, event.location.z,
-                event.drone1_id, event.drone2_id);
+            char* coords = NULL;
+            coords = append_formatted(coords, "(%d, %d, %d)", 
+                event.location.x, event.location.y, event.location.z);
+
+            result = append_formatted(result, "  %3d     | %-14s | %d and %d\n", 
+                event.timestep, coords, event.drone1_id, event.drone2_id);
+
+            free(coords);
         }
     }
 
