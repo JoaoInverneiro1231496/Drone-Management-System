@@ -15,6 +15,8 @@
 		<class>shodrone.userManagement.domain.ShodroneUser</class>
 		<class>shodrone.customerManagement.domain.Representative</class>
 		<class>shodrone.customerManagement.domain.Customer</class>
+		<class>shodrone.figureManagement.domain.Figure</class>
+		<class>shodrone.figureManagement.domain.FigureKeyword</class>
 
 		<properties>
 			<property name="jakarta.persistence.jdbc.url" value="jdbc:h2:tcp://localhost/~/shodrone" />
