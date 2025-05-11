@@ -1,12 +1,18 @@
 package shodrone.figureManagement.domain;
 
+import eapli.framework.domain.model.AggregateRoot;
+import eapli.framework.domain.model.DomainEntities;
+import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(
         name = "T_FIGURE"
 )
-public class Figure {
+public class Figure implements AggregateRoot<Long> {
 
     /**
      * The figure's unique code number (serves as the primary key).
@@ -43,7 +49,61 @@ public class Figure {
 
 
     /**
-     * Situação a resolver: FIGURE one to many FIGUREKEYWORDS (not an entity)
+     * The set of keywords associated to the figure.
+     * <p>
+     * Mapped by the {@code Figure} field in the {@link FigureKeyword} entity.
      */
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "figure_code", nullable = false)
+    private Set<FigureKeyword> keywords = new HashSet<>();
 
+    /**
+     * Constructs a new {@code Figure} with the provided details.
+     *
+     * @param name       the figure's name
+     * @param description    the figure's description
+     * @param exclusivityStatus  the figure's exclusivity status
+     * @param keywords the figure's keywords
+     * @throws IllegalArgumentException if any parameter is null
+     */
+    protected Figure(FigureName name, FigureDescription description, FigureExclusivityStatus exclusivityStatus, Set<FigureKeyword> keywords) {
+        Preconditions.noneNull(name, description,exclusivityStatus, keywords);
+
+        this.name = name;
+        this.description = description;
+        this.exclusivityStatus = exclusivityStatus;
+        this.keywords = keywords;
+
+        this.status = FigureStatus.ACTIVE;
+    }
+
+    protected Figure() {
+        // For ORM only
+    }
+
+    @Override
+    public String toString() {
+        return name.toString();
+    }
+
+    /**
+     * Compares this Figure to another object to determine if they represent the same entity.
+     *
+     * @param other the object to compare with
+     * @return {@code true} if the other object is a {@code Figure} with the same identity
+     */
+    @Override
+    public boolean sameAs(Object other) {
+        return DomainEntities.areEqual(this, other);
+    }
+
+    /**
+     * Returns the identity of the Figure as an {@code Long}.
+     *
+     * @return the Long representation of the figure's unique identifier - figure code
+     */
+    @Override
+    public Long identity() {
+        return this.code;
+    }
 }
