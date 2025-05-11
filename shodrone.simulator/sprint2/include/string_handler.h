@@ -1,4 +1,6 @@
-
+// Header guard to avoid multiple inclusion 
+#ifndef STRING_HANDLER_H
+#define STRING_HANDLER_H
 
 /**
  * @brief Returns a duplicated string.
@@ -37,3 +39,8 @@ int str_split(char* string, char*** split_string, const char* delim);
  * @return A pointer to the new concatenated string, or NULL on failure.
  */
 char* append_string(char* original, const char* addition);
+
+
+char* append_formatted(char* original, const char* format, ...);
+
+#endif

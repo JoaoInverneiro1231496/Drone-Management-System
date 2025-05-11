@@ -1,3 +1,7 @@
+// Header guard to avoid multiple inclusion 
+#ifndef RANDOM_H
+#define RANDOM_H
+
 #include "Point3D.h"
 
 /**
@@ -63,3 +67,5 @@ int generate_random_file(char* filename, int x_max, int y_max, int z_max);
  * @return 0 if all files are generated successfully, -1 on any failure.
  */
 int generate_random_files(int quantity, int x_max, int y_max, int z_max);
+
+#endif

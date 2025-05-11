@@ -1,3 +1,7 @@
+// Header guard to avoid multiple inclusion 
+#ifndef CONFIG_H 
+#define CONFIG_H 
+
 #define POINT_QUANT 100
 
 #define BUFFER_SIZE 128
@@ -6,6 +10,10 @@
 #define FILE_NAME_BASE "drone_script_"
 #define FILE_NAME_LENGTH 64
 
+#define REPORT_DIRECTORY "reports"
+
 #define LOG_DIRECTORY "logs"
 
-#define COLISION_THRESHOLD 10
+#define COLLISION_THRESHOLD 10
+
+#endif 

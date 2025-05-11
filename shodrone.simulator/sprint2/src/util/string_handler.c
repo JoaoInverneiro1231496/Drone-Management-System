@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdarg.h>
 
 #include "../../include/string_handler.h"
 
@@ -86,4 +87,35 @@ char* append_string(char* original, const char* addition) {
     strcat(new_str, addition);
 
     return new_str;
+}
+
+char* append_formatted(char* original, const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+
+    // Get size needed
+    va_list args_copy;
+    va_copy(args_copy, args);
+    int needed = vsnprintf(NULL, 0, format, args_copy);
+    va_end(args_copy);
+
+    if (needed < 0) {
+        va_end(args);
+        return original;
+    }
+
+    // Allocate temp buffer
+    char *temp = malloc(needed + 1);
+    if (!temp) {
+        va_end(args);
+        return original;
+    }
+
+    vsnprintf(temp, needed + 1, format, args);
+    va_end(args);
+
+    // Append the string
+    char *result = append_string(original, temp);
+    free(temp);
+    return result;
 }

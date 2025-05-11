@@ -1,3 +1,7 @@
+// Header guard to avoid multiple inclusion 
+#ifndef LOG_H
+#define LOG_H
+
 /**
  * @brief Enum representing the severity level of a log message.
  */
@@ -18,3 +22,5 @@ typedef enum {
  * @param level The severity level of the message (e.g., LOG_INFO, LOG_ERROR).
  */
 void log_message(const char *message, int level);
+
+#endif

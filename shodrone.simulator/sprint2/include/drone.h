@@ -1,3 +1,7 @@
+// Header guard to avoid multiple inclusion 
+#ifndef DRONE_H
+#define DRONE_H 
+
 /**
  * @brief Main loop for a drone process.
  *
@@ -9,3 +13,5 @@
  * @return 1 on success, 0 on failure.
  */
 int drone_process(char* filename, int pipe);
+
+#endif

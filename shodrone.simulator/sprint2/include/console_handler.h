@@ -1,3 +1,7 @@
+// Header guard to avoid multiple inclusion 
+#ifndef CONSOLE_HANDLER_H
+#define CONSOLE_HANDLER_H 
+
 /**
  * @brief Prints an error message with the system error description to stderr.
  *
@@ -17,3 +21,5 @@ void print_error(const char *msg);
  * @param value The specific value (e.g., filename or parameter) related to the error.
  */
 void print_error_value(const char *msg, const char *value);
+
+#endif 

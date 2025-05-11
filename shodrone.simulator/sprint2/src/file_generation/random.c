@@ -108,10 +108,8 @@ int generate_random_file(char* filename, int x_max, int y_max, int z_max) {
 
     // Make the string to add into the file
     char* result = NULL;
-    char temp[64];
     for (int i = 0; i < POINT_QUANT; i++) {
-        snprintf(temp, sizeof(temp), "%d;%d;%d\n", points[i].x, points[i].y, points[i].z);
-        result = append_string(result, temp);
+        result = append_formatted(result, "%d;%d;%d\n", points[i].x, points[i].y, points[i].z);
         if (!result) {
             free(points);
             print_error("Error: String allocation failed");
