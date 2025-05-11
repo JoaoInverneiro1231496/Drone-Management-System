@@ -34,6 +34,7 @@ import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.infrastructure.Application;
 import shodrone.infrastructure.persistence.RepositoryFactory;
+import shodrone.showRequestManagement.repositories.ShowRequestRepository;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
 /**
@@ -75,6 +76,14 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	@Override
 	public CustomerRepository customers() {
 		return new JpaCustomerRepository(Application.settings().persistenceUnitName());
+	}
+
+	@Override
+	public ShowRequestRepository showRequests(TransactionalContext autoTx) {return new JpaShowRequestRepository(autoTx);}
+
+	@Override
+	public ShowRequestRepository showRequests() {
+		return new JpaShowRequestRepository(Application.settings().persistenceUnitName());
 	}
 
 	@Override

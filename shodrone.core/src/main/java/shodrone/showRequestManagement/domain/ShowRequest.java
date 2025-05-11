@@ -4,6 +4,12 @@ import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
+import shodrone.customerManagement.domain.Customer;
+import shodrone.customerManagement.domain.CustomerMembership;
+import shodrone.userManagement.domain.ShodroneUser;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Represents a drone show request in the system.
@@ -27,6 +33,15 @@ public class ShowRequest implements AggregateRoot<Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /**
+     * Identifies the customer associated with the show request.
+     */
+    @ManyToOne
+    @JoinColumns({
+            @JoinColumn(name = "customer_vat_number", referencedColumnName = "vat_number")
+    })
+    private Customer customer;
 
     /**
      * The location and height at which the drone show is requested to occur.
@@ -65,11 +80,26 @@ public class ShowRequest implements AggregateRoot<Long> {
     private ShowRequestDescriptionFile descriptionFile;
 
     /**
+     * The membership of a customer.
+     */
+    @Enumerated(EnumType.STRING)
+    private CustomerMembership customerMembership;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    private ShodroneUser shodroneUser;
+
+    @ElementCollection
+    private List<ShowRequestHistory> historyList = new ArrayList<>();
+
+    /**
      * The version field used for optimistic locking by JPA.
      */
     @Version
     private Long version;
 
+    public Customer getCustomer() {
+        return customer;
+    }
 
     /**
      * Constructs a new {@code ShowRequest} with the specified parameters.
@@ -77,23 +107,29 @@ public class ShowRequest implements AggregateRoot<Long> {
      * The status is initialized as {@code PENDING} by default.
      * </p>
      *
+     * @param customer the customer associated with the show request
      * @param place the location of the show
      * @param duration the duration of the show
-     * @param status the initial status of the request (usually set to {@code PENDING})
      * @param requestDate the date and time the show is requested
      * @param droneQtd the number of drones required
      * @param descriptionFile the file describing the show
+     * @param customerMembership the membership of the customer
      * @throws NullPointerException if any argument is null
      */
-    public ShowRequest(ShowPlace place, ShowDuration duration, ShowRequestStatus status, ShowDate requestDate, ShowDroneQtd droneQtd, ShowRequestDescriptionFile descriptionFile) {
+    public ShowRequest(Customer customer, ShowPlace place, ShowDuration duration, ShowDate requestDate, ShowDroneQtd droneQtd, ShowRequestDescriptionFile descriptionFile, CustomerMembership customerMembership, ShodroneUser shodroneUser) {
         Preconditions.noneNull(place, duration, status, requestDate, droneQtd, descriptionFile);
 
+        this.customer = customer;
         this.place = place;
         this.duration = duration;
         this.status = ShowRequestStatus.PENDING;
         this.requestDate = requestDate;
         this.droneQtd = droneQtd;
         this.descriptionFile = descriptionFile;
+        this.customerMembership = customerMembership;
+        this.shodroneUser = shodroneUser;
+
+        this.historyList.add(ShowRequestHistory.created());
     }
 
     /**
@@ -113,9 +149,9 @@ public class ShowRequest implements AggregateRoot<Long> {
     }
 
     /**
-     * Returns the identity of the show request as an {@code Integer}.
+     * Returns the identity of the show request as an {@code Long}.
      *
-     * @return the integer representation of the request's unique identifier
+     * @return the Long representation of the request's unique identifier
      */
     @Override
     public Long identity() {
