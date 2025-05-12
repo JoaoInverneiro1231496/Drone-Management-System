@@ -117,7 +117,7 @@ public class ShowRequest implements AggregateRoot<Long> {
      * @throws NullPointerException if any argument is null
      */
     public ShowRequest(Customer customer, ShowPlace place, ShowDuration duration, ShowDate requestDate, ShowDroneQtd droneQtd, ShowRequestDescriptionFile descriptionFile, CustomerMembership customerMembership, ShodroneUser shodroneUser) {
-        Preconditions.noneNull(place, duration, status, requestDate, droneQtd, descriptionFile);
+        Preconditions.noneNull(place, duration, requestDate, droneQtd, descriptionFile);
 
         this.customer = customer;
         this.place = place;
