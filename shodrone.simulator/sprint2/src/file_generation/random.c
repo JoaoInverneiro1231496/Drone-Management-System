@@ -91,16 +91,17 @@ Point3D* random_points(int quantity, int x_max, int y_max, int z_max) {
  * Points are generated using `random_points()`. If any step fails, returns an error.
  *
  * @param filename The name of the file to create.
+ *  @param timestep The number of timesteps to create.
  * @param x_max Maximum x-coordinate.
  * @param y_max Maximum y-coordinate.
  * @param z_max Maximum z-coordinate.
  * @return 0 on success, -1 on failure.
  */
-int generate_random_file(char* filename, int x_max, int y_max, int z_max) {
+int generate_random_file(char* filename, int timestep, int x_max, int y_max, int z_max) {
     srand((unsigned int)time(NULL) + getpid()); // Seed the random number generator
 
     // Get the random points
-    Point3D* points = random_points(POINT_QUANT, x_max, y_max, z_max);
+    Point3D* points = random_points(timestep, x_max, y_max, z_max);
     if (!points) {
         print_error("Error: Failed to generate the 3D points");
         return -1;
@@ -108,7 +109,7 @@ int generate_random_file(char* filename, int x_max, int y_max, int z_max) {
 
     // Make the string to add into the file
     char* result = NULL;
-    for (int i = 0; i < POINT_QUANT; i++) {
+    for (int i = 0; i < timestep; i++) {
         result = append_formatted(result, "%d;%d;%d\n", points[i].x, points[i].y, points[i].z);
         if (!result) {
             free(points);
@@ -138,7 +139,7 @@ int generate_random_file(char* filename, int x_max, int y_max, int z_max) {
  * @param z_max Maximum z-coordinate.
  * @return 0 if all files are generated successfully, -1 on any failure.
  */
-int generate_random_files(int quantity, int x_max, int y_max, int z_max) {
+int generate_random_files(int quantity, int timestep, int x_max, int y_max, int z_max) {
 
     // Clean the directory
     int success = clean_dir(DIRECTORY_NAME);
@@ -161,7 +162,7 @@ int generate_random_files(int quantity, int x_max, int y_max, int z_max) {
             char filename[FILE_NAME_LENGTH];
             snprintf(filename, sizeof(filename), "%s/%s%d.csv", DIRECTORY_NAME, FILE_NAME_BASE, i);
 
-            int result = generate_random_file(filename, x_max, y_max, z_max);
+            int result = generate_random_file(filename, timestep, x_max, y_max, z_max);
             exit(result);
         }
     }

@@ -53,7 +53,7 @@ int test_generate_random_file_output() {
     ensure_dir_exists("test_dir");
     char* filename = "test_dir/tmp_file.txt";
 
-    int result = generate_random_file(filename, 10, 10, 10);
+    int result = generate_random_file(filename, 10, 10, 10, 10);
     int file_created = file_exists(filename);
     int success = file_created && (!result);
     
@@ -65,7 +65,7 @@ int test_generate_random_files_multiple() {
     ensure_dir_exists(DIRECTORY_NAME);
     int file_quant = 3;
 
-    int result = generate_random_files(file_quant, 10, 10, 10);
+    int result = generate_random_files(file_quant, 10, 10, 10, 10);
     if(result == -1) assert_int_equal("test_generate_random_files_multiple", 0, result);
 
     char buffer[128];

@@ -39,14 +39,15 @@ int test_report_initialization() {
     int drones[3] = {101, 102, 103};
     SimulationReport report;
 
-    init_report(&report, 3, drones);
+    init_report(&report, 3, 10, drones);
 
     int initialized =
         report.total_drones == 3 &&
         report.drones != NULL &&
         report.collisions != NULL &&
         report.collision_count == 0 &&
-        report.validation_passed == 1;
+        report.validation_passed == 1 &&
+        report.collision_capacity == 10;
 
     free_report(&report);
     return assert_true("test_report_initialization", initialized);
@@ -56,7 +57,7 @@ int test_add_collision_effect() {
     int drones[2] = {201, 202};
     SimulationReport report;
 
-    init_report(&report, 2, drones);
+    init_report(&report, 2, 10, drones);
 
     Point3D loc = {5, 5, 5};
     add_collision(&report, 1, loc, 201, 202);
@@ -77,7 +78,7 @@ int test_write_simulation_report_file_creation() {
 
     int drones[2] = {501, 502};
     SimulationReport report;
-    init_report(&report, 2, drones);
+    init_report(&report, 2, 10, drones);
 
     Point3D pt = {0, 0, 0};
     add_collision(&report, 3, pt, 501, 502);
