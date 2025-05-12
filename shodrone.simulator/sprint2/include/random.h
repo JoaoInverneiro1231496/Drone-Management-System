@@ -1,13 +1,17 @@
+// Header guard to avoid multiple inclusion 
+#ifndef RANDOM_H
+#define RANDOM_H
+
 #include "Point3D.h"
 
 /**
- * @brief Generates a random float (as int) between the given min and max values (inclusive).
+ * @brief Generates a random int between the given min and max values (inclusive).
  *
  * @param min The minimum value.
  * @param max The maximum value.
- * @return A random float value between min and max.
+ * @return A random int value between min and max.
  */
-float rand_between(int min, int max);
+int rand_between(int min, int max);
 
 /**
  * @brief Generates a random 3D point with coordinates within the given bounds.
@@ -43,12 +47,13 @@ Point3D* random_points(int quantity, int x_max, int y_max, int z_max);
  * Points are generated using `random_points()`. If any step fails, returns an error.
  *
  * @param filename The name of the file to create.
+ *  @param timestep The number of timesteps to create.
  * @param x_max Maximum x-coordinate.
  * @param y_max Maximum y-coordinate.
  * @param z_max Maximum z-coordinate.
  * @return 0 on success, -1 on failure.
  */
-int generate_random_file(char* filename, int x_max, int y_max, int z_max);
+int generate_random_file(char* filename, int timestep, int x_max, int y_max, int z_max);
 
 /**
  * @brief Generates multiple files containing random 3D points using child processes.
@@ -62,4 +67,6 @@ int generate_random_file(char* filename, int x_max, int y_max, int z_max);
  * @param z_max Maximum z-coordinate.
  * @return 0 if all files are generated successfully, -1 on any failure.
  */
-int generate_random_files(int quantity, int x_max, int y_max, int z_max);
+int generate_random_files(int quantity, int timestep, int x_max, int y_max, int z_max);
+
+#endif

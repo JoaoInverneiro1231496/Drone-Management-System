@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdarg.h>
 
 #include "../../include/string_handler.h"
 
@@ -86,4 +87,48 @@ char* append_string(char* original, const char* addition) {
     strcat(new_str, addition);
 
     return new_str;
+}
+
+/**
+ * @brief Appends a formatted string to an existing dynamically allocated string.
+ *
+ * This function formats a string using printf-style formatting and appends it
+ * to the end of an existing string. Memory for the result is dynamically reallocated
+ * inside `append_string`. The original string can be NULL.
+ *
+ * @param original The original string to append to. Can be NULL.
+ * @param format The format string (like printf).
+ * @param ... The values to format into the string.
+ * @return A newly allocated string with the formatted text appended.
+ *         The caller is responsible for freeing the result.
+ */
+char* append_formatted(char* original, const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+
+    // Get size needed
+    va_list args_copy;
+    va_copy(args_copy, args);
+    int needed = vsnprintf(NULL, 0, format, args_copy);
+    va_end(args_copy);
+
+    if (needed < 0) {
+        va_end(args);
+        return original;
+    }
+
+    // Allocate temp buffer
+    char *temp = malloc(needed + 1);
+    if (!temp) {
+        va_end(args);
+        return original;
+    }
+
+    vsnprintf(temp, needed + 1, format, args);
+    va_end(args);
+
+    // Append the string
+    char *result = append_string(original, temp);
+    free(temp);
+    return result;
 }

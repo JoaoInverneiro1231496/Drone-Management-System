@@ -1,3 +1,7 @@
+// Header guard to avoid multiple inclusion 
+#ifndef LINKEDLIST_H
+#define LINKEDLIST_H
+
 #include "HashMap.h"
 
 /**
@@ -45,3 +49,5 @@ void append_hashmap(HashMapList* list, int capacity);
  * @param list Pointer to the HashMapList to free.
  */
 void free_hashmap_list(HashMapList* list);
+
+#endif 

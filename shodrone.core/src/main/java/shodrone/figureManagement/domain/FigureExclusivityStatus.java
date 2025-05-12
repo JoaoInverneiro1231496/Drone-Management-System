@@ -31,7 +31,7 @@ public class FigureExclusivityStatus implements ValueObject {
 
     protected FigureExclusivityStatus(Calendar startDate, Calendar endDate) {
 
-        if (startDate != null && endDate != null && !endDate.after(startDate)) {
+        if (startDate != null && endDate != null && endDate.before(startDate)) {
             throw new IllegalArgumentException("Exclusivity period end date must be after start date");
         }
 

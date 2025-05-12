@@ -1,4 +1,6 @@
-
+// Header guard to avoid multiple inclusion 
+#ifndef FILE_HANDLER_H
+#define FILE_HANDLER_H 
 
 /**
  * @brief Writes a null-terminated string to a specified file.
@@ -45,3 +47,5 @@ int remove_all(const char *path);
  * @return 0 on success, -1 on failure.
  */
 int clean_dir(const char *dir_path);
+
+#endif 

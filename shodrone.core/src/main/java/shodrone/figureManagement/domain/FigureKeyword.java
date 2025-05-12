@@ -1,13 +1,19 @@
 package shodrone.figureManagement.domain;
 
-import eapli.framework.domain.model.ValueObject;
+import eapli.framework.domain.model.AggregateRoot;
+import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
-import jakarta.persistence.Embeddable;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
-@Embeddable
-public class FigureKeyword implements ValueObject {
+@Entity
+@Table(
+        name = "T_FIGUREKEYWORD"
+)
+public class FigureKeyword implements AggregateRoot<String> {
 
-
+    @Id
     private String keyword;
 
     /**
@@ -70,5 +76,26 @@ public class FigureKeyword implements ValueObject {
     @Override
     public int hashCode() {
         return this.keyword.hashCode();
+    }
+
+    /**
+     * Compares this Keyword to another object to determine if they represent the same entity.
+     *
+     * @param other the object to compare with
+     * @return {@code true} if the other object is a {@code FigureKeyword} with the same identity
+     */
+    @Override
+    public boolean sameAs(Object other) {
+        return DomainEntities.areEqual(this, other);
+    }
+
+    /**
+     * Returns the keyword of the Figure as an {@code String}.
+     *
+     * @return the String representation of the figure's keyword
+     */
+    @Override
+    public String identity() {
+        return this.keyword;
     }
 }

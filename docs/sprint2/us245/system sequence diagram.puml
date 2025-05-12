@@ -1,0 +1,28 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+actor "Show Designer" as SD
+participant ":System" as sys
+
+activate SD
+
+    SD -> sys: Asks to add a figure category
+    activate sys
+
+        sys --> SD: Requests data (name, description)
+    deactivate sys
+
+    SD -> sys: Inserts requested data
+    activate sys
+
+        sys --> SD: Asks for confirmation
+    deactivate sys
+
+    SD -> sys: Confirms data
+    activate sys
+
+        sys --> SD: Shows success message
+    deactivate sys
+@enduml

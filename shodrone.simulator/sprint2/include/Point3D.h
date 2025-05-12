@@ -1,3 +1,7 @@
+// Header guard to avoid multiple inclusion 
+#ifndef POINT3D_H
+#define POINT3D_H
+
 /**
  * @brief Represents a point in 3D space.
  *
@@ -28,3 +32,5 @@ int points_equal(Point3D point1, Point3D point2);
  * @param p The Point3D to print.
  */
 void print_point(Point3D p);
+
+#endif

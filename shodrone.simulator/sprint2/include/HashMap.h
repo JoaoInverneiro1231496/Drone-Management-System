@@ -1,3 +1,7 @@
+// Header guard to avoid multiple inclusion 
+#ifndef HASHMAP_H
+#define HASHMAP_H
+
 #include "Point3D.h"
 
 /**
@@ -95,3 +99,5 @@ int remove_key(HashMap* map, Point3D key);
  * @param map The hash map to clean up.
  */
 void free_map(HashMap* map);
+
+#endif 

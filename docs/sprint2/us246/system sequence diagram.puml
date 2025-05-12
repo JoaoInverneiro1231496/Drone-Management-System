@@ -1,0 +1,36 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Show Designer" as SD
+participant ":System" as sys
+
+activate SD
+
+    SD -> sys: Asks to edit a figure category
+    activate sys
+
+        sys --> SD: Displays a selectable list of figure categories
+    deactivate sys
+
+    SD -> sys: Selects data (figure category)
+    activate sys
+
+        sys --> SD: Requests data (name and/or description)
+    deactivate sys
+
+    SD -> sys: Inserts requested data
+    activate sys
+
+        sys --> SD: Asks for confirmation
+    deactivate sys
+
+    SD -> sys: Confirms data
+    activate sys
+
+        sys --> SD: Shows success message
+    deactivate sys
+@enduml

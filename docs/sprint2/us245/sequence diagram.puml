@@ -1,0 +1,76 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Show Designer" as SD
+participant "CreateCategoryUI" as UI <<presentation>>
+participant "CreateCategoryController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "CategoryManagementService" as CMS <<service>>
+participant "RepositoryFactory" as RF <<factory>>
+database "CategoryRepository" as CR <<repository>>
+participant "category:Category" as FC <<domain>>
+
+activate SD
+
+    SD -> UI: Asks to add a figure category
+    activate UI
+
+        UI -> CTRL** : create()
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF**: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: categories()
+            activate RF
+
+                RF -> CR : create()
+                RF --> CTRL : categoryRepository
+            deactivate RF
+
+            CTRL -> CMS**: create(categoryRepository)
+        deactivate CTRL
+
+        UI --> SD: Requests data (name, description)
+    deactivate UI
+
+    SD -> UI: Inserts requested data
+    activate UI
+
+        UI --> SD: Asks for confirmation
+    deactivate UI
+
+    SD -> UI: Confirms data
+    activate UI
+
+        UI -> CTRL: addCategory(name, description)
+        activate CTRL
+            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
+                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
+            end group
+
+            CTRL -> CMS: addCategory(name, description)
+            activate CMS
+
+                CMS -> FC**: create(name, description)
+                CMS -> CR: save(category)
+                activate CR
+
+                    CR --> CMS: category
+                deactivate CR
+
+                CMS --> CTRL: category
+            deactivate CMS
+
+            CTRL --> UI : true/false
+        UI --> SD: Shows success message
+    deactivate UI
+@enduml
