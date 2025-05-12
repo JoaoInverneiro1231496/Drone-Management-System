@@ -25,7 +25,7 @@ public class JpaShodroneUserRepository extends JpaAutoTxRepository<ShodroneUser,
         List<ShodroneUser> users = (List<ShodroneUser>) findAll();
 
         for (ShodroneUser user : users) {
-            if(user.sameAs(systemUser)) {return user;}
+            if(user.systemUser().sameAs(systemUser)) {return user;}
         }
         return null;
     }

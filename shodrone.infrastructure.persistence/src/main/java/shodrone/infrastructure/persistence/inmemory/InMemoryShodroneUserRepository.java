@@ -19,7 +19,7 @@ public class InMemoryShodroneUserRepository extends InMemoryDomainRepository<Sho
         List<ShodroneUser> users = (List<ShodroneUser>) findAll();
 
         for (ShodroneUser user : users) {
-            if(user.sameAs(systemUser)) {return user;}
+            if(user.systemUser().sameAs(systemUser)) {return user;}
         }
         return null;
     }
