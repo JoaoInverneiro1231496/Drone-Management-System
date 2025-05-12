@@ -15,7 +15,7 @@ int test_rand_between_range() {
     int min = 5, max = 15;
     int result = rand_between(min, max);
     int in_range = result >= min && result <= max;
-    return assert_int_equal("test_rand_between_range", 1, in_range);
+    return assert_true("test_rand_between_range", in_range);
 }
 
 int test_random_point_within_bounds() {
@@ -25,7 +25,7 @@ int test_random_point_within_bounds() {
         p.x >= x1 && p.x <= x2 &&
         p.y >= y1 && p.y <= y2 &&
         p.z >= z1 && p.z <= z2;
-    return assert_int_equal("test_random_point_within_bounds", 1, in_bounds);
+    return assert_true("test_random_point_within_bounds", in_bounds);
 }
 
 int test_random_points_path_connected() {
@@ -46,7 +46,7 @@ int test_random_points_path_connected() {
     }
 
     free(pts);
-    return assert_int_equal("test_random_points_path_connected", 1, valid);
+    return assert_true("test_random_points_path_connected", valid);
 }
 
 int test_generate_random_file_output() {
@@ -58,7 +58,7 @@ int test_generate_random_file_output() {
     int success = file_created && (!result);
     
     remove_all("test_dir");
-    return assert_int_equal("test_generate_random_file_output", 1, success);
+    return assert_true("test_generate_random_file_output", success);
 }
 
 int test_generate_random_files_multiple() {

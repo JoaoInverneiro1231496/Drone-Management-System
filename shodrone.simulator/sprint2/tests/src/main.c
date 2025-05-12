@@ -5,6 +5,9 @@
 #include "../include/file_handler_test.h"
 #include "../include/random_test.h"
 #include "../include/report_test.h"
+#include "../include/Point3D_test.h"
+#include "../include/HashMap_test.h"
+#include "../include/LinkedList_test.h"
 
 int main(int argc, char *argv[]) {
     (void) argc;
@@ -18,4 +21,8 @@ int main(int argc, char *argv[]) {
     random_tester();
     report_tester();
 
+    // Data structure
+    point_tester();
+    hashmap_tester();
+    linkedlist_tester();
 }

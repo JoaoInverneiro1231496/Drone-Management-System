@@ -49,7 +49,7 @@ int test_report_initialization() {
         report.validation_passed == 1;
 
     free_report(&report);
-    return assert_int_equal("test_report_initialization", 1, initialized);
+    return assert_true("test_report_initialization", initialized);
 }
 
 int test_add_collision_effect() {
@@ -69,7 +69,7 @@ int test_add_collision_effect() {
         report.collisions[0].location.x == 5;
 
     free_report(&report);
-    return assert_int_equal("test_add_collision_effect", 1, valid);
+    return assert_true("test_add_collision_effect", valid);
 }
 
 int test_write_simulation_report_file_creation() {
@@ -89,7 +89,7 @@ int test_write_simulation_report_file_creation() {
 
     free_report(&report);
     remove_all(REPORT_DIRECTORY);
-    return assert_int_equal("test_write_simulation_report_file_creation", 1, file_found);
+    return assert_true("test_write_simulation_report_file_creation", file_found);
 }
 
 void report_tester() {

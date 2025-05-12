@@ -41,9 +41,8 @@ int test_str_split_parts() {
     success &= (strcmp("two", result[1]) == 0);
     success &= (strcmp("three", result[2]) == 0);
 
-    assert_int_equal("test_str_split_parts", 1, success);
     free_split(result, count);
-    return success;
+    return assert_true("test_str_split_parts", success);
 }
 
 int test_append_string() {

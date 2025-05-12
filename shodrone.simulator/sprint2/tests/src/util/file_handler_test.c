@@ -33,9 +33,8 @@ int test_remove_all_file() {
     int file_missing = !file_exists(filename);
     int success = (removed == 0) && file_missing;
 
-    int result = assert_int_equal("test_remove_all_file", 1, success);
     remove_all("test_dir");
-    return result;
+    return assert_true("test_remove_all_file", success);
 }
 
 int test_remove_all_directory() {
@@ -49,9 +48,8 @@ int test_remove_all_directory() {
     int dir_missing = !file_exists("test_dir/nested_dir");
     int success = (removed == 0) && dir_missing;
 
-    int result = assert_int_equal("test_remove_all_directory", 1, success);
     remove_all("test_dir");
-    return result;
+    return assert_true("test_remove_all_directory", success);
 }
 
 int test_clean_dir() {
@@ -69,10 +67,9 @@ int test_clean_dir() {
     int dir_still_exists = file_exists("test_dir/clean_me");
 
     int success = (cleaned == 0) && file1_removed && file2_removed && dir_still_exists;
-    int result = assert_int_equal("test_clean_dir", 1, success);
 
     remove_all("test_dir");
-    return result;
+    return assert_true("test_clean_dir", success);
 }
 
 void file_handler_tester() {
