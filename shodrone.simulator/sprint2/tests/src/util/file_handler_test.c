@@ -1,31 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 #include "../../include/test_config.h"
 #include "../../include/test_helper.h"
 #include "../../../include/file_handler.h"
 
-
-// --- Test helpers ---
-void ensure_dir_exists(const char* path) {
-    char tmp[4096];
-    snprintf(tmp, sizeof(tmp), "mkdir -p %s > /dev/null 2>&1", path);
-    system(tmp);
-}
-
-int file_exists(const char* path) {
-    struct stat st;
-    return stat(path, &st) == 0;
-}
-
-void cleanup_test_dir() {
-    remove_all("test_dir");
-}
-
-// --- Individual test functions ---
+#include "../../include/file_handler_test.h"
 
 int test_write_and_read_file() {
     ensure_dir_exists("test_dir");

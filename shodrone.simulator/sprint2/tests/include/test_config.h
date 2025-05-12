@@ -6,4 +6,6 @@
 #define GREEN "\033[0;92m"
 #define BLUE "\033[0;94m"
 
+#include "../../include/config.h"
+
 #endif

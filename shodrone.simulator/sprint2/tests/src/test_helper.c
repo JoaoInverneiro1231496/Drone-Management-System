@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "../include/test_config.h"
 
@@ -31,7 +33,30 @@ int assert_int_equal(const char* test_name, int expected, int actual) {
     return 1;
 }
 
+// Function to test if its not null
+int assert_not_null(const char *test_name, const void *actual) {
+    if (actual != NULL) {
+        printf("%s- %s: PASS%s\n", GREEN, test_name, RESET);
+        return 1;
+    } else {
+        printf("%s- %s: FAIL\n", RED, test_name);
+        printf("  Expected non-null pointer but got NULL%s\n", RESET);
+        return 0;
+    }
+}
+
 void print_summary(int passed, int total) {
     printf("%sSummary: %d/%d tests passed.%s\n", passed == total ? GREEN : RED
         ,passed, total, RESET);
+}
+
+void ensure_dir_exists(const char* path) {
+    char tmp[4096];
+    snprintf(tmp, sizeof(tmp), "mkdir -p %s > /dev/null 2>&1", path);
+    system(tmp);
+}
+
+int file_exists(const char* path) {
+    struct stat st;
+    return stat(path, &st) == 0;
 }
