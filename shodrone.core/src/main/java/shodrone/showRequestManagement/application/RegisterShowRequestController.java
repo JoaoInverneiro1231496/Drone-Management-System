@@ -5,22 +5,29 @@ import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerMembership;
+import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.showRequestManagement.domain.*;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
 import shodrone.userManagement.domain.ShodroneRoles;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
-public class ShowRequestController {
+public class RegisterShowRequestController {
     private final AuthorizationService authz;
     private final ShowRequestManagementService showRequestManagementService;
 
-    public ShowRequestController() {
+
+    public RegisterShowRequestController() {
         ShowRequestRepository showRequestRepository = PersistenceContext.repositories().showRequests();
         ShodroneUserRepository shodroneUserRepository = PersistenceContext.repositories().shodroneUsers();
+        CustomerRepository customerRepository = PersistenceContext.repositories().customers();
 
         this.authz = AuthzRegistry.authorizationService();
-        this.showRequestManagementService = new ShowRequestManagementService(new ShowRequestBuilder(), showRequestRepository, shodroneUserRepository);
+        this.showRequestManagementService = new ShowRequestManagementService(new ShowRequestBuilder(), showRequestRepository, shodroneUserRepository, customerRepository);
+    }
+
+    public Iterable<Customer> getListOfCustomers(){
+        return showRequestManagementService.getCustomers();
     }
 
     public boolean registerShowRequest(Customer customer, String address, int height, int duration, String date, String time, int droneQtd, String descriptionFile, CustomerMembership customerMembership) {
