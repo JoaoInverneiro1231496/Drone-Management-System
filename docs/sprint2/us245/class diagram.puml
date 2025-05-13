@@ -1,6 +1,6 @@
 @startuml
 package presentation{
-    class CreateCategoryUI {
+    class AddCategoryUI {
     }
 }
 
@@ -20,14 +20,6 @@ package category{
 
             class CategoryStatus {
               - status: Boolean
-            }
-
-            class CategoryCreationDate {
-              - date: Calendar
-            }
-
-            class CategoryAlterationDate {
-              - date: Calendar
             }
 
             class Category {
@@ -53,9 +45,7 @@ package category{
 
 package application{
 
-    class CreateCategoryController {
-        + ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
-        + repositories()
+    class AddCategoryController {
         + addCategory(String, String) : boolean
     }
 
@@ -105,11 +95,11 @@ package persistence
             + categories() : CategoryRepository
         }
     }
-CreateCategoryUI ---> CreateCategoryController
+AddCategoryUI ---> AddCategoryController
 
-CreateCategoryController ...> PersistenceContext
-CreateCategoryController ...> RepositoryFactory
-CreateCategoryController -> CategoryManagementService: categoryService
+AddCategoryController ...> PersistenceContext
+AddCategoryController ...> RepositoryFactory
+AddCategoryController -> CategoryManagementService: categoryService
 
 CategoryManagementService ...> Category
 CategoryManagementService ----> CategoryRepository: categoryRepository
@@ -130,7 +120,5 @@ JpaCategoryRepository .|> CategoryRepository
 Category --> CategoryName
 Category --> CategoryStatus
 Category --> CategoryDescription
-Category --> CategoryCreationDate
-Category --> CategoryAlterationDate
 
 @enduml
