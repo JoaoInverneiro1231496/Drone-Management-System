@@ -1,0 +1,37 @@
+package shodrone.categoryManagement.application;
+
+import eapli.framework.infrastructure.authz.application.AuthorizationService;
+import eapli.framework.infrastructure.authz.application.AuthzRegistry;
+import shodrone.categoryManagement.domain.CategoryBuilder;
+import shodrone.categoryManagement.repositories.CategoryRepository;
+import shodrone.infrastructure.persistence.PersistenceContext;
+import shodrone.userManagement.domain.ShodroneRoles;
+
+public class AddCategoryController {
+    private final AuthorizationService authz;
+    private final CategoryManagementService categoryManagementSvc;
+
+    /**
+     * Constructs the controller by initializing dependencies.
+     * Uses the {@link AuthzRegistry} and {@link PersistenceContext} to obtain required services.
+     */
+    public AddCategoryController() {
+        CategoryRepository categoryRepository = PersistenceContext.repositories().categories();
+        this.authz = AuthzRegistry.authorizationService();
+        this.categoryManagementSvc = new CategoryManagementService(new CategoryBuilder(), categoryRepository);
+    }
+
+    public boolean addCategory(String name, String description) {
+
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN);
+
+        try{
+            // Delegate to the service layer for category creation logic
+            categoryManagementSvc.addCategory(name, description);
+            return true;
+        }catch (IllegalArgumentException e){
+            return false;
+        }
+    }
+}
