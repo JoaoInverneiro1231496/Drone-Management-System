@@ -137,6 +137,14 @@ public class ShowRequest implements AggregateRoot<Long> {
      */
     protected ShowRequest() {}
 
+    public ShowPlace getPlace() {return this.place;}
+
+    public ShowDuration getDuration() {return this.duration;}
+
+    public ShowRequestStatus getStatus() {return this.status;}
+
+    public ShowDate getRequestDate() {return requestDate;}
+
     /**
      * Compares this show request to another object to determine if they represent the same entity.
      *
