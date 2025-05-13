@@ -38,6 +38,7 @@ import shodrone.app.backoffice.console.presentation.authz.RegisterUserUI;
 import shodrone.app.backoffice.console.presentation.authz.UpdateUserStatusUI;
 import shodrone.app.backoffice.console.presentation.customers.RegisterCustomerUI;
 import shodrone.app.backoffice.console.presentation.figures.RegisterFigureUI;
+import shodrone.app.backoffice.console.presentation.showRequests.EditShowRequestUI;
 import shodrone.app.backoffice.console.presentation.showRequests.ListShowRequestUI;
 import shodrone.app.backoffice.console.presentation.showRequests.RegisterShowRequestUI;
 import shodrone.app.common.console.presentation.authz.MyUserMenu;
@@ -166,6 +167,7 @@ public class MainMenu extends AbstractUI {
         collaboratorMenu.addItem(++menuOption, "Register Customer", new RegisterCustomerUI()::show);
         collaboratorMenu.addItem(++menuOption, "Register Show Request", new RegisterShowRequestUI()::show);
         collaboratorMenu.addItem(++menuOption, "List Show Request", new ListShowRequestUI()::show);
+        collaboratorMenu.addItem(++menuOption, "Edit Show Request", new EditShowRequestUI()::show);
 
         return collaboratorMenu;
     }
