@@ -3,11 +3,15 @@ package shodrone.figureManagement.application;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.application.UserManagementService;
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
+import shodrone.customerManagement.domain.Customer;
+import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.figureManagement.domain.FigureBuilder;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.userManagement.application.ShodroneUserService;
 import shodrone.userManagement.domain.ShodroneRoles;
+import shodrone.userManagement.domain.ShodroneUser;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
 import java.util.Set;
@@ -15,20 +19,33 @@ import java.util.Set;
 public class RegisterFigureController {
 
     private final AuthorizationService authz;
-    private final ShodroneUserService shodroneUserSvc;
     private final FigureManagerService figureSvc;
+    private final ShodroneUserRepository shodroneUserRepository;
 
     /**
      * Constructs a new {@code RegisterFigureController}, initializing required services.
      */
     public RegisterFigureController() {
-        UserManagementService userSvc = AuthzRegistry.userService();
-        ShodroneUserRepository userRepository = PersistenceContext.repositories().shodroneUsers();
         FigureRepository figureRepository = PersistenceContext.repositories().figures();
+        CustomerRepository customerRepository = PersistenceContext.repositories().customers();
+
+        this.shodroneUserRepository = PersistenceContext.repositories().shodroneUsers();
         this.authz = AuthzRegistry.authorizationService();
-        this.shodroneUserSvc = new ShodroneUserService(userSvc, userRepository);
-        this.figureSvc = new FigureManagerService(new FigureBuilder(), figureRepository);
+        this.figureSvc = new FigureManagerService(new FigureBuilder(), figureRepository, customerRepository,shodroneUserRepository);
     }
+
+    public Iterable<Customer> getListOfCustomers(){
+        return figureSvc.getCustomers();
+    }
+
+    public SystemUser getCurrentSystemUser() {
+        return authz.session().get().authenticatedUser();
+    }
+
+    public ShodroneUser getCurrentShodroneUser(SystemUser systemUser) {
+        return figureSvc.getShodroneUser(systemUser);
+    }
+
 
     /**
      * Creates a new Figure with the provided details.
@@ -38,18 +55,19 @@ public class RegisterFigureController {
      * @param exclusivityStatus  the figure's exclusivity status
      * @param endDate the figure's exclusivity period endDate
      * @param keywords the figure's keywords
+     * @param customer the costumer who asked for the figure, can be null
+     * @param systemUser the current user, show designer, who's creating the current figure
      *
      * @return {@code true} if the figure was successfully created and registered, {@code false} otherwise
      */
 
-    public boolean registerFigure(final String name, final String description, final String exclusivityStatus, final String endDate, final Set<String> keywords) {
+    public boolean registerFigure(final String name, final String description, final String exclusivityStatus, final String endDate, final Set<String> keywords, Customer customer, SystemUser systemUser) {
         // Ensure the user performing the action has the proper privileges
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.SHOW_DESIGNER);
 
-        System.out.println("Passou confirmação de show designer");
         try{
             // Register the figure
-            figureSvc.registerNewFigure(name, description, exclusivityStatus, endDate, keywords);
+            figureSvc.registerNewFigure(name, description, exclusivityStatus, endDate, keywords, customer, systemUser);
             return true;
         }catch (IllegalArgumentException e){
             return false;
