@@ -3,6 +3,7 @@ package shodrone.app.backoffice.console.presentation.showRequests;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
+import shodrone.customerManagement.application.CustomerPrinter;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.showRequestManagement.application.RegisterShowRequestController;
 
@@ -75,7 +76,7 @@ public class RegisterShowRequestUI extends AbstractUI {
      * @return the selected {@link Customer}
      */
     private Customer showCustomers(){
-        SelectWidget<Customer> selectWidget = new SelectWidget<>("Select a Customer", controller.getListOfCustomers());
+        SelectWidget<Customer> selectWidget = new SelectWidget<>("Select a Customer", controller.getListOfCustomers(), new CustomerPrinter());
         Customer selected;
 
         do{

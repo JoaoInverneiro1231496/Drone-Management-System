@@ -8,6 +8,7 @@ import eapli.framework.visitor.Visitor;
 import shodrone.customerManagement.application.CustomerPrinter;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.showRequestManagement.application.ListShowRequestController;
+import shodrone.showRequestManagement.application.ShowRequestPrinter;
 import shodrone.showRequestManagement.domain.ShowRequest;
 
 public class ListShowRequestUI extends AbstractUI {
@@ -18,7 +19,8 @@ public class ListShowRequestUI extends AbstractUI {
 
         final Customer customer = showCustomers();
 
-        ListWidget<ShowRequest> showRequestListWidget = new ListWidget<>("Show Requests", controller.getShowRequests(customer));
+        ListWidget<ShowRequest> showRequestListWidget = new ListWidget<>("Show Requests", controller.getShowRequests(customer), new ShowRequestPrinter());
+        showRequestListWidget.show();
 
         return false;
     }
