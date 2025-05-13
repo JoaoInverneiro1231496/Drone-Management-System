@@ -10,7 +10,7 @@ import eapli.framework.validations.Invariants;
 public class ShodroneDemoBootstrapper implements Action {
 
     private static final String POWERUSER_A1 = "poweruserA1";
-    private static final String POWERUSER = "poweruser";
+    private static final String POWERUSER = "poweruser@shodrone.com";
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final AuthenticationService authenticationService = AuthzRegistry.authenticationService();
@@ -19,7 +19,7 @@ public class ShodroneDemoBootstrapper implements Action {
     public boolean execute() {
         // declare bootstrap actions
         final Action[] actions = {
-
+                new CustomerBootstrapper()
         };
 
         authenticateForBootstrapping();
