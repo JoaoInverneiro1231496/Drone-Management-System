@@ -2,6 +2,9 @@ package shodrone.figureManagement.domain;
 
 import eapli.framework.domain.model.DomainFactory;
 import eapli.framework.validations.Preconditions;
+import shodrone.customerManagement.domain.Customer;
+import shodrone.showRequestManagement.domain.ShowRequestBuilder;
+import shodrone.userManagement.domain.ShodroneUser;
 
 import java.util.Calendar;
 import java.util.HashSet;
@@ -12,6 +15,8 @@ public class FigureBuilder implements DomainFactory<Figure> {
     private FigureDescription description;
     private Set<FigureKeyword> keywords = new HashSet<>();
     private FigureExclusivityStatus exclusivityStatus;
+    private Customer customer;
+    private ShodroneUser showDesigner;
 
 
     /**
@@ -96,12 +101,34 @@ public class FigureBuilder implements DomainFactory<Figure> {
     }
 
     /**
+     * Sets the costumer who asked for the figure
+     *
+     * @param customer the customer
+     * @return the current builder instance
+     */
+    public FigureBuilder withCustomer(Customer customer) {
+        this.customer = customer;
+        return this;
+    }
+
+    /**
+     * Sets the shodrone user who's creating the figure (show designer)
+     *
+     * @param shodroneUser the shodrone user - show designer
+     * @return the current builder instance
+     */
+    public FigureBuilder withShodroneUser(ShodroneUser shodroneUser) {
+        this.showDesigner = shodroneUser;
+        return this;
+    }
+
+    /**
      * Builds a {@link Figure} instance using the provided builder fields.
      *
      * @return a new {@code Figure} instance
      */
     @Override
     public Figure build() {
-        return new Figure(this.name, this.description, this.exclusivityStatus, this.keywords);
+        return new Figure(this.name, this.description, this.exclusivityStatus, this.keywords, this.customer, this.showDesigner);
     }
 }
