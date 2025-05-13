@@ -145,6 +145,52 @@ public class ShowRequest implements AggregateRoot<Long> {
 
     public ShowDate getRequestDate() {return requestDate;}
 
+    public ShowRequestHistory getHistory() {return this.historyList.get(historyList.size() - 1);}
+
+    public void changeDate(ShowDate newDate) {
+        if(this.status == ShowRequestStatus.ACCEPTED) {
+            throw new IllegalArgumentException("Show Request already accepted");
+        }
+
+        this.requestDate = newDate;
+    }
+
+    public void changeDuration(ShowDuration newDuration) {
+        if(this.status == ShowRequestStatus.ACCEPTED) {
+            throw new IllegalArgumentException("Show Request already accepted");
+        }
+
+        this.duration = newDuration;
+    }
+
+    public void changePlace(ShowPlace newPlace) {
+        if(this.status == ShowRequestStatus.ACCEPTED) {
+            throw new IllegalArgumentException("Show Request already accepted");
+        }
+
+        this.place = newPlace;
+    }
+
+    public void changeDroneQtd(ShowDroneQtd newDroneQtd) {
+        if(this.status == ShowRequestStatus.ACCEPTED) {
+            throw new IllegalArgumentException("Show Request already accepted");
+        }
+
+        this.droneQtd = newDroneQtd;
+    }
+
+    public void changeDescriptionFile(ShowRequestDescriptionFile newDescriptionFile) {
+        if(this.status == ShowRequestStatus.ACCEPTED) {
+            throw new IllegalArgumentException("Show Request already accepted");
+        }
+
+        this.descriptionFile = newDescriptionFile;
+    }
+
+    public void addHistoryEntry(String message) {
+        historyList.add(ShowRequestHistory.edited(message));
+    }
+
     /**
      * Compares this show request to another object to determine if they represent the same entity.
      *
