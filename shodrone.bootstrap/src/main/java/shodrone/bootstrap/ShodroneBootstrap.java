@@ -26,6 +26,7 @@ import eapli.framework.infrastructure.pubsub.EventDispatcher;
 import eapli.framework.io.util.Console;
 import shodrone.app.common.console.ShodroneBaseApplication;
 import shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
+import shodrone.infrastructure.bootstrapers.demo.ShodroneDemoBootstrapper;
 import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.userManagement.domain.PasswordHasher;
 import shodrone.userManagement.domain.ShodronePasswordPolicy;
@@ -57,7 +58,7 @@ public class ShodroneBootstrap extends ShodroneBaseApplication {
 
         if (isToBootstrapDemoData) {
             System.out.println("\n\n------- DEMO DATA -------");
-            /*new ShodroneDemoBootstrapper().execute();*/
+            new ShodroneDemoBootstrapper().execute();
         }
 
         if (isToWaitInTheEnd) {
