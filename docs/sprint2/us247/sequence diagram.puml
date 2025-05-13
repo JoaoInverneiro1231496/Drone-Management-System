@@ -6,8 +6,8 @@ skinparam shadowing false
 autonumber
 
 actor "Show Designer/\nCRM Collaborator" as user
-participant "ListFigureCategoryUI" as UI <<presentation>>
-participant "ListFigureCategoryController" as CTRL <<application>>
+participant "ListCategoriesUI" as UI <<presentation>>
+participant "ListCategoriesController" as CTRL <<application>>
 participant "PersistenceContext" as PS <<persistence>>
 participant "CategoryManagementService" as CMS <<service>>
 participant "RepositoryFactory" as RF <<factory>>

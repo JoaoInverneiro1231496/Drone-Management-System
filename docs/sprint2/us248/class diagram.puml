@@ -1,6 +1,6 @@
 @startuml
 package presentation{
-    class CreateCategoryUI {
+    class ToggleCategoryStatusUI {
     }
 }
 
@@ -55,9 +55,7 @@ package category{
 
 package application{
 
-    class CreateCategoryController {
-        + ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
-        + repositories()
+    class ToggleCategoryStatusController {
         + getCategoryCatalogue() : List<Category>
         + toggleCategoryStatus(int) : boolean
     }
@@ -111,11 +109,11 @@ package persistence
             + categories() : CategoryRepository
         }
     }
-CreateCategoryUI ---> CreateCategoryController
+ToggleCategoryStatusUI ---> ToggleCategoryStatusController
 
-CreateCategoryController ...> PersistenceContext
-CreateCategoryController ...> RepositoryFactory
-CreateCategoryController -> CategoryManagementService: categoryService
+ToggleCategoryStatusController ...> PersistenceContext
+ToggleCategoryStatusController ...> RepositoryFactory
+ToggleCategoryStatusController -> CategoryManagementService: categoryService
 
 CategoryManagementService ...> Category
 CategoryManagementService ----> CategoryRepository: categoryRepository

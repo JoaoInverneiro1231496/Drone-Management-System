@@ -6,8 +6,8 @@ skinparam shadowing false
 autonumber
 
 actor "Show Designer" as SD
-participant "CreateCategoryUI" as UI <<presentation>>
-participant "CreateCategoryController" as CTRL <<application>>
+participant "AddCategoryUI" as UI <<presentation>>
+participant "AddCategoryController" as CTRL <<application>>
 participant "PersistenceContext" as PS <<persistence>>
 participant "CategoryManagementService" as CMS <<service>>
 participant "RepositoryFactory" as RF <<factory>>

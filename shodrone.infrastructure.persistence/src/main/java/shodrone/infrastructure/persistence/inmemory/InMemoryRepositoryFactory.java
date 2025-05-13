@@ -37,14 +37,9 @@ import shodrone.userManagement.repositories.ShodroneUserRepository;
  */
 public class InMemoryRepositoryFactory implements RepositoryFactory {
 
-	/**
-	 * Initialize a power user so that we can log in.
-	 */
 	@Override
 	public UserRepository users(final TransactionalContext tx) {
-		final var repo = new InMemoryUserRepository();
-		ShodroneBootstrapper.registerPowerUser(repo);
-		return repo;
+		return new InMemoryUserRepository();
 	}
 
 	@Override
