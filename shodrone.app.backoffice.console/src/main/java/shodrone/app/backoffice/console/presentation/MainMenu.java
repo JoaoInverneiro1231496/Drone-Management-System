@@ -37,7 +37,11 @@ import shodrone.app.backoffice.console.presentation.authz.ListUsersUI;
 import shodrone.app.backoffice.console.presentation.authz.RegisterUserUI;
 import shodrone.app.backoffice.console.presentation.authz.UpdateUserStatusUI;
 import shodrone.app.backoffice.console.presentation.customers.RegisterCustomerUI;
+import shodrone.app.backoffice.console.presentation.figures.RegisterFigureUI;
+import shodrone.app.backoffice.console.presentation.showRequests.ListShowRequestUI;
+import shodrone.app.backoffice.console.presentation.showRequests.RegisterShowRequestUI;
 import shodrone.app.common.console.presentation.authz.MyUserMenu;
+import shodrone.figureManagement.application.RegisterFigureController;
 import shodrone.infrastructure.Application;
 import shodrone.userManagement.domain.ShodroneRoles;
 
@@ -112,6 +116,13 @@ public class MainMenu extends AbstractUI {
             mainMenu.addSubMenu(++menuOption, collaboratorMenu);
         }
 
+        // The menu for the Show Designer
+        if(authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.POWER_USER)){
+            final Menu showDesignerMenu = buildShowDesignerMenu();
+            mainMenu.addSubMenu(++menuOption, showDesignerMenu);
+        }
+
+
         /*
          * Add role-specific menus here.
          * Each role should be checked using "authz.isAuthenticatedUserAuthorizedTo(Role...)".
@@ -153,7 +164,21 @@ public class MainMenu extends AbstractUI {
         int menuOption = 0;
 
         collaboratorMenu.addItem(++menuOption, "Register Customer", new RegisterCustomerUI()::show);
+        collaboratorMenu.addItem(++menuOption, "Register Show Request", new RegisterShowRequestUI()::show);
+        collaboratorMenu.addItem(++menuOption, "List Show Request", new ListShowRequestUI()::show);
 
         return collaboratorMenu;
+    }
+
+
+    private Menu buildShowDesignerMenu(){
+        final Menu designerMenu = new Menu("Show Designer >");
+
+        // Attributes the option values for the Show Designer menu
+        int menuOption = 0;
+
+        designerMenu.addItem(++menuOption, "Create Figure", new RegisterFigureUI()::show);
+
+        return designerMenu;
     }
 }

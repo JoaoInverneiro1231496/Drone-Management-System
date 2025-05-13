@@ -117,7 +117,7 @@ public class ShowRequest implements AggregateRoot<Long> {
      * @throws NullPointerException if any argument is null
      */
     public ShowRequest(Customer customer, ShowPlace place, ShowDuration duration, ShowDate requestDate, ShowDroneQtd droneQtd, ShowRequestDescriptionFile descriptionFile, CustomerMembership customerMembership, ShodroneUser shodroneUser) {
-        Preconditions.noneNull(place, duration, status, requestDate, droneQtd, descriptionFile);
+        Preconditions.noneNull(place, duration, requestDate, droneQtd, descriptionFile);
 
         this.customer = customer;
         this.place = place;
@@ -136,6 +136,14 @@ public class ShowRequest implements AggregateRoot<Long> {
      * Protected no-arg constructor for JPA.
      */
     protected ShowRequest() {}
+
+    public ShowPlace getPlace() {return this.place;}
+
+    public ShowDuration getDuration() {return this.duration;}
+
+    public ShowRequestStatus getStatus() {return this.status;}
+
+    public ShowDate getRequestDate() {return requestDate;}
 
     /**
      * Compares this show request to another object to determine if they represent the same entity.

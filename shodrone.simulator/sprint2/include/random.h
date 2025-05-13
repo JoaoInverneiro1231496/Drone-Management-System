@@ -47,12 +47,13 @@ Point3D* random_points(int quantity, int x_max, int y_max, int z_max);
  * Points are generated using `random_points()`. If any step fails, returns an error.
  *
  * @param filename The name of the file to create.
+ *  @param timestep The number of timesteps to create.
  * @param x_max Maximum x-coordinate.
  * @param y_max Maximum y-coordinate.
  * @param z_max Maximum z-coordinate.
  * @return 0 on success, -1 on failure.
  */
-int generate_random_file(char* filename, int x_max, int y_max, int z_max);
+int generate_random_file(char* filename, int timestep, int x_max, int y_max, int z_max);
 
 /**
  * @brief Generates multiple files containing random 3D points using child processes.
@@ -66,6 +67,6 @@ int generate_random_file(char* filename, int x_max, int y_max, int z_max);
  * @param z_max Maximum z-coordinate.
  * @return 0 if all files are generated successfully, -1 on any failure.
  */
-int generate_random_files(int quantity, int x_max, int y_max, int z_max);
+int generate_random_files(int quantity, int timestep, int x_max, int y_max, int z_max);
 
 #endif

@@ -29,14 +29,19 @@ import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.infrastructure.authz.application.AuthenticationService;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
+import eapli.framework.infrastructure.authz.application.UserManagementService;
 import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.strings.util.Strings;
 import eapli.framework.validations.Invariants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import shodrone.infrastructure.persistence.PersistenceContext;
+import shodrone.userManagement.application.ShodroneUserService;
 import shodrone.userManagement.domain.ShodroneRoles;
 import shodrone.userManagement.domain.UserBuilderHelper;
+import shodrone.userManagement.repositories.ShodroneUserRepository;
+
+import java.util.Set;
 
 /**
  * Bootstrapping data. This class bootstraps Master/reference data of
@@ -52,14 +57,15 @@ public class ShodroneBootstrapper implements Action {
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final AuthenticationService authenticationService = AuthzRegistry.authenticationService();
-    private final UserRepository userRepository = PersistenceContext.repositories().users();
+    private final ShodroneUserRepository userRepository = PersistenceContext.repositories().shodroneUsers();
+    private final UserManagementService userService = AuthzRegistry.userService();
 
     @Override
     public boolean execute() {
         // declare bootstrap actions
         final Action[] actions = { /* The bootstrapers to execute */ };
 
-        registerPowerUser(userRepository);
+        registerPowerUser(userService, userRepository);
         authenticateForBootstrapping();
 
         // execute all bootstrapping
@@ -75,21 +81,18 @@ public class ShodroneBootstrapper implements Action {
      * Register a power user directly in the persistence layer as we need to
      * circumvent authorizations in the Application Layer.
      */
-    public static boolean registerPowerUser(final UserRepository userRepository) {
-        final var userBuilder = UserBuilderHelper.builder();
-        userBuilder.withEmailAsUsername(POWERUSER).withPassword(POWERUSER_PWD).withEmail(POWERUSER).withName("joe", "power")
-                   .withRoles(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
-        final var newUser = userBuilder.build();
+    public static boolean registerPowerUser(final UserManagementService userService, final ShodroneUserRepository userRepository) {
+        ShodroneUserService service = new ShodroneUserService(userService, userRepository);
 
         try {
-            final var poweruser = userRepository.save(newUser);
-            assert poweruser != null;
+            service.registerShodroneUser(
+                    "joe", "power", POWERUSER, POWERUSER_PWD,
+                    "+351987654321", Set.of(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER)
+            );
             return true;
-        } catch (ConcurrencyException | IntegrityViolationException e) {
+        } catch (IllegalArgumentException e) {
             // ignoring exception. assuming it is just a primary key violation
             // due to the tentative of inserting a duplicated user
-            LOGGER.warn("Assuming {} already exists (activate trace log for details)", newUser.username());
-            LOGGER.trace("Assuming existing record", e);
             return false;
         }
     }

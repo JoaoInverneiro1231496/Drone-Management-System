@@ -151,15 +151,16 @@ int make_drones(struct dirent **scripts, int script_count, int pipes[][2], pid_t
  *
  * @param pipes 2D array of pipe file descriptors.
  * @param script_count Number of drone scripts/processes.
+ * @param collision The collision threshold for the simulation.
  * @param child_pids Array of drone PIDs.
  * @return SimulationReport object with the results.
  */
-SimulationReport coordinate_drones(int pipes[][2], int script_count, int child_pids[]) {
+SimulationReport coordinate_drones(int pipes[][2], int script_count, int collision, int child_pids[]) {
     Point3D point;
 
     // Create the report struct
     SimulationReport report;
-    init_report(&report, script_count, child_pids);
+    init_report(&report, script_count, collision, child_pids);
 
     // Create the HashMap list
     HashMapList list;
@@ -238,10 +239,12 @@ SimulationReport coordinate_drones(int pipes[][2], int script_count, int child_p
  * @brief Orchestrates the full simulation: setup, execution, coordination, and cleanup.
  *
  * Handles script scanning, pipe and process creation, and final report generation.
+ * 
+ * @param collision_threshold The collision threshold for the simulation
  *
  * @return 0 on success, -1 on failure.
  */
-int start_simulation() {
+int start_simulation(int collision_threshold) {
     struct dirent **scripts = NULL;
     int script_count = scan_scripts(&scripts);
     if (script_count <= 0) return -1;
@@ -268,7 +271,7 @@ int start_simulation() {
     free_scripts(scripts, script_count);
 
     // Coordinator code
-    SimulationReport report = coordinate_drones(pipes, script_count, child_pids);
+    SimulationReport report = coordinate_drones(pipes, script_count, collision_threshold, child_pids);
     write_simulation_report(&report);
     free_report(&report);
 

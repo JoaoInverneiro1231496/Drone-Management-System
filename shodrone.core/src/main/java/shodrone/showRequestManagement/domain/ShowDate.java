@@ -38,8 +38,8 @@ public class ShowDate implements ValueObject {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
-    private static final Pattern DATE_PATTERN = Pattern.compile("^\\\\d{2}/\\\\d{2}/\\\\d{4}$");
-    private static final Pattern TIME_PATTERN = Pattern.compile("^\\\\d{2}:\\\\d{2}$");
+    private static final Pattern DATE_PATTERN = Pattern.compile("^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/([0-9]{4})$");
+    private static final Pattern TIME_PATTERN = Pattern.compile("^([01][0-9]|2[0-3]):[0-5][0-9]$");
 
     /**
      * Constructs a {@code ShowDate} from a {@link LocalDate} and {@link LocalTime}.
@@ -50,19 +50,21 @@ public class ShowDate implements ValueObject {
      * @throws IllegalArgumentException if the datetime is in the past
      */
     protected ShowDate(LocalDate date, LocalTime time) {
+
         //Checks if it's not null
         Preconditions.nonNull(date);
         Preconditions.nonNull(time);
 
         //Checks the format
         Preconditions.matches(DATE_PATTERN, date.format(DATE_FORMATTER), "Invalid date format, should be DD/MM/YYYY");
-        Preconditions.matches(TIME_PATTERN, time.format(TIME_FORMATTER), "Invalid time format, should be HH:mm");
+        Preconditions.matches(TIME_PATTERN, String.valueOf(time), "Invalid time format, should be HH:mm");
 
-        //Validates if it's not in the past
-        validateDateTime();
 
         this.date = date;
         this.time = time;
+
+        //Validates if it's not in the past
+        validateDateTime();
     }
 
     /**
@@ -91,7 +93,9 @@ public class ShowDate implements ValueObject {
      * @return a new {@code ShowDate} instance
      * @throws DateTimeParseException if the input strings are not in the correct format
      */
-    public static ShowDate valueOf(final String dateStr, final String timeStr) {return new ShowDate(LocalDate.parse(dateStr, DATE_FORMATTER), LocalTime.parse(timeStr));}
+    public static ShowDate valueOf(final String dateStr, final String timeStr) {
+
+        return new ShowDate(LocalDate.parse(dateStr, DATE_FORMATTER), LocalTime.parse(timeStr));}
 
     /**
      * Gets the date part of the show.

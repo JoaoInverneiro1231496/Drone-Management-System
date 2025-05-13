@@ -4,6 +4,8 @@ import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
+import shodrone.customerManagement.domain.Customer;
+import shodrone.userManagement.domain.ShodroneUser;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -58,6 +60,20 @@ public class Figure implements AggregateRoot<Long> {
     private Set<FigureKeyword> keywords = new HashSet<>();
 
     /**
+     * Identifies the customer associated with the show request.
+     */
+    @ManyToOne
+    @JoinColumns({
+            @JoinColumn(name = "customer_vat_number", referencedColumnName = "vat_number")
+    })
+    private Customer customer;
+
+    /**
+     * Identifies the Show Designer who creates the Figure.
+     */
+    @OneToOne(cascade = CascadeType.ALL)
+    private ShodroneUser showDesigner;
+    /**
      * Constructs a new {@code Figure} with the provided details.
      *
      * @param name       the figure's name
@@ -66,13 +82,17 @@ public class Figure implements AggregateRoot<Long> {
      * @param keywords the figure's keywords
      * @throws IllegalArgumentException if any parameter is null
      */
-    protected Figure(FigureName name, FigureDescription description, FigureExclusivityStatus exclusivityStatus, Set<FigureKeyword> keywords) {
-        Preconditions.noneNull(name, description,exclusivityStatus, keywords);
+    protected Figure(FigureName name, FigureDescription description, FigureExclusivityStatus exclusivityStatus, Set<FigureKeyword> keywords, Customer customer, ShodroneUser showDesigner) {
+        Preconditions.noneNull(name, description,exclusivityStatus, keywords, showDesigner);
+        // costumer can be null so a show designer can create a figure without being
+        // specifically asked by a costumer
 
         this.name = name;
         this.description = description;
         this.exclusivityStatus = exclusivityStatus;
         this.keywords = keywords;
+        this.customer = customer;
+        this.showDesigner = showDesigner;
 
         this.status = FigureStatus.ACTIVE;
     }

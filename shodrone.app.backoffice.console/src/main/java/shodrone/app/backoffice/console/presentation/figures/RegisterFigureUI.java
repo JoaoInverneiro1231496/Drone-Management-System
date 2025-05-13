@@ -1,0 +1,179 @@
+package shodrone.app.backoffice.console.presentation.figures;
+
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
+import eapli.framework.io.util.Console;
+import eapli.framework.presentation.console.AbstractUI;
+import eapli.framework.presentation.console.SelectWidget;
+import shodrone.app.common.console.util.InputValidation;
+import shodrone.customerManagement.application.CustomerPrinter;
+import shodrone.customerManagement.domain.Customer;
+import shodrone.figureManagement.application.RegisterFigureController;
+
+import java.util.Calendar;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+public class RegisterFigureUI extends AbstractUI {
+
+    private final RegisterFigureController controller = new RegisterFigureController();
+
+    private static final Pattern VALID_CHOICE = Pattern.compile("^[12]$");
+    private static final Pattern VALID_DATE = Pattern.compile("^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/\\d{4}$");
+
+
+    @Override
+    protected boolean doShow() {
+
+
+        // Figure's information ----------------------
+
+        System.out.println("Please provide the Figure's information.");
+
+
+        // Figure's information: name
+        final String name = Console.readLine("Name:");
+
+        // Figure's information: description
+        final String description = Console.readLine("Description:");
+
+        boolean hasCostumer = Console.readBoolean("Was this figure requested by a Costumer? (y/n)");
+        Customer customer = null;
+        String status = "Public";
+        String endDate = null;
+
+        // Figure's information: costumer and exclusivity
+        if(hasCostumer){
+            // Figure's information: costumer
+            customer = showCustomers();
+
+            // Figure's information: Exclusivity Status
+            String option = InputValidation.getValidStringInput("Exclusivity Status:\n1 - Public\n2 - Private",
+                    choice -> VALID_CHOICE.matcher(choice).matches(),
+                    () -> "Invalid Choice");
+
+            if (option.equals("2")) {
+                status = "Private";
+                option = InputValidation.getValidStringInput("Exclusivity Status: Private\n1 - Lifetime\n2 - Define exclusivity period end date",
+                        choice -> VALID_CHOICE.matcher(choice).matches(),
+                        () -> "Invalid Choice");
+
+                if (option.equals("2")) {
+
+                    endDate = InputValidation.getValidStringInput("Exclusivity Period End Date (DD/MM/YYYY):",
+                            date -> VALID_DATE.matcher(date).matches(),
+                            () -> "Invalid Date: use DD/MM/YYYY");
+                }
+
+            }
+        }
+
+        // Figure's information: Keywords
+        final Set<String> keywords = requestKeywords();
+
+        // Figure's information: Current Show Designer
+        final SystemUser systemUser = controller.getCurrentSystemUser();
+
+
+
+
+        // Confirmation ----------------------
+
+        System.out.println("\n\nFigure's information:");
+        showFigureInformation(name, description, status, endDate, keywords, customer, systemUser);
+
+        boolean confirm = Console.readBoolean("Do you want to create the figure? (y/n)");
+
+
+
+        // Create Figure ----------------------
+
+        if(confirm) {
+            boolean createFigure = controller.registerFigure(name, description, status, endDate, keywords, customer, systemUser);
+            if(!createFigure) {
+                System.out.println("Something went wrong while registering the figure!");
+                return false;
+            }
+
+            System.out.println("Figure was successfully registered!");
+        }
+
+        return false;
+    }
+
+    /**
+     * Displays a list of available customers and prompts the user to select one.
+     *
+     * @return the selected {@link Customer}
+     */
+    private Set<String> requestKeywords(){
+        boolean bool = true;
+        Set<String> keywords = new HashSet<String>();
+        while (bool){
+            String keyword = Console.readLine("Keyword (0 to stop):");
+
+            if (!keyword.equals("0")){
+                keywords.add(keyword);
+            } else {
+                if (keywords.isEmpty()) System.out.println("Give at least one keyword."); else bool = false;
+            }
+        }
+
+        return keywords;
+    }
+
+
+    /**
+     * Displays a list of available customers and prompts the user to select one.
+     *
+     * @return the selected {@link Customer}
+     */
+    private Customer showCustomers(){
+        SelectWidget<Customer> selectWidget = new SelectWidget<>("Select a Customer:", controller.getListOfCustomers(), new CustomerPrinter());
+        Customer selected;
+
+        do{
+            selectWidget.show();
+            selected = selectWidget.selectedElement();
+
+            if(selected == null) System.out.println("Select a Customer first.");
+        }while(selected == null);
+
+        return selected;
+    }
+
+    /**
+     * Displays the given figure's details.
+     */
+    private void showFigureInformation(String name, String description, String status, String endDate, Set<String> keywords, Customer customer, SystemUser showDesigner) {
+        System.out.println("Name: " + name);
+        System.out.println("Description: " + description);
+        if (customer != null){
+            System.out.println("Customer: " + customer.name().toString());
+        }
+        System.out.println("Status: " + status);
+        if (status.equals("Private")) {
+            System.out.println("Start Date: " + Calendar.getInstance().getTime());
+            if (endDate != null) {
+                System.out.println("End Date: " + endDate);
+            } else {
+                System.out.println("End Date: Lifetime");
+            }
+        }
+
+        String keywordsstr = "Keyword(s): ";
+        for (String keyword : keywords) {
+            keywordsstr += keyword + " ";
+        }
+
+        System.out.println(keywordsstr);
+
+        System.out.println("Created by: " + showDesigner.name().toString());
+
+    }
+
+    @Override
+    public String headline() {
+        return "Create Figure";
+    }
+}

@@ -57,4 +57,13 @@ public class CustomerManagerService {
         Customer customer = customerBuilder.build();
         return this.customerRepository.save(customer);
     }
+
+    /**
+     * Retrieves all customers stored in the repository.
+     *
+     * @return an {@link Iterable} collection of {@link Customer} instances
+     */
+    public Iterable<Customer> allCustomers() {
+        return customerRepository.findAll();
+    }
 }

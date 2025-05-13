@@ -17,13 +17,14 @@
  *
  * @param report Pointer to the SimulationReport to initialize.
  * @param drone_quantity Number of drones in the simulation.
+ * @param collision The collision threshold.
  * @param drones Array of drone IDs.
  */
-void init_report(SimulationReport *report, int drone_quantity, int drones[]) {
+void init_report(SimulationReport *report, int drone_quantity, int collision, int drones[]) {
     report->total_drones = drone_quantity;
     report->collision_count = 0;
     report->validation_passed = 1; // True by default; set false on failure
-    report->collision_capacity = COLLISION_THRESHOLD;
+    report->collision_capacity = collision;
 
     // Allocate memory for collisions
     report->collisions = malloc(sizeof(CollisionEvent) * report->collision_capacity);
@@ -151,7 +152,7 @@ void write_simulation_report(SimulationReport *report) {
             coords = append_formatted(coords, "(%d, %d, %d)", 
                 event.location.x, event.location.y, event.location.z);
 
-            result = append_formatted(result, "  %3d     | %-14s | %d and %d\n", 
+            result = append_formatted(result, "  %4d    | %-14s | %d and %d\n", 
                 event.timestep, coords, event.drone1_id, event.drone2_id);
 
             free(coords);

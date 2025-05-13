@@ -33,9 +33,10 @@ typedef struct {
  *
  * @param report Pointer to the SimulationReport to initialize.
  * @param drone_quantity Number of drones in the simulation.
+ * @param collision The collision threshold.
  * @param drones Array of drone IDs.
  */
-void init_report(SimulationReport *report, int drone_quantity, int drones[]);
+void init_report(SimulationReport *report, int drone_quantity, int collision, int drones[]);
 
 /**
  * @brief Records a new collision in the simulation report.
