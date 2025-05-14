@@ -24,10 +24,10 @@ public class ListCategoriesController {
         this.categoryManagementSvc = new CategoryManagementService(new CategoryBuilder(), categoryRepository);
     }
 
-    public List<Category> getCategoryCatalogue() {
+    public Iterable<Category> getCategoryCatalogue() {
 
         // Ensure the user performing the action has the proper privileges
-        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN);
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.POWER_USER);
 
         return categoryManagementSvc.getCategoryCatalogue();
     }

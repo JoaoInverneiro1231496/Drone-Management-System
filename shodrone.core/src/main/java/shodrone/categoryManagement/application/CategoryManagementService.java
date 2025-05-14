@@ -32,18 +32,22 @@ public class CategoryManagementService {
     }
 
     public Category editCategory(Category category, String name, String description) {
-        CategoryName categoryName = CategoryName.valueOf(name);
-        CategoryDescription categoryDescription = CategoryDescription.valueOf(description);
-        if(name == null) {return category.editDescription(categoryDescription);}
-        if(description == null) {return category.editName(categoryName);}
-        return category.edit(categoryName, categoryDescription);
+        if(name != null) {
+            CategoryName categoryName = CategoryName.valueOf(name);
+            category.editName(categoryName);
+        } else if(description != null) {
+            CategoryDescription categoryDescription = CategoryDescription.valueOf(description);
+            category.editDescription(categoryDescription);
+        }
+        return categoryRepository.save(category);
     }
 
-    public List<Category> getCategoryCatalogue() {
-        return (List<Category>) categoryRepository.findAll();
+    public Iterable<Category> getCategoryCatalogue() {
+        return categoryRepository.findAll();
     }
 
-    public String toggleCategoryStatus(Category category) {
-        return category.toggleStatus(CurrentTimeCalendars.now());
+    public Category toggleCategoryStatus(Category category) {
+        category.toggleStatus(CurrentTimeCalendars.now());
+        return categoryRepository.save(category);
     }
 }

@@ -22,16 +22,21 @@ public class EditCategoryController {
         this.categoryManagementSvc = new CategoryManagementService(new CategoryBuilder(), categoryRepository);
     }
 
+    public Iterable<Category> getCategoryCatalogue() {
+        return categoryManagementSvc.getCategoryCatalogue();
+    }
+
     public boolean editCategory(Category category, String name, String description) {
 
         // Ensure the user performing the action has the proper privileges
-        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN);
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.POWER_USER);
 
         try {
             // Delegate to the service layer for category alteration logic
             categoryManagementSvc.editCategory(category, name, description);
             return true;
         } catch (IllegalArgumentException e){
+            System.out.println("Error editing category: " + e.getMessage());
             return false;
         }
     }

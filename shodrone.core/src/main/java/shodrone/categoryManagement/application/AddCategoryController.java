@@ -24,7 +24,7 @@ public class AddCategoryController {
     public boolean addCategory(String name, String description) {
 
         // Ensure the user performing the action has the proper privileges
-        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN);
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.POWER_USER);
 
         try{
             // Delegate to the service layer for category creation logic

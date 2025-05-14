@@ -42,11 +42,6 @@ public class RegisterFigureController {
         return authz.session().get().authenticatedUser();
     }
 
-    public ShodroneUser getCurrentShodroneUser(SystemUser systemUser) {
-        return figureSvc.getShodroneUser(systemUser);
-    }
-
-
     /**
      * Creates a new Figure with the provided details.
      *
