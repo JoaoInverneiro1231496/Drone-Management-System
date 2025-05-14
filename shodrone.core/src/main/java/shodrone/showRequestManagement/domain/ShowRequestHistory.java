@@ -78,7 +78,7 @@ public class ShowRequestHistory {
      * @return a new {@code ShowRequestHistory} instance indicating creation
      */
     public static ShowRequestHistory created(){
-        return new ShowRequestHistory("Show Request created",Calendar.getInstance());
+        return new ShowRequestHistory("Show Request created ",Calendar.getInstance());
     }
 
     /**
@@ -89,6 +89,17 @@ public class ShowRequestHistory {
      */
     public static ShowRequestHistory edited(String editDetails){
         return new ShowRequestHistory("Show Request edited: " + editDetails,Calendar.getInstance());
+    }
+
+    public String dateToString(){
+        return dateFormat.format(date.getTime());
+    }
+
+    @Override
+    public String toString() {
+        return "ShowRequestHistory{" + description + '\'' +
+                ", date=" + dateToString() +
+                '}';
     }
 
     /**

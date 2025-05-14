@@ -99,6 +99,18 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	}
 
 	@Override
+	public CategoryRepository categories(TransactionalContext autoTx) {
+		//NOT IMPLEMENTED YET
+		return null;
+	}
+
+	@Override
+	public CategoryRepository categories() {
+		//NOT IMPLEMENTED YET
+		return null;
+	}
+
+	@Override
 	public TransactionalContext newTransactionalContext() {
 		return JpaAutoTxRepository.buildTransactionalContext(Application.settings().persistenceUnitName(),
 				Application.settings().extendedPersistenceProperties());

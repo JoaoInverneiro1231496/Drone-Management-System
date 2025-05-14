@@ -44,7 +44,7 @@ public class FigureManagerService {
         figureBuilder.withName(name).withDescription(description).withExclusivityStatus(exclusivityStatus, endDate).withKeywords(keywords).withCustomer(customer).withShodroneUser(getShodroneUser(systemUser));
         Figure newFigure = figureBuilder.build();
 
-        System.out.println("Figure created: " + newFigure);
+        System.out.println("Figure created exclusivity status: " + newFigure.exclusivityStatus().toString());
 
         return this.figureRepository.save(newFigure);
     }

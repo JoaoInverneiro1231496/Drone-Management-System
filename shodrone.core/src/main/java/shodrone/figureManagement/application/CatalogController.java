@@ -2,25 +2,28 @@ package shodrone.figureManagement.application;
 
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.application.UserManagementService;
+import shodrone.figureManagement.domain.Figure;
+import shodrone.figureManagement.repositories.FigureRepository;
+import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.userManagement.domain.ShodroneRoles;
+
+import java.util.List;
 
 public class CatalogController {
 
     private final AuthorizationService authz;
+    private final FigureRepository figureRepository;
 
     public CatalogController() {
-        UserManagementService userSvc = AuthzRegistry.userService();
-        //FigureRepository figureRepository = PersistenceContext.repositories().figures();
+        this.figureRepository = PersistenceContext.repositories().figures();
         this.authz = AuthzRegistry.authorizationService();
     }
 
-    public void getPublicCatalog(){
+    public List<Figure> getPublicCatalog(){
         // Ensure the user performing the action has the proper privileges
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
 
-        //IMPLEMENT FUNCTION HERE
-
+        return figureRepository.publicAndActiveCatalog();
     }
 
 }

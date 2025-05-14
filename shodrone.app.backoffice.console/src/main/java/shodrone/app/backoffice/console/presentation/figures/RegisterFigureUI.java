@@ -9,7 +9,6 @@ import shodrone.customerManagement.application.CustomerPrinter;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.figureManagement.application.RegisterFigureController;
 
-import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -24,7 +23,6 @@ public class RegisterFigureUI extends AbstractUI {
 
     @Override
     protected boolean doShow() {
-
 
         // Figure's information ----------------------
 
@@ -79,7 +77,7 @@ public class RegisterFigureUI extends AbstractUI {
 
         // Confirmation ----------------------
 
-        System.out.println("\n\nFigure's information:");
+        System.out.println("\n\nFigure's information\n");
         showFigureInformation(name, description, status, endDate, keywords, customer, systemUser);
 
         boolean confirm = Console.readBoolean("Do you want to create the figure? (y/n)");
@@ -151,13 +149,12 @@ public class RegisterFigureUI extends AbstractUI {
         if (customer != null){
             System.out.println("Customer: " + customer.name().toString());
         }
-        System.out.println("Status: " + status);
+        System.out.println("Exclusivity Status: " + status);
         if (status.equals("Private")) {
-            System.out.println("Start Date: " + Calendar.getInstance().getTime());
             if (endDate != null) {
-                System.out.println("End Date: " + endDate);
+                System.out.println("End Date (Exclusivity Status): " + endDate);
             } else {
-                System.out.println("End Date: Lifetime");
+                System.out.println("End Date (Exclusivity Status): Lifetime");
             }
         }
 
