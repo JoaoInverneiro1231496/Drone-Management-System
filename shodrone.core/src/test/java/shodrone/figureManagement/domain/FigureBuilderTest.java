@@ -16,6 +16,37 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+
+/**
+ * Unit tests for the FigureBuilder class.
+ *
+ * This test file verifies the behavior of the FigureBuilder, including the successful
+ * creation of Figure instances using the builder.
+ *
+ * Test Index:
+ *
+ * 1. figureShouldBeBuiltSuccessfully()
+ *      Verifies that a valid Figure is successfully created using the builder with all
+ *      required fields provided.
+ *
+ * 2. builderShouldThrowIfNameIsNull()
+ *      Ensures the builder throws an exception when the name is null.
+ *
+ * 3. builderShouldThrowIfDescriptionIsNull()
+ *      Ensures the builder throws an exception when the description is null.
+ *
+ * 4. builderShouldThrowIfExclusivityStatusIsNull()
+ *      Ensures the builder throws an exception when the exclusivity status is null.
+ *
+ * 5. builderShouldThrowIfKeywordsAreNull()
+ *      Ensures the builder throws an exception when the keywords set is null.
+ *
+ * 6. builderShouldThrowIfShowDesignerIsNull()
+ *      Ensures the builder throws an exception when the show designer is null.
+ */
+
+
+
 public class FigureBuilderTest {
     private String name;
     private String description;
@@ -171,5 +202,9 @@ public class FigureBuilderTest {
         FigureBuilder builder = new FigureBuilder();
         assertThrows(IllegalArgumentException.class, () -> builder.withShodroneUser(null));
     }
+
+    /* Not 100% coverage since it's not possible to test the protected no-args
+    constructor for JPA use only.
+     */
 
 }

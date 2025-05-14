@@ -16,6 +16,70 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+
+/**
+ * Unit tests for the Figure class.
+ *
+ * This test file validates the correct behavior of the Figure constructor,
+ * Figure attributes, and Figure Class methods.
+ *
+ * Test Index:
+ *
+ * 1. figureShouldBeCreatedSuccessfullyWithoutCustomer()
+ *      Verifies creation of a Figure without a customer assigned.
+ *
+ * 2. figureShouldBeCreatedSuccessfullyWithCustomer()
+ *      Verifies creation of a Figure with a customer assigned.
+ *
+ * 3. figureShouldBeCreatedSuccessfullyWithCustomerAndPrivateLimitStatus()
+ *      Verifies Figure creation with a customer and a private (lifetime)
+ *      exclusivity status.
+ *
+ * 4. figureShouldBeCreatedSuccessfullyWithCustomerAndPrivateLifetimeStatus()
+ *      Verifies Figure creation with a customer and a private exclusivity
+ *      status with a time limit.
+ *
+ * 5. constructorShouldThrowIfNameIsNull()
+ *      Validates that the constructor throws an exception when the
+ *      name is null.
+ *
+ * 6. constructorShouldThrowIfDescriptionIsNull()
+ *      Validates that the constructor throws an exception when the
+ *      description is null.
+ *
+ * 7. constructorShouldThrowIfExclusivityStatusIsNull()
+ *      Validates that the constructor throws an exception when the
+ *      exclusivity status is null.
+ *
+ * 8. constructorShouldThrowIfKeywordsIsNull()
+ *      Validates that the constructor throws an exception when the keyword
+ *      set is null.
+ *
+ * 9. constructorShouldThrowIfShowDesignerIsNull()
+ *      Validates that the constructor throws an exception when the show
+ *      designer is null.
+ *
+ * 10. decommissionShouldChangeStatus()
+ *      Verifies that calling decommission() changes the figure's status
+ *      to DECOMMISSIONED.
+ *
+ * 11. sameAsShouldReturnTrueForSameObject()
+ *      Ensures the sameAs() method returns true when comparing a figure
+ *      to itself.
+ *
+ * 12. toStringShouldReturnTheNameOfTheFigure()
+ *      Validates that toString() returns the string representation of
+ *      the figure’s name.
+ *
+ * Note:
+ * - identity() is not tested because it requires repository persistence.
+ * - sameAs() with two different instances holding the same values is not
+ * tested due to ID-based comparison logic, ID is only added when saved on
+ * the repository.
+ */
+
+
+
 public class FigureTest {
 
     private FigureName name;

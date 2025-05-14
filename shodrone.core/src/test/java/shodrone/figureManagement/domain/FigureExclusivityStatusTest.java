@@ -6,6 +6,50 @@ import java.util.Calendar;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+
+/**
+ * Unit tests for the FigureExclusivityStatus class.
+ *
+ * This test file validates correct behavior of the exclusivity logic
+ * based on start and end dates, and ensures equality checks.
+ *
+ * Test Index:
+ *
+ * 1. publicStatusShouldHaveNullDates()
+ *      Validates that public status results when both dates are null.
+ *
+ * 2. lifetimePrivateStatusShouldHaveStartDateOnly()
+ *      Validates a private status when only a start date is provided.
+ *
+ * 3. temporaryPrivateStatusShouldBePrivateIfEndDateInFuture()
+ *      Ensures status is private when end date is in the future.
+ *
+ * 4. temporaryPrivateStatusShouldBePublicIfEndDateInPast()
+ *      Ensures status is public when end date is in the past.
+ *
+ * 5. endDateBeforeStartDateShouldThrowException()
+ *      Verifies that an end date before start date throws an exception.
+ *
+ * 6. endDateWithNullStartDateShouldThrowException()
+ *      Verifies that a null start date with non-null end date is invalid.
+ *
+ * 7. equalStatusesShouldBeEqual()
+ *      Validates equality logic of two same statuses.
+ *
+ * 8. differentStatusesShouldNotBeEqual()
+ *      Verifies that differing statuses are not equal.
+ *
+ * 9. equalsShouldReturnFalseForOtherObjectType()
+ *      Ensures equals returns false with another object type.
+ *
+ * 10. equalsShouldReturnTrueForSameReference()
+ *      Validates equals method for same object reference.
+ *
+ * Note:
+ * - Not 100% coverage due to the protected no-args constructor for JPA only.
+ */
+
+
 public class FigureExclusivityStatusTest {
 
     @Test
@@ -107,4 +151,8 @@ public class FigureExclusivityStatusTest {
         FigureExclusivityStatus status = FigureExclusivityStatus.valueOf(null, null);
         assertEquals(status, status);
     }
+
+    /* Not 100% coverage since it's not possible to test the protected no-args
+    constructor for JPA use only.
+     */
 }
