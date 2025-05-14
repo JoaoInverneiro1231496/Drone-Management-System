@@ -1,0 +1,121 @@
+package shodrone.app.backoffice.console.presentation.categories;
+
+import eapli.framework.io.util.Console;
+import eapli.framework.presentation.console.AbstractUI;
+import eapli.framework.presentation.console.SelectWidget;
+import shodrone.categoryManagement.application.CategoryPrinter;
+import shodrone.categoryManagement.application.EditCategoryController;
+import shodrone.categoryManagement.domain.Category;
+
+public class EditCategoryUI extends AbstractUI {
+
+    private final EditCategoryController controller = new EditCategoryController();
+
+    /**
+     * Executes the UI flow for editing a Category.
+     *
+     * @return {@code false} as the UI terminates after completion of the request process.
+     */
+    @Override
+    protected boolean doShow() {
+        String name = null;
+        String description = null;
+
+        //Displays selectable list of Categories
+        Category selectedCategory = displayCategories();
+
+        boolean editing = true;
+        while (editing) {
+            System.out.println("\n--- Select the field to edit ---");
+            System.out.println("1. Name");
+            System.out.println("2. Description");
+            System.out.println("0. Finish");
+
+            System.out.println("Option: ");
+            final int option = Console.readOption(1, 5, 0);
+
+            switch (option) {
+                case 1:
+                    name = Console.readLine("Type a new name: ");
+                    break;
+                case 2:
+                    description = Console.readLine("Type a new description: ");
+                    break;
+                case 0:
+                    editing = false;
+                    break;
+                default:
+                    System.out.println("Invalid option");
+            }
+        }
+        if(name == null && description == null) {
+            System.out.println("Category editing cancelled");
+            return false;
+        }
+
+        //Shows the Category's data
+        System.out.println("\nEditing details:");
+        displayEditingDetails(name, description);
+
+        //Asks for confirmation
+        boolean confirm = Console.readBoolean("Confirm category alteration? (y/n): ");
+
+        //Submit data if confirmed
+        if(confirm){
+            boolean registeredCategory = controller.editCategory(selectedCategory, name, description);
+
+            if (!registeredCategory) {
+                System.out.println("Error editing the category!");
+                return false;
+            }
+
+            System.out.println("Category successfully edited!");
+        }
+
+        return false;
+    }
+
+    /**
+     * Displays a list of all categories and prompts the user to select one.
+     *
+     * @return the selected {@link Category}
+     */
+    private Category displayCategories(){
+        SelectWidget<Category> selectWidget = new SelectWidget<>("Select a Category", controller.getCategoryCatalogue(), new CategoryPrinter());
+        Category selected;
+
+        do{
+            selectWidget.show();
+            selected = selectWidget.selectedElement();
+
+            if(selected == null) System.out.println("Please select a category.");
+        }while(selected == null);
+
+        return selected;
+    }
+
+    /**
+     * Displays the category's details collected from the user.
+     *
+     * @param name         the name of the category
+     * @param description  the description of the category
+     */
+    private void displayEditingDetails(String name, String description) {
+        if (name != null) {
+            System.out.println("New Name: " + name);
+        }
+        if (description != null) {
+            System.out.println("New Description: " + description);
+        }
+    }
+
+    /**
+     * Returns the title or headline of this UI screen.
+     *
+     * @return a {@code String} representing the headline
+     */
+    @Override
+    public String headline() {
+        return "Edit Category";
+    }
+}

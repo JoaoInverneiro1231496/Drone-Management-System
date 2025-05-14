@@ -27,6 +27,7 @@ import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
+import shodrone.categoryManagement.repositories.CategoryRepository;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
@@ -120,4 +121,18 @@ public interface RepositoryFactory {
 	 * @return
 	 */
 	FigureRepository figures();
+
+	/**
+	 * @param autoTx the transactional context to enroll
+	 *
+	 * @return
+	 */
+	CategoryRepository categories(TransactionalContext autoTx);
+
+	/**
+	 * repository will be created in auto transaction mode
+	 *
+	 * @return
+	 */
+	CategoryRepository categories();
 }

@@ -36,8 +36,15 @@ import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 import shodrone.app.backoffice.console.presentation.authz.ListUsersUI;
 import shodrone.app.backoffice.console.presentation.authz.RegisterUserUI;
 import shodrone.app.backoffice.console.presentation.authz.UpdateUserStatusUI;
+import shodrone.app.backoffice.console.presentation.categories.AddCategoryUI;
+import shodrone.app.backoffice.console.presentation.categories.EditCategoryUI;
+import shodrone.app.backoffice.console.presentation.categories.ListCategoriesUI;
+import shodrone.app.backoffice.console.presentation.categories.ToggleCategoryStatusUI;
 import shodrone.app.backoffice.console.presentation.customers.RegisterCustomerUI;
+import shodrone.app.backoffice.console.presentation.figures.CatalogUI;
+import shodrone.app.backoffice.console.presentation.figures.DecommissionFigureUI;
 import shodrone.app.backoffice.console.presentation.figures.RegisterFigureUI;
+import shodrone.app.backoffice.console.presentation.showRequests.EditShowRequestUI;
 import shodrone.app.backoffice.console.presentation.showRequests.ListShowRequestUI;
 import shodrone.app.backoffice.console.presentation.showRequests.RegisterShowRequestUI;
 import shodrone.app.common.console.presentation.authz.MyUserMenu;
@@ -166,6 +173,11 @@ public class MainMenu extends AbstractUI {
         collaboratorMenu.addItem(++menuOption, "Register Customer", new RegisterCustomerUI()::show);
         collaboratorMenu.addItem(++menuOption, "Register Show Request", new RegisterShowRequestUI()::show);
         collaboratorMenu.addItem(++menuOption, "List Show Request", new ListShowRequestUI()::show);
+        collaboratorMenu.addItem(++menuOption, "Edit Show Request", new EditShowRequestUI()::show);
+        collaboratorMenu.addItem(++menuOption, "Figure Catalog", new CatalogUI()::show);
+        collaboratorMenu.addItem(++menuOption, "Decommission Figure(s)", new DecommissionFigureUI()::show);
+        collaboratorMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving CRM Collaborator Menu..."));
+
 
         return collaboratorMenu;
     }
@@ -178,6 +190,11 @@ public class MainMenu extends AbstractUI {
         int menuOption = 0;
 
         designerMenu.addItem(++menuOption, "Create Figure", new RegisterFigureUI()::show);
+        designerMenu.addItem(++menuOption, "Add Category", new AddCategoryUI()::show);
+        designerMenu.addItem(++menuOption, "Edit Category", new EditCategoryUI()::show);
+        designerMenu.addItem(++menuOption, "List Categories", new ListCategoriesUI()::show);
+        designerMenu.addItem(++menuOption, "Toggle Category Status", new ToggleCategoryStatusUI()::show);
+        designerMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving Show Designer Menu..."));
 
         return designerMenu;
     }

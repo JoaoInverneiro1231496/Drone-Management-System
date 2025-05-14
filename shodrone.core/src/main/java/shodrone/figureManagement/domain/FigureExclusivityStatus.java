@@ -1,7 +1,10 @@
 package shodrone.figureManagement.domain;
 
 import eapli.framework.domain.model.ValueObject;
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 
 import java.util.Calendar;
 import java.util.Objects;
@@ -16,8 +19,12 @@ public class FigureExclusivityStatus implements ValueObject {
      *  otherwise is public (the exclusivity period ended)
      *  */
 
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "exclusivity_start_date")
     private Calendar startDate;
 
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "exclusivity_end_date")
     private Calendar endDate;
 
     /**
@@ -45,7 +52,7 @@ public class FigureExclusivityStatus implements ValueObject {
     }
 
     /**
-     * Returns the current status of the Figure.
+     * Returns if the Figure is public or not
      *
      * startDate == null is public.
      * startDate != null and endDate == null is always private.
@@ -53,15 +60,15 @@ public class FigureExclusivityStatus implements ValueObject {
      *
      * @return "Public" or "Private"
      */
-    private String getStatus(){
-        if (startDate == null){
-            return "Public";
+    public boolean isPublic(){
+        if (this.startDate == null){
+            return true;
         }
-        else if (endDate == null){
-            return "Private";
+        else if (this.endDate == null){
+            return false;
         } else {
-            if (endDate.before(Calendar.getInstance())) return "Public";
-            else return "Private";
+            if (this.endDate.before(Calendar.getInstance())) return true;
+            else return false;
         }
 
     }
@@ -92,7 +99,8 @@ public class FigureExclusivityStatus implements ValueObject {
      */
     @Override
     public String toString() {
-        return getStatus();
+        if (isPublic()) return "Public";
+        else return "Private";
     }
 
     /**

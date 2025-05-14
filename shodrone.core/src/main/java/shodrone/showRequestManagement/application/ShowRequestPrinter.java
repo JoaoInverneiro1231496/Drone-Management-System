@@ -7,9 +7,10 @@ import shodrone.showRequestManagement.domain.ShowRequest;
 public class ShowRequestPrinter implements Visitor<ShowRequest> {
     @Override
     public void visit(ShowRequest visitee) {
-        System.out.printf("%-30s%-25s%-12s",
+        System.out.printf("%-30s%-25s%-12s%-25s",
                 visitee.getStatus(),
                 visitee.getRequestDate(),
-                visitee.getDuration());
+                visitee.getDuration(),
+                visitee.getHistory());
     }
 }

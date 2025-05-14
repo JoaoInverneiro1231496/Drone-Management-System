@@ -138,9 +138,14 @@ package "FigureCategoryAggregate" {
 
     entity FigureCategory <<  root  >>{}
     class CategoryName << (V,#FFAAAA) >>{}
+    class CategoryDescription << (V,#FFAAAA) >>{}
+    class CategoryStatus << (V,#FFAAAA) >>{}
 }
 
 FigureCategory "1" --> "1" CategoryName
+FigureCategory "1" --> "1" CategoryDescription
+FigureCategory "1" --> "1" CategoryStatus
+
 
 package "DSLAggregate" {
 
