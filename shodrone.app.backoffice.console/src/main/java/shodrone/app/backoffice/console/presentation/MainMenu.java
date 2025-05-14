@@ -37,6 +37,7 @@ import shodrone.app.backoffice.console.presentation.authz.ListUsersUI;
 import shodrone.app.backoffice.console.presentation.authz.RegisterUserUI;
 import shodrone.app.backoffice.console.presentation.authz.UpdateUserStatusUI;
 import shodrone.app.backoffice.console.presentation.customers.RegisterCustomerUI;
+import shodrone.app.backoffice.console.presentation.figures.CatalogUI;
 import shodrone.app.backoffice.console.presentation.figures.RegisterFigureUI;
 import shodrone.app.backoffice.console.presentation.showRequests.EditShowRequestUI;
 import shodrone.app.backoffice.console.presentation.showRequests.ListShowRequestUI;
@@ -168,6 +169,9 @@ public class MainMenu extends AbstractUI {
         collaboratorMenu.addItem(++menuOption, "Register Show Request", new RegisterShowRequestUI()::show);
         collaboratorMenu.addItem(++menuOption, "List Show Request", new ListShowRequestUI()::show);
         collaboratorMenu.addItem(++menuOption, "Edit Show Request", new EditShowRequestUI()::show);
+        collaboratorMenu.addItem(++menuOption, "Figure Catalog", new CatalogUI()::show);
+        collaboratorMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving CRM Collaborator Menu..."));
+
 
         return collaboratorMenu;
     }
@@ -180,6 +184,7 @@ public class MainMenu extends AbstractUI {
         int menuOption = 0;
 
         designerMenu.addItem(++menuOption, "Create Figure", new RegisterFigureUI()::show);
+        designerMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving Show Designer Menu..."));
 
         return designerMenu;
     }

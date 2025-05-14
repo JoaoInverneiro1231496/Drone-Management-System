@@ -71,7 +71,7 @@ public class Figure implements AggregateRoot<Long> {
     /**
      * Identifies the Show Designer who creates the Figure.
      */
-    @OneToOne(cascade = CascadeType.ALL)
+    @ManyToOne
     private ShodroneUser showDesigner;
     /**
      * Constructs a new {@code Figure} with the provided details.
@@ -83,7 +83,7 @@ public class Figure implements AggregateRoot<Long> {
      * @throws IllegalArgumentException if any parameter is null
      */
     protected Figure(FigureName name, FigureDescription description, FigureExclusivityStatus exclusivityStatus, Set<FigureKeyword> keywords, Customer customer, ShodroneUser showDesigner) {
-        Preconditions.noneNull(name, description,exclusivityStatus, keywords, showDesigner);
+        Preconditions.noneNull(name, description, exclusivityStatus, keywords, showDesigner);
         // costumer can be null so a show designer can create a figure without being
         // specifically asked by a costumer
 
@@ -100,6 +100,81 @@ public class Figure implements AggregateRoot<Long> {
     protected Figure() {
         // For ORM only
     }
+
+    /**
+     * Retrieves the code of this Figure.
+     *
+     * @return the long representation
+     */
+    public long code() {
+        return this.code;
+    }
+
+    /**
+     * Retrieves the name of this Figure.
+     *
+     * @return the {@link FigureName} instance
+     */
+    public FigureName name() {
+        return this.name;
+    }
+
+    /**
+     * Retrieves the description of this Figure.
+     *
+     * @return the {@link FigureDescription} instance
+     */
+    public FigureDescription description() {
+        return this.description;
+    }
+
+    /**
+     * Retrieves the exclusivity status of this Figure.
+     *
+     * @return the {@link FigureExclusivityStatus} instance
+     */
+
+    public FigureExclusivityStatus exclusivityStatus() {
+        return exclusivityStatus != null ? exclusivityStatus : new FigureExclusivityStatus(null, null);
+    }
+
+    /**
+     * Retrieves the status of this Figure.
+     *
+     * @return the {@link FigureStatus} instance
+     */
+    public FigureStatus status() {
+        return this.status;
+    }
+
+    /**
+     * Retrieves the keywords of this Figure.
+     *
+     * @return the set of FigureKeyword
+     */
+    public Set<FigureKeyword> keywords() {
+        return Set.copyOf(this.keywords);
+    }
+
+    /**
+     * Retrieves the customer of this Figure.
+     *
+     * @return the {@link Customer} instance
+     */
+    public Customer customer() {
+        return this.customer;
+    }
+
+    /**
+     * Retrieves the show designer of this Figure.
+     *
+     * @return the {@link ShodroneUser} instance
+     */
+    public ShodroneUser showDesigner() {
+        return this.showDesigner;
+    }
+
+
 
     @Override
     public String toString() {

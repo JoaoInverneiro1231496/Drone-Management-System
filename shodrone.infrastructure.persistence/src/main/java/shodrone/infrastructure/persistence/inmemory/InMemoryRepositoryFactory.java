@@ -25,6 +25,7 @@ import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.authz.repositories.impl.inmemory.InMemoryUserRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
+import shodrone.categoryManagement.repositories.CategoryRepository;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
@@ -81,6 +82,18 @@ public class InMemoryRepositoryFactory implements RepositoryFactory {
 	@Override
 	public FigureRepository figures() {
 		return figures(null);
+	}
+
+	@Override
+	public CategoryRepository categories(TransactionalContext autoTx) {
+		//NOT IMPLEMENTED YET
+		return null;
+	}
+
+	@Override
+	public CategoryRepository categories() {
+		//NOT IMPLEMENTED YET
+		return null;
 	}
 
 	@Override
