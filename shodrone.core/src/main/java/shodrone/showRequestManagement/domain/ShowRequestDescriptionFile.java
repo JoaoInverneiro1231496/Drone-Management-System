@@ -52,7 +52,7 @@ public class ShowRequestDescriptionFile implements ValueObject {
      * @param fileName the name of the description file
      * @return a new instance of {@code ShowRequestDescriptionFile}
      */
-    public static ShowRequestDescriptionFile ValueOf(String fileName) {return new ShowRequestDescriptionFile(fileName);}
+    public static ShowRequestDescriptionFile valueOf(String fileName) {return new ShowRequestDescriptionFile(fileName);}
 
     /**
      * Returns the file name of this show request description.

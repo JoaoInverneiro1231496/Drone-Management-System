@@ -48,35 +48,35 @@ public class ShowRequestManagementService {
             ShowPlace newPlace = ShowPlace.valueOf(Address.valueOf(address), height);
             showRequest.changePlace(newPlace);
 
-            editedHistory += "Show Place; ";
+            editedHistory += "Changed Show Place; ";
         }
 
         if(duration != -1) {
             ShowDuration newDuration = ShowDuration.valueOf(duration);
             showRequest.changeDuration(newDuration);
 
-            editedHistory += "Show Duration; ";
+            editedHistory += "Changed Show Duration; ";
         }
 
         if(date != null && time != null) {
             ShowDate newDate = ShowDate.valueOf(date, time);
             showRequest.changeDate(newDate);
 
-            editedHistory += "Show Date; ";
+            editedHistory += "Changed Show Date; ";
         }
 
         if(droneQtd != -1) {
             ShowDroneQtd newDroneQtd = ShowDroneQtd.valueOf(droneQtd);
             showRequest.changeDroneQtd(newDroneQtd);
 
-            editedHistory += "Show DroneQtd; ";
+            editedHistory += "Changed Show DroneQtd; ";
         }
 
         if(descriptionFile != null) {
-            ShowRequestDescriptionFile newDescriptionFile = ShowRequestDescriptionFile.ValueOf(descriptionFile);
+            ShowRequestDescriptionFile newDescriptionFile = ShowRequestDescriptionFile.valueOf(descriptionFile);
             showRequest.changeDescriptionFile(newDescriptionFile);
 
-            editedHistory += "Show Description File; ";
+            editedHistory += "Changed Show Description File; ";
         }
 
         if(editedHistory != null) {
