@@ -22,11 +22,15 @@ public class ToggleCategoryStatusController {
         this.categoryManagementSvc = new CategoryManagementService(new CategoryBuilder(), categoryRepository);
     }
 
-    public String ToggleCategoryStatus(Category category) {
+    public Iterable<Category> getCategoryCatalogue() {
+        return categoryManagementSvc.getCategoryCatalogue();
+    }
+
+    public String toggleCategoryStatus(Category category) {
 
         // Ensure the user performing the action has the proper privileges
-        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN);
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.POWER_USER);
 
-        return categoryManagementSvc.toggleCategoryStatus(category);
+        return categoryManagementSvc.toggleCategoryStatus(category).status().toString();
     }
 }
