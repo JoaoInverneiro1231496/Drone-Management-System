@@ -36,6 +36,10 @@ import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 import shodrone.app.backoffice.console.presentation.authz.ListUsersUI;
 import shodrone.app.backoffice.console.presentation.authz.RegisterUserUI;
 import shodrone.app.backoffice.console.presentation.authz.UpdateUserStatusUI;
+import shodrone.app.backoffice.console.presentation.categories.AddCategoryUI;
+import shodrone.app.backoffice.console.presentation.categories.EditCategoryUI;
+import shodrone.app.backoffice.console.presentation.categories.ListCategoriesUI;
+import shodrone.app.backoffice.console.presentation.categories.ToggleCategoryStatusUI;
 import shodrone.app.backoffice.console.presentation.customers.RegisterCustomerUI;
 import shodrone.app.backoffice.console.presentation.figures.CatalogUI;
 import shodrone.app.backoffice.console.presentation.figures.DecommissionFigureUI;
@@ -186,6 +190,10 @@ public class MainMenu extends AbstractUI {
         int menuOption = 0;
 
         designerMenu.addItem(++menuOption, "Create Figure", new RegisterFigureUI()::show);
+        designerMenu.addItem(++menuOption, "Add Category", new AddCategoryUI()::show);
+        designerMenu.addItem(++menuOption, "Edit Category", new EditCategoryUI()::show);
+        designerMenu.addItem(++menuOption, "List Categories", new ListCategoriesUI()::show);
+        designerMenu.addItem(++menuOption, "Toggle Category Status", new ToggleCategoryStatusUI()::show);
         designerMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving Show Designer Menu..."));
 
         return designerMenu;
