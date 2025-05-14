@@ -57,9 +57,16 @@ public class CatalogUI extends AbstractUI {
 
     public boolean showFigureCatalog() {
 
+        showSelectedFigures(selectFromFigureCatalog("\nFigures:\n"));
+
+        return false;
+    }
+
+    public Set<Figure> selectFromFigureCatalog(String str) {
+
         List<Figure> list =  controller.getPublicCatalog();
 
-        SelectWidget<Figure> selectWidget = new SelectWidget<>("Figures", list, new FigurePrinter());
+        SelectWidget<Figure> selectWidget = new SelectWidget<>(str, list, new FigurePrinter());
         Set<Figure> selected = new HashSet<>();
 
         Figure select;
@@ -74,6 +81,10 @@ public class CatalogUI extends AbstractUI {
 
         }while(select != null && !list.isEmpty());
 
+        return selected;
+    }
+
+    public void showSelectedFigures(Set<Figure> selected) {
         String str = "";
 
         for (Figure selectedFigure : selected) {
@@ -81,8 +92,6 @@ public class CatalogUI extends AbstractUI {
         }
 
         System.out.println("Selected Figures:" + str);
-
-        return false;
     }
 
     public boolean showFigureCatalogByKeyword() {

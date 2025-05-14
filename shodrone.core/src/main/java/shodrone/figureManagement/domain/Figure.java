@@ -175,6 +175,9 @@ public class Figure implements AggregateRoot<Long> {
     }
 
 
+    public void decommission() {
+        this.status = FigureStatus.DECOMMISSIONED;
+    }
 
     @Override
     public String toString() {
