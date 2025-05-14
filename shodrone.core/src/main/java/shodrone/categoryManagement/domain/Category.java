@@ -4,12 +4,15 @@ import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
+import shodrone.common.domain.Address;
+import shodrone.userManagement.domain.ShodroneUser;
 
 import java.util.Calendar;
 
 @Entity
 @Table(
-        name = "T_CATEGORY"
+        name = "T_CATEGORY",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"name"})
 )
 public class Category implements AggregateRoot<Long> {
     /**
@@ -23,6 +26,7 @@ public class Category implements AggregateRoot<Long> {
      * The name of the category. Cannot be null.
      */
     @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "name", nullable = false))
     private CategoryName name;
 
     /**
@@ -44,6 +48,12 @@ public class Category implements AggregateRoot<Long> {
     private Calendar alterationDate;
 
     /**
+     * Identifies the Show Designer who creates the Figure.
+     */
+    @ManyToOne
+    private ShodroneUser showDesigner;
+
+    /**
      * Constructs a new {@code Category} with the provided details.
      *
      * @param name       the category's name
@@ -63,35 +73,71 @@ public class Category implements AggregateRoot<Long> {
         // For ORM only
     }
 
-    public Category editName(CategoryName newName) {
+    public void editName(CategoryName newName) {
         this.name = newName;
-        return this;
     }
 
-    public Category editDescription(CategoryDescription newDescription) {
+    public void editDescription(CategoryDescription newDescription) {
         this.description = newDescription;
-        return this;
     }
 
-    public Category edit(CategoryName newName, CategoryDescription newDescription) {
-        this.name = newName;
-        this.description = newDescription;
-        return this;
-    }
-
-    public String toggleStatus(Calendar alterationDate) {
+    public void toggleStatus(Calendar alterationDate) {
         this.alterationDate = alterationDate;
         if(this.status.isActive()) {
             this.status = CategoryStatus.INACTIVE;
         } else {
             this.status = CategoryStatus.ACTIVE;
         }
-        return status.getDescription();
+    }
+
+    /**
+     * Retrieves the name of this Category.
+     *
+     * @return the {@link Address} instance
+     */
+    public CategoryName name() {
+        return this.name;
+    }
+
+    /**
+     * Retrieves the description of this Category.
+     *
+     * @return the {@link CategoryDescription} instance
+     */
+    public CategoryDescription description() {
+        return this.description;
+    }
+
+    /**
+     * Retrieves the status of this Category.
+     *
+     * @return the {@link CategoryStatus} instance
+     */
+    public CategoryStatus status() {
+        return this.status;
+    }
+
+    /**
+     * Retrieves the creation date of this Category.
+     *
+     * @return the {@link Calendar} instance
+     */
+    public Calendar creationDate() {
+        return this.creationDate;
+    }
+
+    /**
+     * Retrieves the status alteration date of this Category.
+     *
+     * @return the {@link Calendar} instance
+     */
+    public Calendar alterationDate() {
+        return this.alterationDate;
     }
 
     @Override
     public String toString() {
-        return name.toString() + "\n" + description.toString() + "\n" + status.toString();
+        return name.toString();
     }
 
     /**
