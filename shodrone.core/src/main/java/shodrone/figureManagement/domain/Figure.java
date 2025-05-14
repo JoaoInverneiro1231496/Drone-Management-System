@@ -102,15 +102,6 @@ public class Figure implements AggregateRoot<Long> {
     }
 
     /**
-     * Retrieves the code of this Figure.
-     *
-     * @return the long representation
-     */
-    public long code() {
-        return this.code;
-    }
-
-    /**
      * Retrieves the name of this Figure.
      *
      * @return the {@link FigureName} instance

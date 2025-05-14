@@ -25,7 +25,7 @@ public class FigureManagerService {
 
     @Autowired
     public FigureManagerService(final FigureBuilder figureBuilder, final FigureRepository figureRepository, final CustomerRepository customerRepository, final ShodroneUserRepository shodroneUserRepository) {
-        this.figureBuilder = new FigureBuilder();
+        this.figureBuilder = figureBuilder;
         this.figureRepository = figureRepository;
         this.customerRepository = customerRepository;
         this.shodroneUserRepository = shodroneUserRepository;
@@ -43,8 +43,6 @@ public class FigureManagerService {
     public Figure registerNewFigure(final String name, final String description, final String exclusivityStatus, final String endDate, final Set<String> keywords, Customer customer, SystemUser systemUser) {
         figureBuilder.withName(name).withDescription(description).withExclusivityStatus(exclusivityStatus, endDate).withKeywords(keywords).withCustomer(customer).withShodroneUser(getShodroneUser(systemUser));
         Figure newFigure = figureBuilder.build();
-
-        System.out.println("Figure created exclusivity status: " + newFigure.exclusivityStatus().toString());
 
         return this.figureRepository.save(newFigure);
     }
