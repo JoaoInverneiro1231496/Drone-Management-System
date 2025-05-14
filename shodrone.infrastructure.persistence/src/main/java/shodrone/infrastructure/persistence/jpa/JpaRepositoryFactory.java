@@ -99,15 +99,11 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	}
 
 	@Override
-	public CategoryRepository categories(TransactionalContext autoTx) {
-		//NOT IMPLEMENTED YET
-		return null;
-	}
+	public CategoryRepository categories(TransactionalContext autoTx) {return new JpaCategoryRepository(autoTx);}
 
 	@Override
 	public CategoryRepository categories() {
-		//NOT IMPLEMENTED YET
-		return null;
+		return new JpaCategoryRepository(Application.settings().persistenceUnitName());
 	}
 
 	@Override
@@ -126,13 +122,5 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	public EventRecordRepository eventRecord() {
 		return new JpaAutoTxEventRecordRepository(Application.settings().persistenceUnitName(),
 				Application.settings().extendedPersistenceProperties());
-	}
-
-	@Override
-	public CategoryRepository categories(TransactionalContext autoTx) {return new JpaCategoryRepository(autoTx);}
-
-	@Override
-	public CategoryRepository categories() {
-		return new JpaCategoryRepository(Application.settings().persistenceUnitName());
 	}
 }

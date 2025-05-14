@@ -85,28 +85,16 @@ public class InMemoryRepositoryFactory implements RepositoryFactory {
 	}
 
 	@Override
-	public CategoryRepository categories(TransactionalContext autoTx) {
-		//NOT IMPLEMENTED YET
-		return null;
-	}
+	public CategoryRepository categories(TransactionalContext autoTx) {return new InMemoryCategoryRepository();}
 
 	@Override
-	public CategoryRepository categories() {
-		//NOT IMPLEMENTED YET
-		return null;
-	}
+	public CategoryRepository categories() {return categories(null);}
 
 	@Override
 	public TransactionalContext newTransactionalContext() {
 		// In memory does not support transactions
 		return null;
 	}
-
-	@Override
-	public CategoryRepository categories(TransactionalContext autoTx) {return new InMemoryCategoryRepository();}
-
-	@Override
-	public CategoryRepository categories() {return categories(null);}
 
 	@Override
 	public EventConsumptionRepository eventConsumption() {
