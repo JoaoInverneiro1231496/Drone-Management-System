@@ -18,7 +18,7 @@ public class CategoryPrinter implements Visitor<Category> {
      */
     @Override
     public void visit(Category visitee) {
-        System.out.printf("%-30s%-25s%-12s",
+        System.out.printf("%-30s%-40s%-12s",
                 visitee.name(),
                 visitee.description(),
                 visitee.status());

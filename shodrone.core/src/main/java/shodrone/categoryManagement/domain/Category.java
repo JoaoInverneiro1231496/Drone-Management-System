@@ -36,7 +36,7 @@ public class Category implements AggregateRoot<Long> {
     private CategoryDescription description;
 
     /**
-     * The current status of the figure (ACTIVE/INACTIVE).
+     * The current status of the category (ACTIVE/INACTIVE).
      */
     @Enumerated(EnumType.STRING)
     private CategoryStatus status;
@@ -48,7 +48,7 @@ public class Category implements AggregateRoot<Long> {
     private Calendar alterationDate;
 
     /**
-     * Identifies the Show Designer who creates the Figure.
+     * Identifies the Show Designer who creates the Category.
      */
     @ManyToOne
     private ShodroneUser showDesigner;
@@ -61,7 +61,7 @@ public class Category implements AggregateRoot<Long> {
      * @param creationDate    the category's creation date
      * @throws IllegalArgumentException if any parameter is null
      */
-    protected Category(CategoryName name, CategoryDescription description, Calendar creationDate) {
+    public Category(CategoryName name, CategoryDescription description, Calendar creationDate) {
         Preconditions.noneNull(name, creationDate);
         this.name = name;
         this.description = description;
@@ -74,14 +74,17 @@ public class Category implements AggregateRoot<Long> {
     }
 
     public void editName(CategoryName newName) {
+        Preconditions.noneNull(newName);
         this.name = newName;
     }
 
     public void editDescription(CategoryDescription newDescription) {
+        Preconditions.noneNull(newDescription);
         this.description = newDescription;
     }
 
     public void toggleStatus(Calendar alterationDate) {
+        Preconditions.noneNull(alterationDate);
         this.alterationDate = alterationDate;
         if(this.status.isActive()) {
             this.status = CategoryStatus.INACTIVE;
