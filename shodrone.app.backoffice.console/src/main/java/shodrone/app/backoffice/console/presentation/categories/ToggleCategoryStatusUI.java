@@ -18,7 +18,8 @@ public class ToggleCategoryStatusUI extends AbstractUI {
     @Override
     protected boolean doShow() {
         //Displays selectable list of Categories
-        Category selectedCategory = displayCategories();
+        Category selectedCategory;
+        if((selectedCategory = displayCategories()) == null) return false;
 
         //Shows the Category's data
         System.out.println("\nCategory details:");
@@ -50,8 +51,8 @@ public class ToggleCategoryStatusUI extends AbstractUI {
             selectWidget.show();
             selected = selectWidget.selectedElement();
 
-            if(selected == null) System.out.println("Please select a category.");
-        }while(selected == null);
+            if(selected == null && selectWidget.selectedOption() != 0) System.out.println("Please select a category.");
+        }while(selected == null && selectWidget.selectedOption() != 0);
 
         return selected;
     }

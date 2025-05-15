@@ -26,7 +26,7 @@ public class Category implements AggregateRoot<Long> {
      * The name of the category. Cannot be null.
      */
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "name", nullable = false))
+    @AttributeOverride(name = "value", column = @Column(name = "name", nullable = false, unique = true))
     private CategoryName name;
 
     /**
@@ -62,7 +62,7 @@ public class Category implements AggregateRoot<Long> {
      * @throws IllegalArgumentException if any parameter is null
      */
     public Category(CategoryName name, CategoryDescription description, Calendar creationDate) {
-        Preconditions.noneNull(name, creationDate);
+        Preconditions.noneNull(name, description, creationDate);
         this.name = name;
         this.description = description;
         this.status = CategoryStatus.ACTIVE;
@@ -151,6 +151,14 @@ public class Category implements AggregateRoot<Long> {
      */
     @Override
     public boolean sameAs(Object other) {
+        if(this.id == null) {
+            if (other == null || getClass() != other.getClass()) {
+                return false;
+            }
+
+            Category otherCategory = (Category) other;
+            return this.name.equals(otherCategory.name);
+        }
         return DomainEntities.areEqual(this, other);
     }
 

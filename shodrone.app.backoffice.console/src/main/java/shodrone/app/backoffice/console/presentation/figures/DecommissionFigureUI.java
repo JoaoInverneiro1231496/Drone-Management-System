@@ -3,9 +3,11 @@ package shodrone.app.backoffice.console.presentation.figures;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 
+import shodrone.figureManagement.application.CatalogController;
 import shodrone.figureManagement.application.DecommissionFigureController;
 import shodrone.figureManagement.domain.Figure;
 
+import java.util.List;
 import java.util.Set;
 
 public class DecommissionFigureUI extends AbstractUI {
@@ -16,8 +18,11 @@ public class DecommissionFigureUI extends AbstractUI {
 
     @Override
     protected boolean doShow() {
+        CatalogController catalogController = new CatalogController();
 
-        Set<Figure> figures = catalogUI.selectFromFigureCatalog("\nFigures to Decommission:\n");
+        List<Figure> list =  catalogController.getPublicCatalog();
+
+        Set<Figure> figures = catalogUI.selectFromFigureCatalog(list);
 
         catalogUI.showSelectedFigures(figures);
 
