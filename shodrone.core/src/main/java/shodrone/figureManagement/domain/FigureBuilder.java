@@ -3,7 +3,6 @@ package shodrone.figureManagement.domain;
 import eapli.framework.domain.model.DomainFactory;
 import eapli.framework.validations.Preconditions;
 import shodrone.customerManagement.domain.Customer;
-import shodrone.showRequestManagement.domain.ShowRequestBuilder;
 import shodrone.userManagement.domain.ShodroneUser;
 
 import java.util.Calendar;
@@ -118,6 +117,7 @@ public class FigureBuilder implements DomainFactory<Figure> {
      * @return the current builder instance
      */
     public FigureBuilder withShodroneUser(ShodroneUser shodroneUser) {
+        Preconditions.nonNull(shodroneUser);
         this.showDesigner = shodroneUser;
         return this;
     }

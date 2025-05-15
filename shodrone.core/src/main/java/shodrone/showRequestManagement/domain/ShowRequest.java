@@ -147,6 +147,14 @@ public class ShowRequest implements AggregateRoot<Long> {
 
     public ShowRequestHistory getHistory() {return this.historyList.get(historyList.size() - 1);}
 
+    public List<ShowRequestHistory> getHistoryList() {return historyList;}
+
+    public ShowDroneQtd getDroneQtd() {return droneQtd;}
+
+    public ShowRequestDescriptionFile getDescriptionFile() {return descriptionFile;}
+
+    public ShodroneUser getShodroneUser() {return shodroneUser;}
+
     public void changeDate(ShowDate newDate) {
         if(this.status == ShowRequestStatus.ACCEPTED) {
             throw new IllegalArgumentException("Show Request already accepted");
@@ -189,6 +197,10 @@ public class ShowRequest implements AggregateRoot<Long> {
 
     public void addHistoryEntry(String message) {
         historyList.add(ShowRequestHistory.edited(message));
+    }
+
+    public void changeStatusToAccepted() {
+        this.status = ShowRequestStatus.ACCEPTED;
     }
 
     /**

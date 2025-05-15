@@ -36,7 +36,9 @@ public class ShowPlace implements ValueObject {
      * @throws NullPointerException if any argument is null
      */
     protected ShowPlace(Address address, int height) {
-        Preconditions.nonNull(height, "Height cannot be null");
+        if (height <= 0) {
+            throw new IllegalArgumentException("Height must be greater than 0");
+        }
         Preconditions.nonNull(address, "Address cannot be null");
 
         this.address = address;

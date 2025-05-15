@@ -121,6 +121,14 @@ public class ShowDate implements ValueObject {
         return date.format(DATE_FORMATTER) + " " + time.format(TIME_FORMATTER);
     }
 
+    public String dateToString() {
+        return date.format(DATE_FORMATTER);
+    }
+
+    public String timeToString() {
+        return time.format(TIME_FORMATTER);
+    }
+
     /**
      * Checks equality based on date and time values.
      *

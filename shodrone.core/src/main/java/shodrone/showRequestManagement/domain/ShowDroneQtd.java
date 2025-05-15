@@ -33,7 +33,9 @@ public class ShowDroneQtd implements ValueObject {
      * @throws NullPointerException if the quantity is null
      */
     protected ShowDroneQtd(int quantity) {
-        Preconditions.noneNull(quantity, "The quantity of drones cannot be null");
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("The quantity of drones must be greater than 0");
+        }
 
         this.quantity = quantity;
     }
