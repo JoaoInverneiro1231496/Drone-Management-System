@@ -4,6 +4,7 @@ import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.figureManagement.domain.Figure;
@@ -25,7 +26,7 @@ public class FigureManagerService {
 
     @Autowired
     public FigureManagerService(final FigureBuilder figureBuilder, final FigureRepository figureRepository, final CustomerRepository customerRepository, final ShodroneUserRepository shodroneUserRepository) {
-        this.figureBuilder = new FigureBuilder();
+        this.figureBuilder = figureBuilder;
         this.figureRepository = figureRepository;
         this.customerRepository = customerRepository;
         this.shodroneUserRepository = shodroneUserRepository;
@@ -40,11 +41,9 @@ public class FigureManagerService {
     }
 
     @Transactional
-    public Figure registerNewFigure(final String name, final String description, final String exclusivityStatus, final String endDate, final Set<String> keywords, Customer customer, SystemUser systemUser) {
-        figureBuilder.withName(name).withDescription(description).withExclusivityStatus(exclusivityStatus, endDate).withKeywords(keywords).withCustomer(customer).withShodroneUser(getShodroneUser(systemUser));
+    public Figure registerNewFigure(final String name, final String description, final String exclusivityStatus, final String endDate, final Set<String> keywords, Set<Category> categories, Customer customer, SystemUser systemUser) {
+        figureBuilder.withName(name).withDescription(description).withExclusivityStatus(exclusivityStatus, endDate).withKeywords(keywords).withCategories(categories).withCustomer(customer).withShodroneUser(getShodroneUser(systemUser));
         Figure newFigure = figureBuilder.build();
-
-        System.out.println("Figure created exclusivity status: " + newFigure.exclusivityStatus().toString());
 
         return this.figureRepository.save(newFigure);
     }

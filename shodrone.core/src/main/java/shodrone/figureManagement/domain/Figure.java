@@ -4,6 +4,7 @@ import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
+import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.userManagement.domain.ShodroneUser;
 
@@ -59,6 +60,16 @@ public class Figure implements AggregateRoot<Long> {
     @JoinColumn(name = "figure_code", nullable = false)
     private Set<FigureKeyword> keywords = new HashSet<>();
 
+
+    /**
+     * The set of categories associated to the figure.
+     * <p>
+     * Mapped by the {@code Figure} field in the {@link Category} entity.
+     */
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "category_id")
+    private Set<Category> categories = new HashSet<>();
+
     /**
      * Identifies the customer associated with the show request.
      */
@@ -82,7 +93,7 @@ public class Figure implements AggregateRoot<Long> {
      * @param keywords the figure's keywords
      * @throws IllegalArgumentException if any parameter is null
      */
-    protected Figure(FigureName name, FigureDescription description, FigureExclusivityStatus exclusivityStatus, Set<FigureKeyword> keywords, Customer customer, ShodroneUser showDesigner) {
+    protected Figure(FigureName name, FigureDescription description, FigureExclusivityStatus exclusivityStatus, Set<FigureKeyword> keywords, Set<Category> categories, Customer customer, ShodroneUser showDesigner) {
         Preconditions.noneNull(name, description, exclusivityStatus, keywords, showDesigner);
         // costumer can be null so a show designer can create a figure without being
         // specifically asked by a costumer
@@ -91,6 +102,7 @@ public class Figure implements AggregateRoot<Long> {
         this.description = description;
         this.exclusivityStatus = exclusivityStatus;
         this.keywords = keywords;
+        this.categories = categories;
         this.customer = customer;
         this.showDesigner = showDesigner;
 
@@ -99,15 +111,6 @@ public class Figure implements AggregateRoot<Long> {
 
     protected Figure() {
         // For ORM only
-    }
-
-    /**
-     * Retrieves the code of this Figure.
-     *
-     * @return the long representation
-     */
-    public long code() {
-        return this.code;
     }
 
     /**
@@ -154,6 +157,15 @@ public class Figure implements AggregateRoot<Long> {
      */
     public Set<FigureKeyword> keywords() {
         return Set.copyOf(this.keywords);
+    }
+
+    /**
+     * Retrieves the categories of this Figure.
+     *
+     * @return the set of Category
+     */
+    public Set<Category> categories() {
+        return Set.copyOf(this.categories);
     }
 
     /**

@@ -20,7 +20,7 @@ public class FigurePrinter implements Visitor<Figure> {
     @Override
     public void visit(Figure visitee) {
         System.out.printf("%-20s%-25s%-40s",
-                visitee.code(),
+                visitee.identity(),
                 visitee.name(),
                 visitee.description());
     }

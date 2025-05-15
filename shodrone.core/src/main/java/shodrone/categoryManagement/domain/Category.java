@@ -26,7 +26,7 @@ public class Category implements AggregateRoot<Long> {
      * The name of the category. Cannot be null.
      */
     @Embedded
-    @AttributeOverride(name = "value", column = @Column(name = "name", nullable = false))
+    @AttributeOverride(name = "value", column = @Column(name = "name", nullable = false, unique = true))
     private CategoryName name;
 
     /**
@@ -36,7 +36,7 @@ public class Category implements AggregateRoot<Long> {
     private CategoryDescription description;
 
     /**
-     * The current status of the figure (ACTIVE/INACTIVE).
+     * The current status of the category (ACTIVE/INACTIVE).
      */
     @Enumerated(EnumType.STRING)
     private CategoryStatus status;
@@ -48,7 +48,7 @@ public class Category implements AggregateRoot<Long> {
     private Calendar alterationDate;
 
     /**
-     * Identifies the Show Designer who creates the Figure.
+     * Identifies the Show Designer who creates the Category.
      */
     @ManyToOne
     private ShodroneUser showDesigner;
@@ -61,8 +61,8 @@ public class Category implements AggregateRoot<Long> {
      * @param creationDate    the category's creation date
      * @throws IllegalArgumentException if any parameter is null
      */
-    protected Category(CategoryName name, CategoryDescription description, Calendar creationDate) {
-        Preconditions.noneNull(name, creationDate);
+    public Category(CategoryName name, CategoryDescription description, Calendar creationDate) {
+        Preconditions.noneNull(name, description, creationDate);
         this.name = name;
         this.description = description;
         this.status = CategoryStatus.ACTIVE;
@@ -74,14 +74,17 @@ public class Category implements AggregateRoot<Long> {
     }
 
     public void editName(CategoryName newName) {
+        Preconditions.noneNull(newName);
         this.name = newName;
     }
 
     public void editDescription(CategoryDescription newDescription) {
+        Preconditions.noneNull(newDescription);
         this.description = newDescription;
     }
 
     public void toggleStatus(Calendar alterationDate) {
+        Preconditions.noneNull(alterationDate);
         this.alterationDate = alterationDate;
         if(this.status.isActive()) {
             this.status = CategoryStatus.INACTIVE;
@@ -148,6 +151,14 @@ public class Category implements AggregateRoot<Long> {
      */
     @Override
     public boolean sameAs(Object other) {
+        if(this.id == null) {
+            if (other == null || getClass() != other.getClass()) {
+                return false;
+            }
+
+            Category otherCategory = (Category) other;
+            return this.name.equals(otherCategory.name);
+        }
         return DomainEntities.areEqual(this, other);
     }
 

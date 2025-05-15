@@ -4,6 +4,7 @@ import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.application.UserManagementService;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
+import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.figureManagement.domain.FigureBuilder;
@@ -56,13 +57,13 @@ public class RegisterFigureController {
      * @return {@code true} if the figure was successfully created and registered, {@code false} otherwise
      */
 
-    public boolean registerFigure(final String name, final String description, final String exclusivityStatus, final String endDate, final Set<String> keywords, Customer customer, SystemUser systemUser) {
+    public boolean registerFigure(final String name, final String description, final String exclusivityStatus, final String endDate, final Set<String> keywords, Set<Category> categories, Customer customer, SystemUser systemUser) {
         // Ensure the user performing the action has the proper privileges
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.SHOW_DESIGNER);
 
         try{
             // Register the figure
-            figureSvc.registerNewFigure(name, description, exclusivityStatus, endDate, keywords, customer, systemUser);
+            figureSvc.registerNewFigure(name, description, exclusivityStatus, endDate, keywords, categories, customer, systemUser);
             return true;
         }catch (IllegalArgumentException e){
             return false;

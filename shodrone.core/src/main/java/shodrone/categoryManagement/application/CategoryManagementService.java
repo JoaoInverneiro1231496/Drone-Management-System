@@ -4,6 +4,7 @@ import eapli.framework.time.util.CurrentTimeCalendars;
 import shodrone.categoryManagement.domain.*;
 import shodrone.categoryManagement.repositories.CategoryRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -35,7 +36,8 @@ public class CategoryManagementService {
         if(name != null) {
             CategoryName categoryName = CategoryName.valueOf(name);
             category.editName(categoryName);
-        } else if(description != null) {
+        }
+        if(description != null) {
             CategoryDescription categoryDescription = CategoryDescription.valueOf(description);
             category.editDescription(categoryDescription);
         }
@@ -49,5 +51,17 @@ public class CategoryManagementService {
     public Category toggleCategoryStatus(Category category) {
         category.toggleStatus(CurrentTimeCalendars.now());
         return categoryRepository.save(category);
+    }
+
+    public List<Category> getActiveCategoryCatalogue() {
+        List<Category> filteredCategories = new ArrayList<>();
+
+        for (Category category : categoryRepository.findAll()) {
+            if (category.status() == CategoryStatus.ACTIVE) {
+                filteredCategories.add(category);
+            }
+        }
+
+        return filteredCategories;
     }
 }

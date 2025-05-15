@@ -92,6 +92,16 @@ public class FigureExclusivityStatus implements ValueObject {
         return new FigureExclusivityStatus(startDate, endDate);
     }
 
+
+
+    public Calendar startDate(){
+        return startDate;
+    }
+
+    public Calendar endDate(){
+        return endDate;
+    }
+
     /**
      * Returns if its public or private as a string.
      *

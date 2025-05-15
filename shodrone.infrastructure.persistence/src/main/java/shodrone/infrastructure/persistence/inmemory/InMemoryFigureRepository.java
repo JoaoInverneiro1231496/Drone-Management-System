@@ -1,9 +1,12 @@
 package shodrone.infrastructure.persistence.inmemory;
 
 import eapli.framework.infrastructure.repositories.impl.inmemory.InMemoryDomainRepository;
+import shodrone.categoryManagement.domain.Category;
 import shodrone.figureManagement.domain.Figure;
+import shodrone.figureManagement.domain.FigureKeyword;
 import shodrone.figureManagement.repositories.FigureRepository;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 public class InMemoryFigureRepository extends InMemoryDomainRepository<Figure, Long> implements FigureRepository {
@@ -18,12 +21,56 @@ public class InMemoryFigureRepository extends InMemoryDomainRepository<Figure, L
         List<Figure> filteredFigures = new ArrayList<>();
 
         for (Figure figure : figures) {
-            System.out.println(figure.toString() + " " + figure.exclusivityStatus() + " " + figure.status());
             if(figure.exclusivityStatus().isPublic() && figure.status().isActive()) {
                 filteredFigures.add(figure);
             }
         }
 
         return filteredFigures;
+    }
+
+    @Override
+    public List<Figure> publicAndActiveCatalogWithKeyword(String givenKeyword) {
+        List<Figure> figures = (List<Figure>) findAll();
+        List<Figure> filteredFigures = new ArrayList<>();
+        String normalizedInput = normalize(givenKeyword);
+
+        for (Figure figure : figures) {
+            if (figure.exclusivityStatus().isPublic() && figure.status().isActive()) {
+                for (FigureKeyword figureKeyword : figure.keywords()) {
+                    String normalizedKeyword = normalize(figureKeyword.toString());
+                    if (normalizedKeyword.contains(normalizedInput)) {
+                        filteredFigures.add(figure);
+                        break;
+                    }
+                }
+            }
+        }
+
+        return filteredFigures;
+    }
+
+    @Override
+    public List<Figure> publicAndActiveCatalogWithCategory(Category category) {
+        List<Figure> figures = (List<Figure>) findAll();
+        List<Figure> filteredFigures = new ArrayList<>();
+
+        for (Figure figure : figures) {
+            if (figure.exclusivityStatus().isPublic() && figure.status().isActive()) {
+                for (Category figureCategory : figure.categories()) {
+                    if (figureCategory.sameAs(category)) {
+                        filteredFigures.add(figure);
+                        break;
+                    }
+                }
+            }
+        }
+
+        return filteredFigures;
+    }
+
+    private String normalize(String input) {
+        String normalized = Normalizer.normalize(input.toLowerCase(), Normalizer.Form.NFD);
+        return normalized.replaceAll("\\p{M}", "");
     }
 }

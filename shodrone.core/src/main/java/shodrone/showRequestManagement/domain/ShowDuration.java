@@ -33,7 +33,6 @@ public class ShowDuration implements ValueObject {
      * @throws IllegalArgumentException if {@code minutes} is not between 1 and 59 (inclusive)
      */
     protected ShowDuration(int minutes) {
-        Preconditions.nonNull(minutes, "The duration cannot be null");
         validateDuration(minutes);
         this.minute = minutes;
     }
@@ -69,7 +68,7 @@ public class ShowDuration implements ValueObject {
      * @return a string in the format "Xminutes"
      */
     @Override
-    public String toString() {return minute + "minutes";}
+    public String toString() {return minute + " minutes";}
 
     /**
      * Checks whether another object is equal to this {@code ShowDuration}.

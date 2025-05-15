@@ -28,6 +28,7 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
      * @return the current builder instance
      */
     public ShowRequestBuilder withCustomer(Customer customer) {
+        Preconditions.nonNull(customer);
         this.customer = customer;
         return this;
     }
@@ -39,6 +40,7 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
      * @return the current builder instance
      */
     public ShowRequestBuilder withPlace(ShowPlace place) {
+        Preconditions.nonNull(place);
         this.place = place;
         return this;
     }
@@ -62,6 +64,7 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
      * @return the current builder instance
      */
     public ShowRequestBuilder withDuration(ShowDuration duration) {
+        Preconditions.nonNull(duration);
         this.duration = duration;
         return this;
     }
@@ -84,6 +87,7 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
      * @return the current builder instance
      */
     public ShowRequestBuilder withDate(ShowDate date) {
+        Preconditions.nonNull(date);
         this.date = date;
         return this;
     }
@@ -107,6 +111,7 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
      * @return the current builder instance
      */
     public ShowRequestBuilder withDroneQtd(ShowDroneQtd droneQtd) {
+        Preconditions.nonNull(droneQtd);
         this.droneQtd = droneQtd;
         return this;
     }
@@ -129,6 +134,7 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
      * @return the current builder instance
      */
     public ShowRequestBuilder withDescriptionFile(ShowRequestDescriptionFile descriptionFile) {
+        Preconditions.nonNull(descriptionFile);
         this.descriptionFile = descriptionFile;
         return this;
     }
@@ -140,7 +146,7 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
      * @return the current builder instance
      */
     public ShowRequestBuilder withDescriptionFile(String descriptionFile) {
-        this.descriptionFile = ShowRequestDescriptionFile.ValueOf(descriptionFile);
+        this.descriptionFile = ShowRequestDescriptionFile.valueOf(descriptionFile);
         return this;
     }
 
@@ -151,11 +157,13 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
      * @return the current builder instance
      */
     public ShowRequestBuilder withCustomerMembership(CustomerMembership customerMembership) {
+        Preconditions.nonNull(customerMembership);
         this.customerMembership = customerMembership;
         return this;
     }
 
     public ShowRequestBuilder withShodroneUser(ShodroneUser shodroneUser) {
+        Preconditions.nonNull(shodroneUser);
         this.shodroneUser = shodroneUser;
         return this;
     }

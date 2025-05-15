@@ -4,6 +4,11 @@ import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.Embeddable;
 
+/**
+ * Represents the name of a category.
+ * <p>
+ * This value object is immutable and validated to ensure it is non-null and non-empty.
+ */
 @Embeddable
 public class CategoryName implements ValueObject {
 

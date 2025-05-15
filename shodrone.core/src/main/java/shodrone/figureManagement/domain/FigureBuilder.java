@@ -2,8 +2,8 @@ package shodrone.figureManagement.domain;
 
 import eapli.framework.domain.model.DomainFactory;
 import eapli.framework.validations.Preconditions;
+import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.domain.Customer;
-import shodrone.showRequestManagement.domain.ShowRequestBuilder;
 import shodrone.userManagement.domain.ShodroneUser;
 
 import java.util.Calendar;
@@ -14,6 +14,7 @@ public class FigureBuilder implements DomainFactory<Figure> {
     private FigureName name;
     private FigureDescription description;
     private Set<FigureKeyword> keywords = new HashSet<>();
+    private Set<Category> categories = new HashSet<>();
     private FigureExclusivityStatus exclusivityStatus;
     private Customer customer;
     private ShodroneUser showDesigner;
@@ -31,6 +32,18 @@ public class FigureBuilder implements DomainFactory<Figure> {
         for (String keyword: keywords){
             this.keywords.add(new FigureKeyword(keyword));
         }
+        return this;
+    }
+
+    /**
+     * Adds a set of categories related to the figure.
+     *
+     * @param categories the set of categories
+     * @return the current {@code FigureBuilder} instance
+     */
+    public FigureBuilder withCategories(Set<Category> categories) {
+        Preconditions.nonNull(categories);
+        this.categories.addAll(categories);
         return this;
     }
 
@@ -118,9 +131,12 @@ public class FigureBuilder implements DomainFactory<Figure> {
      * @return the current builder instance
      */
     public FigureBuilder withShodroneUser(ShodroneUser shodroneUser) {
+        Preconditions.nonNull(shodroneUser);
         this.showDesigner = shodroneUser;
         return this;
     }
+
+
 
     /**
      * Builds a {@link Figure} instance using the provided builder fields.
@@ -129,6 +145,6 @@ public class FigureBuilder implements DomainFactory<Figure> {
      */
     @Override
     public Figure build() {
-        return new Figure(this.name, this.description, this.exclusivityStatus, this.keywords, this.customer, this.showDesigner);
+        return new Figure(this.name, this.description, this.exclusivityStatus, this.keywords, this.categories, this.customer, this.showDesigner);
     }
 }
