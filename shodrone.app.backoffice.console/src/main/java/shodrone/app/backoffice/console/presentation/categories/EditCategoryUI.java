@@ -6,6 +6,7 @@ import eapli.framework.presentation.console.SelectWidget;
 import shodrone.categoryManagement.application.CategoryPrinter;
 import shodrone.categoryManagement.application.EditCategoryController;
 import shodrone.categoryManagement.domain.Category;
+import shodrone.common.UI.FieldEditMenu;
 
 public class EditCategoryUI extends AbstractUI {
 
@@ -22,17 +23,18 @@ public class EditCategoryUI extends AbstractUI {
         String description = null;
 
         //Displays selectable list of Categories
-        Category selectedCategory = displayCategories();
+        final Category selectedCategory;
+        if((selectedCategory = displayCategories()) == null) return false;
+
+        FieldEditMenu editMenu = new FieldEditMenu(0);
+        editMenu.addOption(1, "Name");
+        editMenu.addOption(2, "Description");
+        editMenu.addOption(0, "Finish");
 
         boolean editing = true;
         while (editing) {
-            System.out.println("\n--- Select the field to edit ---");
-            System.out.println("1. Name");
-            System.out.println("2. Description");
-            System.out.println("0. Finish");
 
-            System.out.println("Option: ");
-            final int option = Console.readOption(1, 5, 0);
+            final int option = editMenu.showAndChooseOption();
 
             switch (option) {
                 case 1:
@@ -88,8 +90,8 @@ public class EditCategoryUI extends AbstractUI {
             selectWidget.show();
             selected = selectWidget.selectedElement();
 
-            if(selected == null) System.out.println("Please select a category.");
-        }while(selected == null);
+            if(selected == null && selectWidget.selectedOption() != 0) System.out.println("Please select a category.");
+        }while(selected == null && selectWidget.selectedOption() != 0);
 
         return selected;
     }

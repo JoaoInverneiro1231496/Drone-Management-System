@@ -35,7 +35,8 @@ public class CategoryManagementService {
         if(name != null) {
             CategoryName categoryName = CategoryName.valueOf(name);
             category.editName(categoryName);
-        } else if(description != null) {
+        }
+        if(description != null) {
             CategoryDescription categoryDescription = CategoryDescription.valueOf(description);
             category.editDescription(categoryDescription);
         }
