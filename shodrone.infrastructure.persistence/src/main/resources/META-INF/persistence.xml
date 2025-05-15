@@ -34,7 +34,7 @@
 			<!--<property name="hibernate.format_sql" value="true"/>-->
 
 			<property name="hibernate.hbm2ddl.auto" value="validate"/>		<!-- Use to validate the tables in the database with the ones in jpa -->
-<!--			<property name="hibernate.hbm2ddl.auto" value="create"/>  &lt;!&ndash; Use when creating the tables for the first time &ndash;&gt;-->
+			<!--<property name="hibernate.hbm2ddl.auto" value="create"/>-->  <!-- Use when creating the tables for the first time &ndash;&gt;-->
 
 			<!-- <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/> -->
 			<!-- <property name="eclipselink.logging.level" value="FINE"/> -->
