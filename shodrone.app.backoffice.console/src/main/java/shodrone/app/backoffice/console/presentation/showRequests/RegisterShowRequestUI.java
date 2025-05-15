@@ -102,7 +102,7 @@ public class RegisterShowRequestUI extends AbstractUI {
      * @param descriptionFile  the description file name
      */
     private void showShowRequestData(Customer customer, String address, int height, int duration, String date, String time, int droneQuantity, String descriptionFile){
-        System.out.println("Customer: " + customer.toString());
+        System.out.println("Customer: " + customer.name().toString());
         System.out.println("Address: " + address);
         System.out.println("Height: " + height);
         System.out.println("Duration: " + duration);

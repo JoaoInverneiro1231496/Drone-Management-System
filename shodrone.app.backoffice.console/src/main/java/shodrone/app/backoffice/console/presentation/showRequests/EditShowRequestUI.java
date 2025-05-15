@@ -5,6 +5,7 @@ import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.ListWidget;
 import eapli.framework.presentation.console.SelectWidget;
+import shodrone.common.UI.FieldEditMenu;
 import shodrone.customerManagement.application.CustomerPrinter;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.showRequestManagement.application.EditShowRequestController;
@@ -32,19 +33,19 @@ public class EditShowRequestUI extends AbstractUI {
 
         final ShowRequest showRequest = showRequestSelect(customer);
 
-
+        FieldEditMenu editMenu = new FieldEditMenu(0);
+        editMenu.addOption(1, "Place (address and height");
+        editMenu.addOption(2, "Duration");
+        editMenu.addOption(3, "Date and Time");
+        editMenu.addOption(4, "Drone Quantity");
+        editMenu.addOption(5, "Description File");
+        editMenu.addOption(0, "Done editing");
         boolean editing = true;
-        while (editing) {
-            System.out.println("\n--- Choose the field to edit ---");
-            System.out.println("1. Place (address and height)");
-            System.out.println("2. Duration");
-            System.out.println("3. Date and Time");
-            System.out.println("4. Drone Quantity");
-            System.out.println("5. Description File");
-            System.out.println("0. Done editing");
 
-            System.out.println("Option: ");
-            final int option = Console.readOption(1, 5, 0);
+        while (editing) {
+
+
+            final int option = editMenu.showAndChooseOption();
 
             switch (option) {
                 case 1:
