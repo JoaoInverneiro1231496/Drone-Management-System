@@ -85,7 +85,7 @@ public class ShowRequest implements AggregateRoot<Long> {
     @Enumerated(EnumType.STRING)
     private CustomerMembership customerMembership;
 
-    @OneToOne(cascade = CascadeType.ALL)
+    @ManyToOne
     private ShodroneUser shodroneUser;
 
     @ElementCollection
