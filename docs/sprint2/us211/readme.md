@@ -60,6 +60,14 @@ Password strength rules were defined by the team to strike a balance between sec
 
 ### 4.3. Applied Patterns
 
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
+- Factory
+
 ### 4.4. Acceptance Tests
 
 **Test 1:** Verifies that a `ShodroneUser` is correctly created with a valid `SystemUser` and `PhoneNumber`, and that its internal fields are properly assigned.
