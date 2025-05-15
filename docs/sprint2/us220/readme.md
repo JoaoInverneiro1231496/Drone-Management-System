@@ -65,6 +65,15 @@ The team decided to allow the CRM Collaborator to select the customer type, eith
 
 ### 4.3. Applied Patterns
 
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
+- Factory
+- Builder
+
 ### 4.4. Acceptance Tests
 
 **Test 1:** Verifies that a `Customer` built with the `CustomerBuilder` including a representative is created successfully.
