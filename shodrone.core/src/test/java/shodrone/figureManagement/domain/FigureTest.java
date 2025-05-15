@@ -2,6 +2,9 @@ package shodrone.figureManagement.domain;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import shodrone.categoryManagement.domain.Category;
+import shodrone.categoryManagement.domain.CategoryDescription;
+import shodrone.categoryManagement.domain.CategoryName;
 import shodrone.common.domain.Address;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerMembership;
@@ -85,6 +88,7 @@ public class FigureTest {
     private FigureName name;
     private FigureDescription description;
     private Set<FigureKeyword> keywords = new HashSet<>();
+    private Set<Category> categories = new HashSet<>();
 
     private FigureExclusivityStatus exclusivityStatusPublic;
     private FigureExclusivityStatus exclusivityStatusPrivateLimit;
@@ -109,6 +113,8 @@ public class FigureTest {
         keywords.add(FigureKeyword.valueOf("KeyTest"));
         keywords.add(FigureKeyword.valueOf("WordTest"));
 
+        categories.add(new Category(CategoryName.valueOf("CategoryTest"), CategoryDescription.valueOf("Category Description"), Calendar.getInstance()));
+
         customer = getExampleCostumer();
         showDesigner = getExampleShowDesigner("showdesignerexample@shodrone.com", "+351987654321");
     }
@@ -131,11 +137,12 @@ public class FigureTest {
 
     @Test
     void figureShouldBeCreatedSuccessfullyWithoutCustomer() {
-        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, null, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, categories, null, showDesigner);
 
         assertEquals(name, figure.name());
         assertEquals(description, figure.description());
         assertEquals(exclusivityStatusPublic, figure.exclusivityStatus());
+        assertEquals(categories, figure.categories());
         assertEquals(keywords.size(), figure.keywords().size());
         assertEquals(FigureStatus.ACTIVE, figure.status());
         assertEquals(showDesigner, figure.showDesigner());
@@ -144,12 +151,13 @@ public class FigureTest {
 
     @Test
     void figureShouldBeCreatedSuccessfullyWithCustomer() {
-        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, categories, customer, showDesigner);
 
         assertEquals(name, figure.name());
         assertEquals(description, figure.description());
         assertEquals(exclusivityStatusPublic, figure.exclusivityStatus());
         assertEquals(keywords.size(), figure.keywords().size());
+        assertEquals(categories, figure.categories());
         assertEquals(FigureStatus.ACTIVE, figure.status());
         assertEquals(showDesigner, figure.showDesigner());
         assertEquals(customer, figure.customer());
@@ -157,12 +165,13 @@ public class FigureTest {
 
     @Test
     void figureShouldBeCreatedSuccessfullyWithCustomerAndPrivateLimitStatus() {
-        Figure figure = new Figure(name, description, exclusivityStatusPrivateLimit, keywords, customer, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPrivateLimit, keywords, categories, customer, showDesigner);
 
         assertEquals(name, figure.name());
         assertEquals(description, figure.description());
         assertEquals(exclusivityStatusPrivateLimit, figure.exclusivityStatus());
         assertEquals(keywords.size(), figure.keywords().size());
+        assertEquals(categories, figure.categories());
         assertEquals(FigureStatus.ACTIVE, figure.status());
         assertEquals(showDesigner, figure.showDesigner());
         assertEquals(customer, figure.customer());
@@ -170,12 +179,13 @@ public class FigureTest {
 
     @Test
     void figureShouldBeCreatedSuccessfullyWithCustomerAndPrivateLifetimeStatus() {
-        Figure figure = new Figure(name, description, exclusivityStatusPrivateLifetime, keywords, customer, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPrivateLifetime, keywords, categories, customer, showDesigner);
 
         assertEquals(name, figure.name());
         assertEquals(description, figure.description());
         assertEquals(exclusivityStatusPrivateLifetime, figure.exclusivityStatus());
         assertEquals(keywords.size(), figure.keywords().size());
+        assertEquals(categories, figure.categories());
         assertEquals(FigureStatus.ACTIVE, figure.status());
         assertEquals(showDesigner, figure.showDesigner());
         assertEquals(customer, figure.customer());
@@ -184,7 +194,7 @@ public class FigureTest {
     @Test
     void constructorShouldThrowIfNameIsNull() {
         try {
-            new Figure(null, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+            new Figure(null, description, exclusivityStatusPublic, keywords, categories, customer, showDesigner);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }
@@ -192,7 +202,7 @@ public class FigureTest {
     @Test
     void constructorShouldThrowIfDescriptionIsNull() {
         try {
-            new Figure(name, null, exclusivityStatusPublic, keywords, customer, showDesigner);
+            new Figure(name, null, exclusivityStatusPublic, keywords, categories, customer, showDesigner);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }
@@ -200,7 +210,7 @@ public class FigureTest {
     @Test
     void constructorShouldThrowIfExclusivityStatusIsNull() {
         try {
-            new Figure(name, description, null, keywords, customer, showDesigner);
+            new Figure(name, description, null, keywords, categories, customer, showDesigner);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }
@@ -208,7 +218,7 @@ public class FigureTest {
     @Test
     void constructorShouldThrowIfKeywordsIsNull() {
         try {
-            new Figure(name, description, exclusivityStatusPublic, null, customer, showDesigner);
+            new Figure(name, description, exclusivityStatusPublic, null, categories, customer, showDesigner);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }
@@ -216,14 +226,14 @@ public class FigureTest {
     @Test
     void constructorShouldThrowIfShowDesignerIsNull() {
         try {
-            new Figure(name, description, exclusivityStatusPublic, keywords, customer, null);
+            new Figure(name, description, exclusivityStatusPublic, keywords, categories, customer, null);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }
 
     @Test
     void decommissionShouldChangeStatus() {
-        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, categories, customer, showDesigner);
         figure.decommission();
 
         assertEquals(FigureStatus.DECOMMISSIONED, figure.status());
@@ -231,7 +241,7 @@ public class FigureTest {
 
     @Test
     void sameAsShouldReturnTrueForSameObject() {
-        Figure figure1 = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+        Figure figure1 = new Figure(name, description, exclusivityStatusPublic, keywords, categories, customer, showDesigner);
         Figure figure2 = figure1;
 
         assertTrue(figure1.sameAs(figure2));
@@ -239,7 +249,7 @@ public class FigureTest {
 
     @Test
     void toStringShouldReturnTheNameOfTheFigure() {
-        Figure figure1 = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+        Figure figure1 = new Figure(name, description, exclusivityStatusPublic, keywords, categories, customer, showDesigner);
         assertTrue(figure1.toString().equals(name.toString()));
     }
 

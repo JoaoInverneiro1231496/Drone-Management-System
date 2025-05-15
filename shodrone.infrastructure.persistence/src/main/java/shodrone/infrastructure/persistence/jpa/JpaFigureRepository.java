@@ -2,11 +2,14 @@ package shodrone.infrastructure.persistence.jpa;
 
 import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
+import shodrone.categoryManagement.domain.Category;
 import shodrone.figureManagement.domain.Figure;
+import shodrone.figureManagement.domain.FigureKeyword;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.Application;
 import shodrone.userManagement.domain.ShodroneUser;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -31,5 +34,50 @@ public class JpaFigureRepository extends JpaAutoTxRepository<Figure, Long, Long>
         }
 
         return filteredFigures;
+    }
+
+    @Override
+    public List<Figure> publicAndActiveCatalogWithKeyword(String givenKeyword) {
+        List<Figure> figures = (List<Figure>) findAll();
+        List<Figure> filteredFigures = new ArrayList<>();
+        String normalizedInput = normalize(givenKeyword);
+
+        for (Figure figure : figures) {
+            if (figure.exclusivityStatus().isPublic() && figure.status().isActive()) {
+                for (FigureKeyword figureKeyword : figure.keywords()) {
+                    String normalizedKeyword = normalize(figureKeyword.toString());
+                    if (normalizedKeyword.contains(normalizedInput)) {
+                        filteredFigures.add(figure);
+                        break;
+                    }
+                }
+            }
+        }
+
+        return filteredFigures;
+    }
+
+    @Override
+    public List<Figure> publicAndActiveCatalogWithCategory(Category category) {
+        List<Figure> figures = (List<Figure>) findAll();
+        List<Figure> filteredFigures = new ArrayList<>();
+
+        for (Figure figure : figures) {
+            if (figure.exclusivityStatus().isPublic() && figure.status().isActive()) {
+                for (Category figureCategory : figure.categories()) {
+                    if (figureCategory.sameAs(category)) {
+                        filteredFigures.add(figure);
+                        break;
+                    }
+                }
+            }
+        }
+
+        return filteredFigures;
+    }
+
+    private String normalize(String input) {
+        String normalized = Normalizer.normalize(input.toLowerCase(), Normalizer.Form.NFD);
+        return normalized.replaceAll("\\p{M}", "");
     }
 }

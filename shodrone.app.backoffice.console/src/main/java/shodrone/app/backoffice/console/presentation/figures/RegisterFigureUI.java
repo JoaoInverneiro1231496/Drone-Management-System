@@ -4,7 +4,9 @@ import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
+import shodrone.app.backoffice.console.presentation.categories.SelectCategoriesUI;
 import shodrone.app.common.console.util.InputValidation;
+import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.application.CustomerPrinter;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.figureManagement.application.RegisterFigureController;
@@ -16,6 +18,7 @@ import java.util.regex.Pattern;
 public class RegisterFigureUI extends AbstractUI {
 
     private final RegisterFigureController controller = new RegisterFigureController();
+    private final SelectCategoriesUI selectCategoriesUI = new SelectCategoriesUI();
 
     private static final Pattern VALID_CHOICE = Pattern.compile("^[12]$");
     private static final Pattern VALID_DATE = Pattern.compile("^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/\\d{4}$");
@@ -69,6 +72,9 @@ public class RegisterFigureUI extends AbstractUI {
         // Figure's information: Keywords
         final Set<String> keywords = requestKeywords();
 
+        // Figure's information: Categories
+        final Set<Category> categories = requestCategories();
+
         // Figure's information: Current Show Designer
         final SystemUser systemUser = controller.getCurrentSystemUser();
 
@@ -87,7 +93,7 @@ public class RegisterFigureUI extends AbstractUI {
         // Create Figure ----------------------
 
         if(confirm) {
-            boolean createFigure = controller.registerFigure(name, description, status, endDate, keywords, customer, systemUser);
+            boolean createFigure = controller.registerFigure(name, description, status, endDate, keywords, categories, customer, systemUser);
             if(!createFigure) {
                 System.out.println("Something went wrong while registering the figure!");
                 return false;
@@ -119,6 +125,14 @@ public class RegisterFigureUI extends AbstractUI {
 
         return keywords;
     }
+
+
+    private Set<Category> requestCategories(){
+
+        return selectCategoriesUI.selectMoreThanOneFromCategoryCatalog();
+
+    }
+
 
 
     /**

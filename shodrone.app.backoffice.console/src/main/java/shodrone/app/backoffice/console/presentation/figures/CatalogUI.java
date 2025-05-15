@@ -1,6 +1,7 @@
 package shodrone.app.backoffice.console.presentation.figures;
 
 import eapli.framework.actions.menu.Menu;
+import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.ExitWithMessageAction;
 import eapli.framework.presentation.console.SelectWidget;
@@ -9,6 +10,8 @@ import eapli.framework.presentation.console.menu.MenuItemRenderer;
 import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 
+import shodrone.app.backoffice.console.presentation.categories.SelectCategoriesUI;
+import shodrone.categoryManagement.domain.Category;
 import shodrone.figureManagement.application.CatalogController;
 import shodrone.figureManagement.application.FigurePrinter;
 import shodrone.figureManagement.domain.Figure;
@@ -24,6 +27,7 @@ public class CatalogUI extends AbstractUI {
     private static final int EXIT_OPTION = 0;
 
     private final CatalogController controller = new CatalogController();
+    private final SelectCategoriesUI selectCategoriesUI = new SelectCategoriesUI();
 
     @Override
     protected boolean doShow() {
@@ -57,16 +61,57 @@ public class CatalogUI extends AbstractUI {
 
     public boolean showFigureCatalog() {
 
-        showSelectedFigures(selectFromFigureCatalog("\nFigures:\n"));
+        List<Figure> list = controller.getPublicCatalog();
+
+        if (!list.isEmpty()) {
+            showSelectedFigures(selectFromFigureCatalog(list));
+        } else {
+            System.out.println("No figure exists");
+        }
 
         return false;
     }
 
-    public Set<Figure> selectFromFigureCatalog(String str) {
+    public boolean showFigureCatalogByKeyword() {
 
-        List<Figure> list =  controller.getPublicCatalog();
+        final String keyword = Console.readLine("Keyword:");
 
-        SelectWidget<Figure> selectWidget = new SelectWidget<>(str, list, new FigurePrinter());
+        List<Figure> list =  controller.getPublicCatalogWithKeyword(keyword);
+
+        if (!list.isEmpty()) {
+            showSelectedFigures(selectFromFigureCatalog(list));
+        } else {
+            System.out.println("No figures with that keyword were found");
+        }
+
+
+        return false;
+    }
+
+    public boolean showFigureCatalogByCategory() {
+
+        System.out.println("show figure catalog by category function");
+        Category selected = selectCategoriesUI.selectFromCategoryCatalog();
+
+        if (selected != null) {
+
+            List<Figure> listFigures = controller.getPublicCatalogWithCategory(selected);
+
+            if (!listFigures.isEmpty()) {
+                showSelectedFigures(selectFromFigureCatalog(listFigures));
+            } else {
+                System.out.println("No figures with that category were found");
+            }
+
+        }
+
+        return false;
+    }
+
+
+    public Set<Figure> selectFromFigureCatalog(List<Figure> list) {
+
+        SelectWidget<Figure> selectWidget = new SelectWidget<>("\nFigures:\n", list, new FigurePrinter());
         Set<Figure> selected = new HashSet<>();
 
         Figure select;
@@ -85,24 +130,18 @@ public class CatalogUI extends AbstractUI {
     }
 
     public void showSelectedFigures(Set<Figure> selected) {
-        String str = "";
 
-        for (Figure selectedFigure : selected) {
-            str += "\n" + selectedFigure.toString();
+        if (!selected.isEmpty()){
+            String str = "";
+
+            for (Figure selectedFigure : selected) {
+                str += "\n" + selectedFigure.toString();
+            }
+
+            System.out.println("Selected Figures:" + str);
         }
-
-        System.out.println("Selected Figures:" + str);
     }
 
-    public boolean showFigureCatalogByKeyword() {
-        System.out.println("Keyword");
-        return false;
-    }
-
-    public boolean showFigureCatalogByCategory() {
-        System.out.println("Category");
-        return false;
-    }
 
 
     @Override
