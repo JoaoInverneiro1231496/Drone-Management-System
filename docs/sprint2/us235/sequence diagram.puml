@@ -6,10 +6,14 @@ skinparam shadowing false
 autonumber
 
 actor "CRM\n Collaborator/Manager" as crm
-participant "ListShowRequestUI" as UI
+participant "ListShowRequestUI" as UI <<presentation>>
 participant "ListShowRequestController" as controller
-participant "PersistenceContext" as PC
-participant "RepositoryFactory" as RF
+participant "AuthzRegistry" as AR <<application>>
+participant "AuthorizationService" as AS <<service>>
+participant "PersistenceContext" as PC <<Persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+participant "FilterShowRequestService" as FSRS <<service>>
+participant "CustomerManagerService" as CMS <<service>>
 database "ShowRequestRepository" as SRR <<repository>>
 
 activate crm
@@ -20,47 +24,84 @@ activate crm
         UI -> controller**: create
         activate controller
 
+             controller -> AR: authorizationService()
+             activate AR
+
+                 AR --> controller: authorizationService
+             deactivate AR
+
              controller -> PC: repositories()
              activate PC
 
-                PC -> RF: create()
-                activate RF
+                 PC -> RF**: create()
 
-                    RF -> SRR: create()
-                    activate SRR
+                 PC --> controller: factory
+             deactivate PC
 
-                        SRR --> RF
-                    deactivate SRR
+             controller -> RF: showRequests()
+             activate RF
 
-                    RF --> PC
-                deactivate RF
+                 RF --> controller: showRequestRepository
+             deactivate RF
 
-                PC --> controller
-            deactivate PC
+            controller -> RF: customers()
+            activate RF
 
-            controller --> UI
+                RF --> controller: customerRepository
+            deactivate RF
+
+            controller --> FSRS**: create(showRequestRepository)
+
+            controller --> CMS**: create(CustomerBuilder, customerRepository)
         deactivate controller
 
-        UI --> crm: Requests data(Customer's email)
+        UI -> controller: getListOfCustomers()
+                activate controller
+
+                    controller -> CMS: allCustomers()
+                    activate CMS
+
+                        ref over CMS
+                          Refer to: "sequence diagram get customers"
+                          (see: docs/us230/sequence diagram get customers.svg)
+                        end ref
+
+                        CMS --> controller: customers
+                    deactivate CMS
+
+                    controller --> UI: customers
+                deactivate controller
+
+        UI --> crm: Presents list of customers
     deactivate UI
 
-    crm -> UI: Inserts data
+    crm -> UI: Chooses a customer
     activate UI
 
-        UI -> controller: listCustomerShowRequests(Customer's email)
+        UI -> controller: getShowRequests(customer)
         activate controller
 
-            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-               controller -> controller: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-            end
+            controller -> AS: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole, CRMManagerRole)
 
-            controller -> SRR: list = listShowRequestsByCustomer(Customer's email)
-            activate SRR
+            controller -> FSRS: list = getAllShowRequests()
+            activate FSRS
 
-                SRR --> controller
-            deactivate SRR
+                FSRS --> SRR: findAll()
+                activate SRR
 
-            controller --> UI: list
+                    SRR --> FSRS: showRequests
+                deactivate SRR
+
+                FSRS --> controller: list
+            deactivate FSRS
+
+            controller -> FSRS: filterShowRequests(list, customer)
+            activate FSRS
+
+                FSRS --> controller: filteredList
+            deactivate FSRS
+
+            controller --> UI: filteredList
         deactivate controller
 
         UI --> crm: Show list of show requests

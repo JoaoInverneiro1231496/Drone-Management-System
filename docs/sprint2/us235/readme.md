@@ -17,9 +17,7 @@
 
 - US235.1. The show request status information should be provided. 
 
-- US235.2. The list must be paginated or scrollable if the number of requests exceeds a set threshold.
-
-- US235.3. The system must list all show requests associated with the selected client.
+- US235.2. The system must list all show requests associated with the selected client.
 
 **Dependencies/References:**
 
@@ -54,27 +52,242 @@
 
 ### 4.3. Applied Patterns
 
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
+- Factory
+
 ### 4.4. Acceptance Tests
 
-Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
+**Test 1:** *Verifies that the ``ShowRequest`` is created with a status to be presented to the user later*
 
-**Test 1:** *Verifies that it is not possible to ...*
+**Refers to Acceptance Criteria:** US235.1
 
-**Refers to Acceptance Criteria:** US101.1
+```java
+@Test
+void showRequestShouldBeCreatedSuccessfully() {
+    ShowRequest showRequest = new ShowRequest(customer, place, duration, date, droneQtd, descriptionFile, membership, user);
 
-
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+    assertEquals(customer, showRequest.getCustomer());
+    assertEquals(place, showRequest.getPlace());
+    assertEquals(duration, showRequest.getDuration());
+    assertEquals(date, showRequest.getRequestDate());
+    assertEquals(ShowRequestStatus.PENDING, showRequest.getStatus()); // Checks if it has a status
+    assertNotNull(showRequest.getHistory());
 }
 ````
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**ListShowRequestController**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+```java
+public class ListShowRequestController {
+    private final AuthorizationService authz;
+    private final FilterShowRequestService filterShowRequestService;
+    private final CustomerManagerService customerManagerService;
+
+    public ListShowRequestController() {
+        ShowRequestRepository showRequestRepository = PersistenceContext.repositories().showRequests();
+        CustomerRepository customerRepository = PersistenceContext.repositories().customers();
+
+        this.authz = AuthzRegistry.authorizationService();
+        this.filterShowRequestService = new FilterShowRequestService(showRequestRepository);
+        this.customerManagerService = new CustomerManagerService(new CustomerBuilder(),customerRepository);
+    }
+
+    public Iterable<Customer> getAllCustomers() {
+        return customerManagerService.allCustomers();
+    }
+
+    public Iterable<ShowRequest> getShowRequests(Customer customer) {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        Iterable<ShowRequest> showRequests = filterShowRequestService.getAllShowRequests();
+
+        return FilterShowRequestService.filterShowRequests(showRequests, customer);
+    }
+}
+````
+
+**FilterShowRequestService**
+
+```java
+public class FilterShowRequestService {
+    private final ShowRequestRepository showRequestRepository;
+
+    public FilterShowRequestService(ShowRequestRepository showRequestRepository) {
+        this.showRequestRepository = showRequestRepository;
+    }
+
+    public Iterable<ShowRequest> getAllShowRequests() {
+        return this.showRequestRepository.findAll();
+    }
+
+    public static List<ShowRequest> filterShowRequests(Iterable<ShowRequest> showRequests, Customer customer) {
+        List<ShowRequest> filteredShowRequests = new ArrayList<>();
+
+        for (ShowRequest showRequest : showRequests) {
+            if(showRequest.getCustomer().sameAs(customer)){
+                filteredShowRequests.add(showRequest);
+            }
+        }
+        return filteredShowRequests;
+    }
+}
+````
+
+**ShowRequest**
+
+```java
+@Entity
+@Table(
+    name = "T_SHOWREQUEST"
+)
+public class ShowRequest implements AggregateRoot<Long> {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumns({
+            @JoinColumn(name = "customer_vat_number", referencedColumnName = "vat_number")
+    })
+    private Customer customer;
+
+    @Embedded
+    private ShowPlace place;
+
+    @Embedded
+    private ShowDuration duration;
+
+    @Enumerated(EnumType.STRING)
+    private ShowRequestStatus status;
+
+    @Embedded
+    private ShowDate requestDate;
+
+    @Embedded
+    private ShowDroneQtd droneQtd;
+
+    @Embedded
+    private ShowRequestDescriptionFile descriptionFile;
+
+    @Enumerated(EnumType.STRING)
+    private CustomerMembership customerMembership;
+
+    @ManyToOne
+    private ShodroneUser shodroneUser;
+
+    @ElementCollection
+    private List<ShowRequestHistory> historyList = new ArrayList<>();
+
+    @Version
+    private Long version;
+    
+    public ShowRequest(Customer customer, ShowPlace place, ShowDuration duration, ShowDate requestDate, ShowDroneQtd droneQtd, ShowRequestDescriptionFile descriptionFile, CustomerMembership customerMembership, ShodroneUser shodroneUser) {
+        Preconditions.noneNull(place, duration, requestDate, droneQtd, descriptionFile);
+
+        this.customer = customer;
+        this.place = place;
+        this.duration = duration;
+        this.status = ShowRequestStatus.PENDING;
+        this.requestDate = requestDate;
+        this.droneQtd = droneQtd;
+        this.descriptionFile = descriptionFile;
+        this.customerMembership = customerMembership;
+        this.shodroneUser = shodroneUser;
+
+        this.historyList.add(ShowRequestHistory.created());
+    }
+
+    protected ShowRequest() {}
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public ShowPlace getPlace() {return this.place;}
+
+    public ShowDuration getDuration() {return this.duration;}
+
+    public ShowRequestStatus getStatus() {return this.status;}
+
+    public ShowDate getRequestDate() {return requestDate;}
+
+    public ShowRequestHistory getHistory() {return this.historyList.get(historyList.size() - 1);}
+
+    public List<ShowRequestHistory> getHistoryList() {return historyList;}
+
+    public ShowDroneQtd getDroneQtd() {return droneQtd;}
+
+    public ShowRequestDescriptionFile getDescriptionFile() {return descriptionFile;}
+
+    public ShodroneUser getShodroneUser() {return shodroneUser;}
+
+    public void changeDate(ShowDate newDate) {
+        if(this.status == ShowRequestStatus.ACCEPTED) {
+            throw new IllegalArgumentException("Show Request already accepted");
+        }
+
+        this.requestDate = newDate;
+    }
+
+    public void changeDuration(ShowDuration newDuration) {
+        if(this.status == ShowRequestStatus.ACCEPTED) {
+            throw new IllegalArgumentException("Show Request already accepted");
+        }
+
+        this.duration = newDuration;
+    }
+
+    public void changePlace(ShowPlace newPlace) {
+        if(this.status == ShowRequestStatus.ACCEPTED) {
+            throw new IllegalArgumentException("Show Request already accepted");
+        }
+
+        this.place = newPlace;
+    }
+
+    public void changeDroneQtd(ShowDroneQtd newDroneQtd) {
+        if(this.status == ShowRequestStatus.ACCEPTED) {
+            throw new IllegalArgumentException("Show Request already accepted");
+        }
+
+        this.droneQtd = newDroneQtd;
+    }
+
+    public void changeDescriptionFile(ShowRequestDescriptionFile newDescriptionFile) {
+        if(this.status == ShowRequestStatus.ACCEPTED) {
+            throw new IllegalArgumentException("Show Request already accepted");
+        }
+
+        this.descriptionFile = newDescriptionFile;
+    }
+
+    public void addHistoryEntry(String message) {
+        historyList.add(ShowRequestHistory.edited(message));
+    }
+
+    public void changeStatusToAccepted() {
+        this.status = ShowRequestStatus.ACCEPTED;
+    }
+
+    @Override
+    public boolean sameAs(Object other) {
+        return DomainEntities.areEqual(this, other);
+    }
+
+    @Override
+    public Long identity() {
+        return this.id;
+    }
+}
+````
 
 ## 6. Integration/Demonstration
 

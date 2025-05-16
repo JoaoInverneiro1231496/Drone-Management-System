@@ -1,0 +1,53 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+participant "Controller" as controller <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+participant "CustomerManagementService" as CMS <<service>>
+database "CustomerRepository" as CR <<repository>>
+
+
+
+activate controller
+
+    controller -> PS: repositories()
+    activate PS
+
+        PS -> RF**: create()
+
+        PS --> controller: factory
+    deactivate PS
+
+    controller -> RF: customers()
+    activate RF
+
+        RF --> controller: customerRepository
+    deactivate RF
+
+    controller -> CMS**: create(CustomerBuilder, customerRepository)
+
+deactivate controller
+
+
+controller -> CMS: allCustomers()
+activate controller
+
+    activate CMS
+
+        CMS -> CR: findAll()
+        activate CR
+
+            CR --> CMS: customers
+        deactivate CR
+
+        CMS --> controller: customers
+    deactivate CMS
+deactivate controller
+
+@enduml
