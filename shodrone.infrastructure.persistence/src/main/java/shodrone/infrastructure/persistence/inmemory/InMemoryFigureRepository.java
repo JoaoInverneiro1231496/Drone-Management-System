@@ -3,6 +3,7 @@ package shodrone.infrastructure.persistence.inmemory;
 import eapli.framework.infrastructure.repositories.impl.inmemory.InMemoryDomainRepository;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.figureManagement.domain.Figure;
+import shodrone.figureManagement.domain.FigureCategory;
 import shodrone.figureManagement.domain.FigureKeyword;
 import shodrone.figureManagement.repositories.FigureRepository;
 
@@ -57,8 +58,8 @@ public class InMemoryFigureRepository extends InMemoryDomainRepository<Figure, L
 
         for (Figure figure : figures) {
             if (figure.exclusivityStatus().isPublic() && figure.status().isActive()) {
-                for (Category figureCategory : figure.categories()) {
-                    if (figureCategory.sameAs(category)) {
+                for (FigureCategory figureCategory : figure.categories()) {
+                    if (figureCategory.category().sameAs(category)) {
                         filteredFigures.add(figure);
                         break;
                     }

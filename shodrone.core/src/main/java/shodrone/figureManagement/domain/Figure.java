@@ -61,14 +61,9 @@ public class Figure implements AggregateRoot<Long> {
     private Set<FigureKeyword> keywords = new HashSet<>();
 
 
-    /**
-     * The set of categories associated to the figure.
-     * <p>
-     * Mapped by the {@code Figure} field in the {@link Category} entity.
-     */
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "category_id")
-    private Set<Category> categories = new HashSet<>();
+    @OneToMany(mappedBy = "figure", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<FigureCategory> categories = new HashSet<>();
+
 
     /**
      * Identifies the customer associated with the show request.
@@ -93,8 +88,9 @@ public class Figure implements AggregateRoot<Long> {
      * @param keywords the figure's keywords
      * @throws IllegalArgumentException if any parameter is null
      */
-    protected Figure(FigureName name, FigureDescription description, FigureExclusivityStatus exclusivityStatus, Set<FigureKeyword> keywords, Set<Category> categories, Customer customer, ShodroneUser showDesigner) {
-        Preconditions.noneNull(name, description, exclusivityStatus, keywords, showDesigner);
+    protected Figure(FigureName name, FigureDescription description, FigureExclusivityStatus exclusivityStatus, Set<FigureKeyword> keywords, Customer customer, ShodroneUser showDesigner) {
+        Preconditions.noneNull(name, description, exclusivityStatus, showDesigner);
+        Preconditions.nonEmpty(keywords);
         // costumer can be null so a show designer can create a figure without being
         // specifically asked by a costumer
 
@@ -102,7 +98,6 @@ public class Figure implements AggregateRoot<Long> {
         this.description = description;
         this.exclusivityStatus = exclusivityStatus;
         this.keywords = keywords;
-        this.categories = categories;
         this.customer = customer;
         this.showDesigner = showDesigner;
 
@@ -164,7 +159,7 @@ public class Figure implements AggregateRoot<Long> {
      *
      * @return the set of Category
      */
-    public Set<Category> categories() {
+    public  Set<FigureCategory> categories() {
         return Set.copyOf(this.categories);
     }
 
@@ -184,6 +179,21 @@ public class Figure implements AggregateRoot<Long> {
      */
     public ShodroneUser showDesigner() {
         return this.showDesigner;
+    }
+
+    public boolean addCategories(Set<Category> categories) {
+        boolean bool = true;
+
+        for (Category category : categories) {
+            bool = this.categories.add(new FigureCategory(this, category));
+
+            if (!bool) {
+                throw new IllegalStateException("Error adding category to this figure: " + category);
+            }
+
+        }
+
+        return bool;
     }
 
 
