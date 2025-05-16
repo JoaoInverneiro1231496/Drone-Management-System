@@ -8,11 +8,11 @@ import shodrone.common.domain.Address;
 import shodrone.userManagement.domain.ShodroneUser;
 
 import java.util.Calendar;
+import java.util.regex.Pattern;
 
 @Entity
 @Table(
-        name = "T_CATEGORY",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"name"})
+        name = "T_CATEGORY"
 )
 public class Category implements AggregateRoot<Long> {
     /**
@@ -53,16 +53,21 @@ public class Category implements AggregateRoot<Long> {
     @ManyToOne
     private ShodroneUser showDesigner;
 
+    private static final Pattern VALID_NAME = Pattern.compile("^[a-zA-ZÀ-ÿ0-9 ,\\-]+");
+
     /**
      * Constructs a new {@code Category} with the provided details.
      *
-     * @param name       the category's name
-     * @param description    the category's description
-     * @param creationDate    the category's creation date
+     * @param name         the category's name
+     * @param description  the category's description
+     * @param creationDate the category's creation date
      * @throws IllegalArgumentException if any parameter is null
      */
     public Category(CategoryName name, CategoryDescription description, Calendar creationDate) {
         Preconditions.noneNull(name, description, creationDate);
+        if(!VALID_NAME.matcher(name.toString()).matches()) {
+            throw new IllegalArgumentException("Invalid name format");
+        }
         this.name = name;
         this.description = description;
         this.status = CategoryStatus.ACTIVE;
@@ -75,6 +80,9 @@ public class Category implements AggregateRoot<Long> {
 
     public void editName(CategoryName newName) {
         Preconditions.noneNull(newName);
+        if(!VALID_NAME.matcher(newName.toString()).matches()) {
+            throw new IllegalArgumentException("Invalid name format");
+        }
         this.name = newName;
     }
 
@@ -86,7 +94,7 @@ public class Category implements AggregateRoot<Long> {
     public void toggleStatus(Calendar alterationDate) {
         Preconditions.noneNull(alterationDate);
         this.alterationDate = alterationDate;
-        if(this.status.isActive()) {
+        if (this.status.isActive()) {
             this.status = CategoryStatus.INACTIVE;
         } else {
             this.status = CategoryStatus.ACTIVE;
@@ -151,15 +159,12 @@ public class Category implements AggregateRoot<Long> {
      */
     @Override
     public boolean sameAs(Object other) {
-        if(this.id == null) {
-            if (other == null || getClass() != other.getClass()) {
-                return false;
-            }
-
-            Category otherCategory = (Category) other;
-            return this.name.equals(otherCategory.name);
+        if (other == null || getClass() != other.getClass()) {
+            return false;
         }
-        return DomainEntities.areEqual(this, other);
+
+        Category otherCategory = (Category) other;
+        return this.name.equals(otherCategory.name);
     }
 
     /**
