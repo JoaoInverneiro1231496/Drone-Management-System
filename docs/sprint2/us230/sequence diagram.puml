@@ -6,12 +6,20 @@ skinparam shadowing false
 autonumber
 
 actor "CRM\nCollaborator" as col
-participant "ShowRequestUI" as UI <<presentation>>
-participant "ShowRequestController" as controller <<application>>
-participant "PersistenceContext" as PS
-participant "RepositoryFactory" as RF
+participant "RegisterShowRequestUI" as UI <<presentation>>
+participant "RegisterShowRequestController" as controller <<application>>
+participant "AuthzRegistry" as AR <<application>>
+participant "AuthorizationService" as AS <<service>>
+participant "UserSession" as US <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+participant "ShowRequestManagementService" as SRMS <<service>>
+participant "ShowRequestBuilder" as SRB <<builder>>
+participant "CustomerManagementService" as CMS <<service>>
+participant "showRequest:ShowRequest" as SR <<domain>>
 database "ShowRequestRepository" as SRR <<repository>>
-participant "ShowRequest" as SR <<domain>>
+database "CustomerRepository" as CR <<repository>>
+database "ShodroneUserRepository" as SUR <<repository>>
 
 
 activate col
@@ -22,26 +30,74 @@ activate col
         UI -> controller**: create
         activate controller
 
+            controller -> AR: authorizationService()
+            activate AR
+
+                AR --> controller: authorizationService
+            deactivate AR
+
+
             controller -> PS: repositories()
             activate PS
 
-                PS -> RF: create()
-                activate RF
+                PS -> RF**: create()
 
-                    RF -> SRR: create()
-                    activate SRR
-
-                        SRR --> RF
-                    deactivate SRR
-
-                    RF --> PS
-                deactivate RF
-
-                PS --> controller: ShowRequestRepository
+                PS --> controller: factory
             deactivate PS
+
+            controller -> RF: showRequests()
+            activate RF
+
+                RF --> controller: showRequestRepository
+            deactivate RF
+
+            controller -> RF: shodroneUsers()
+            activate RF
+
+                RF --> controller: shodroneUserRepository
+            deactivate RF
+
+            controller -> RF: customers()
+            activate RF
+
+                RF --> controller: customerRepository
+            deactivate RF
+
+            controller -> SRB**: create
+
+            controller -> SRMS**: create(showRequestBuilder, showRequestRepository, shodroneUserRepository)
+
+            controller -> CMS**: create(CustomerBuilder, customerRepository)
+
         deactivate controller
 
-        UI --> col: Requests data(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, Customer's exclusivity)
+        UI -> controller: getListOfCustomers()
+        activate controller
+
+            controller -> CMS: allCustomers()
+            activate CMS
+
+                CMS -> CR: findAll()
+                activate CR
+
+                    CR --> CMS: customers
+                deactivate CR
+
+                CMS --> controller: customers
+            deactivate CMS
+
+            controller --> UI: customers
+        deactivate controller
+
+        UI --> col: Presents list of customers
+    deactivate UI
+
+    col -> UI: Chooses the customer
+    activate UI
+
+        UI -> UI: keep data
+
+        UI --> col: Requests data(address, height,\n duration, date, time, droneQtd,\n descriptionFile)
     deactivate UI
 
     col -> UI: Types requested data
@@ -53,22 +109,58 @@ activate col
     col -> UI: Confirms data
     activate UI
 
-        UI -> controller: registerShowRequest(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, CustomerMembership)
+        UI -> controller: registerShowRequest(Customer, address, height,\n duration, date, time, droneQtd,\n descriptionFile, CustomerMembership)
         activate controller
 
-            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                controller -> controller: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-            end
+            controller -> AS: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
 
-            controller -> SR: newShowRequest(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, CustomerMembership)
-            activate SR
-            deactivate SR
+            controller -> AS: session()
+            activate AS
 
-            controller -> SRR: save(newShowRequest)
-            activate SRR
-            deactivate SRR
+                AS -> US: authenticateUser()
+                activate US
 
-            controller --> UI: success
+                    US --> AS: systemUser
+                deactivate US
+
+                AS --> controller: systemUser
+            deactivate AS
+
+            controller -> SRMS: registerShowRequest(customer, address, height, duration, date, time, droneQtd, descriptionFile, customerMembership, systemUser)
+            activate SRMS
+
+                SRMS -> SUR: findBySystemUser(systemUser)
+                activate SUR
+
+                    SUR --> SRMS: shodroneUser
+                deactivate SUR
+
+                SRMS -> SRB: withCustomer(customer)
+                SRMS -> SRB: withPlace(address, height)
+                SRMS -> SRB: withDuration(duration)
+                SRMS -> SRB: withDate(date, time)
+                SRMS -> SRB: withDroneQtd(droneQtd)
+                SRMS -> SRB: withDescriptionFile(descriptionFile)
+                SRMS -> SRB: withCustomerMembership(customerMembership)
+                SRMS -> SRB: withShodroneUser(shodroneUser)
+
+                SRMS -> SRB: build()
+                activate SRB
+
+                    SRB -> SR**: create(customer, place, duration, date, droneQtd,\n descriptionFile, customerMembership, shodroneUser)
+                    SRB --> SRMS: showRequest
+                deactivate SRB
+
+                SRMS -> SRR: save(showRequest)
+                activate SRR
+
+                    SRR --> SRMS: showRequest
+                deactivate SRR
+
+                SRMS --> controller: showRequest
+            deactivate SRMS
+
+            controller --> UI: true/false
         deactivate controller
 
         UI --> col: Shows success message
