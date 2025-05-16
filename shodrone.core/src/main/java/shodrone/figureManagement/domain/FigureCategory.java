@@ -1,6 +1,7 @@
 package shodrone.figureManagement.domain;
 
 import eapli.framework.domain.model.ValueObject;
+import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
 import shodrone.categoryManagement.domain.Category;
 
@@ -23,11 +24,11 @@ public class FigureCategory {
     protected FigureCategory() {}
 
     public FigureCategory(Figure figure, Category category) {
+        Preconditions.noneNull(figure, category);
         this.figure = figure;
         this.category = category;
     }
 
-    // Getters
     public Long code() {
         return code;
     }
