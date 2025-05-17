@@ -169,7 +169,6 @@ package application{
     }
 
     class ShodroneUserManagerService{
-                + ShodroneUserService(UserManagementService, ShodroneUserRepository)
                 + getShodroneUser(SystemUser) : ShodroneUser
             }
 

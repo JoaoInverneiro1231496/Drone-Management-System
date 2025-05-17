@@ -38,6 +38,7 @@ package figureManagement{
             class FigureCategory {
               - figure: FIGURE
               - category: CATEGORY
+              + category()
             }
 
             class Figure {
@@ -50,6 +51,7 @@ package figureManagement{
               - showDesigner: ShodroneUser
 
               + getExclusivityStatus() : exclusivityStatus
+              + getFigureCategory() : figureCategory
               + getStatus() : status
             }
         }

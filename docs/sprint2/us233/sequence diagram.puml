@@ -185,7 +185,7 @@ activate SD
     UI -> CTRL: registerFigure(name, description, status, endDate, keywords, categories, customer, systemUser)
     activate CTRL
 
-    CTRL -> AS: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+    CTRL -> AS: ensureAuthenticatedUserHasAnyOf(ShowDesigner)
 
     CTRL -> FMS : registerNewFigure(name, description, status, endDate, keywords, categories, customer, systemUser);
     activate FMS
