@@ -8,10 +8,15 @@ autonumber
 actor "CRM\nCollaborator" as crm
 participant "EditShowRequestUI" as UI <<presentation>>
 participant "EditShowRequestController" as controller <<application>>
+participant "AuthzRegistry" as AR <<application>>
+participant "AuthorizationService" as AS <<service>>
 participant "PersistenceContext" as PC
 participant "RepositoryFactory" as RF
+participant "ShowRequestManagementService" as SRMS <<service>>
+participant "showRequest:ShowRequest" as SR <<domain>>
+participant "ValueObjects" as VO <<domain>>
 database "ShowRequestRepository" as SRR <<repository>>
-participant "ShowRequest" as SR <<domain>>
+
 
 activate crm
 
@@ -21,40 +26,58 @@ activate crm
         UI -> controller**: create
         activate controller
 
+            controller -> AR: authorizationService()
+            activate AR
+
+                AR --> controller: authorizationService
+            deactivate AR
+
             controller -> PC: repositories()
             activate PC
 
-                PC -> RF: create()
-                activate RF
+                PC -> RF**: create()
 
-                    RF -> SRR: create()
-                    activate SRR
-
-                        SRR --> RF
-                    deactivate SRR
-
-                    RF --> PC
-                deactivate RF
-
-                PC --> controller: ShowRequestRepository
+                PC --> controller: factory
             deactivate PC
 
-            controller --> UI
+             controller -> RF: showRequests()
+             activate RF
+
+                 RF --> controller: showRequestRepository
+             deactivate RF
+
+             controller -> SRMS**: create(showRequestBuilder, showRequestRepository, shodroneUserRepository)
+
+
         deactivate controller
 
-        UI --> crm: Requests data(Customer's email)
+        UI --> controller: getListOfCustomers()
+        activate controller
+
+            ref over controller
+              Refer to: "sequence diagram get customers"
+              (see: docs/us230/sequence diagram get customers.svg)
+            end ref
+            controller --> UI: customers
+
+        deactivate controller
+
+        UI --> crm: Presents list of customers
     deactivate UI
 
-    crm -> UI: Inserts data
+    crm -> UI: Chooses the customer
     activate UI
 
-        group US235 - List show requests of a client
+        UI -> controller: getShowRequests(customer)
+        activate controller
 
-            UI -> controller: listCustomerShowRequests(Customer's email)
-            activate controller
+            ref over controller
+                Refer to: "US235 - List Show Requests of a client"
+                (see: docs/us235/system sequence diagram.svg)
+            end ref
 
-            deactivate controller
-        end
+            controller --> UI: filteredShowRequests
+        deactivate controller
 
         UI --> crm: Show requests list
     deactivate UI
@@ -85,21 +108,39 @@ activate crm
 
     end
 
-        UI -> controller: editShowRequest(newData)
+        UI -> controller: editShowRequest(showRequest, address, height,\n duration, date, time, droneQtd, descriptionFile)
         activate controller
 
-            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-               controller -> controller: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-            end
+            controller -> AS: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
 
-            controller -> SR: editFields(newData)
-            activate SR
+            controller -> SRMS: changeShowRequest(showRequest, address, height,\n duration, date, time, droneQtd, descriptionFile)
+            activate SRMS
 
-            deactivate SR
+                SRMS -> VO: newPlace = ShowPlace.valueOf(address, height)
+                SRMS -> VO: newDuration = ShowDuration.valueOf(duration)
+                SRMS -> VO: newDate = ShowDate.valueOf(date, time)
+                SRMS -> VO: newDroneQtd = ShowDroneQtd.valueOf(droneQtd)
+                SRMS -> VO: newDescriptionFile = ShowRequestDescriptionFile.valueOf(descriptionFile)
 
-            controller -> SRR: save(editFields)
+                SRMS -> SR: changePlace(newPlace)
+                activate SR
 
-            controller --> UI: Success
+                SRMS -> SR: changeDuration(newDuration)
+                SRMS -> SR: changeDate(newDate)
+                SRMS -> SR: changeDroneQtd(newDroneQtd)
+                SRMS -> SR: changeDescriptionFile(newDescriptionFile)
+                SRMS -> SR: addHistoryEntry(editedHistory)
+                deactivate SR
+
+                SRMS -> SRR: save(showRequest)
+                activate SRR
+
+                    SRR --> SRMS: showRequest
+                deactivate SRR
+
+                SRMS --> controller: showRequest
+
+            controller --> UI: true/false
         deactivate controller
 
         UI --> crm: Shows success message

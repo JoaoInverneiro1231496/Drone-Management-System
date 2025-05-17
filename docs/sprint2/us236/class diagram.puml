@@ -1,0 +1,127 @@
+@startuml
+
+    package presentation
+    {
+        class EditShowRequestUI{}
+    }
+
+    package application
+    {
+        class EditShowRequestController{
+            + editShowRequest(ShowRequest, String, int, int, String,\n String, int, String): boolean
+            + getListOfCustomers() : Iterable<>
+            + getShowRequests(Customer) : Iterable<>
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class ShowRequestManagementService{
+            + changeShowRequest(String, int, int, String,\n String, int, String) : ShowRequest
+        }
+
+    }
+
+    package ShowRequestManagement
+    {
+        package domain
+        {
+            package model
+            {
+                class ShowRequest{
+                    - customer : Customer
+                    - place : ShowPlace
+                    - requestdate : ShowDate
+                    - droneQtd : ShowDroneQtd
+                    - duration : ShowDuration
+                    - status : ShowRequestStatus
+                    - descriptionFile : ShowRequestDescriptionFile
+                    - membership : CustomerMembership
+                    - shodroneUser : ShodroneUser
+                    - historyList : ShowRequestHistory
+
+                    + ShowRequest(Customer, ShowPlace, ShowDuration, ShowDate,\n ShowDroneQtd, ShowRequestDescriptionFile, CustomerMembership, ShodroneUser)
+                    + changeDate(ShowDate) : void
+                    + changeDuration(ShowDuration) : void
+                    + changePlace(ShowPlace) : void
+                    + changeDroneQtd(ShowDroneQtd) : void
+                    + changeDescriptionFile(ShowRequestDescriptionFile) : void
+                    + addHistoryEntry(String) : void
+                }
+            }
+            package repositories
+            {
+                interface ShowRequestRepository{
+                    + save(ShowRequest): ShowRequest
+                }
+
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaShowRequestRepository{
+                    + save(ShowRequest): ShowRequest
+                }
+
+                class JpaRepositoryFactory{
+                    + showRequests(): ShowRequestRepository
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryShowRequestRepository{
+                    + save(ShowRequest) : ShowRequest
+                }
+
+                class InMemoryRepositoryFactory{
+                    + showRequests() : ShowRequestRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + showRequests() : ShowRequestRepository
+        }
+    }
+
+    EditShowRequestUI .> EditShowRequestController
+
+    EditShowRequestController --> "1" ShowRequestManagementService: showRequestsvc
+
+    ShowRequestManagementService --> "1" ShowRequestRepository
+    ShowRequestManagementService --> "1" ShowRequest
+
+    EditShowRequestController ..> AuthzRegistry
+    AuthzRegistry --> "1" AuthorizationService : authz
+
+    EditShowRequestController ..> PersistenceContext
+    EditShowRequestController ..> RepositoryFactory
+
+    ShowRequestRepository <|.. InMemoryShowRequestRepository
+    ShowRequestRepository <|.. JpaShowRequestRepository
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    JpaRepositoryFactory ..|> RepositoryFactory
+    InMemoryRepositoryFactory ..|> RepositoryFactory
+
+    JpaShowRequestRepository <.. JpaRepositoryFactory
+    InMemoryShowRequestRepository <.. InMemoryRepositoryFactory
+
+@enduml

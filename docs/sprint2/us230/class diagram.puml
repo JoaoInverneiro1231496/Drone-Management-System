@@ -2,12 +2,12 @@
 
     package presentation
     {
-        class ShowRequestUI{}
+        class RegisterShowRequestUI{}
     }
 
     package application
     {
-        class ShowRequestController{
+        class RegisterShowRequestController{
             + registerShowRequest(Customer, String, int, int, String,\n String, int, String, CustomerMembership): boolean
             + getListOfCustomers() : Iterable<>
         }
@@ -21,12 +21,16 @@
         }
 
         class ShowRequestManagementService{
-            + getShodroneUser(SystemUser) : ShodroneUser
             + registerShowRequest(Customer, String, int, int, String,\n String, int, String, CustomerMembership, SystemUser) : ShowRequest
         }
 
         class CustomerManagerService{
             + allCustomers() : Iterable<>
+        }
+
+        class ShodroneUserService{
+            + ShodroneUserService(UserManagementService, ShodroneUserRepository)
+            + getShodroneUser(SystemUser) : ShodroneUser
         }
 
         class ShowRequestBuilder{
@@ -107,6 +111,8 @@
 
                 class JpaRepositoryFactory{
                     + showRequests(): ShowRequestRepository
+                    + customers() : CustomerRepository
+                    + shodroneUsers() : ShodroneUserRepository
                 }
             }
 
@@ -124,6 +130,8 @@
 
                 class InMemoryRepositoryFactory{
                     + showRequests() : ShowRequestRepository
+                    + customers() : CustomerRepository
+                    + shodroneUsers() : ShodroneUserRepository
                 }
             }
         }
@@ -134,27 +142,31 @@
 
         interface RepositoryFactory{
             + showRequests() : ShowRequestRepository
+            + customers() : CustomerRepository
+            + shodroneUsers() : ShodroneUserRepository
         }
     }
 
-    ShowRequestUI .> ShowRequestController
+    RegisterShowRequestUI .> RegisterShowRequestController
 
-    ShowRequestController --> "1" ShowRequestManagementService: showRequestsvc
-    ShowRequestController --> "1" CustomerManagerService : customerSvc
+    RegisterShowRequestController --> "1" ShowRequestManagementService: showRequestSvc
+    RegisterShowRequestController --> "1" CustomerManagerService : customerSvc
+    RegisterShowRequestController --> "1" ShodroneUserService : shodroneUserSvc
 
     ShowRequestManagementService --> "1" ShowRequestBuilder
     ShowRequestManagementService --> "1" ShowRequestRepository
-    ShowRequestManagementService --> "1" ShodroneUserRepository
+
+    ShodroneUserService --> "1" ShodroneUserRepository
 
     CustomerManagerService --> "1" CustomerRepository
 
-    ShowRequestController ..> AuthzRegistry
+    RegisterShowRequestController ..> AuthzRegistry
     AuthzRegistry --> "1" AuthorizationService : authz
 
     ShowRequestBuilder ..> ShowRequest
 
-    ShowRequestController ..> PersistenceContext
-    ShowRequestController ..> RepositoryFactory
+    RegisterShowRequestController ..> PersistenceContext
+    RegisterShowRequestController ..> RepositoryFactory
 
     ShowRequestRepository <|.. InMemoryShowRequestRepository
     ShowRequestRepository <|.. JpaShowRequestRepository
