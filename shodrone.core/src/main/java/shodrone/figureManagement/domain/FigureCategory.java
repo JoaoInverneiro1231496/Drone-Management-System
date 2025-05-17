@@ -20,7 +20,7 @@ public class FigureCategory {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    // Construtor vazio obrigatório para JPA
+    // Construtor vazio para JPA
     protected FigureCategory() {}
 
     public FigureCategory(Figure figure, Category category) {

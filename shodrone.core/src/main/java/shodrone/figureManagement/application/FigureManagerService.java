@@ -13,6 +13,7 @@ import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.userManagement.domain.ShodroneUser;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
+import java.util.List;
 import java.util.Set;
 
 @Component
@@ -20,20 +21,12 @@ public class FigureManagerService {
 
     private final FigureBuilder figureBuilder;
     private final FigureRepository figureRepository;
-
     private final ShodroneUserRepository shodroneUserRepository;
-    private final CustomerRepository customerRepository;
-
     @Autowired
-    public FigureManagerService(final FigureBuilder figureBuilder, final FigureRepository figureRepository, final CustomerRepository customerRepository, final ShodroneUserRepository shodroneUserRepository) {
+    public FigureManagerService(final FigureBuilder figureBuilder, final FigureRepository figureRepository, final ShodroneUserRepository shodroneUserRepository) {
         this.figureBuilder = figureBuilder;
         this.figureRepository = figureRepository;
-        this.customerRepository = customerRepository;
         this.shodroneUserRepository = shodroneUserRepository;
-    }
-
-    public Iterable<Customer> getCustomers() {
-        return this.customerRepository.findAll();
     }
 
     public ShodroneUser getShodroneUser(SystemUser systemUser) {
@@ -50,4 +43,24 @@ public class FigureManagerService {
         return this.figureRepository.save(newFigure);
     }
 
+    public List<Figure> publicAndActiveCatalog() {
+        return figureRepository.publicAndActiveCatalog();
+    }
+
+    public List<Figure> publicAndActiveCatalogWithKeyword(String keyword) {
+        return figureRepository.publicAndActiveCatalogWithKeyword(keyword);
+    }
+
+    public List<Figure> publicAndActiveCatalogWithCategory(Category category) {
+        return figureRepository.publicAndActiveCatalogWithCategory(category);
+    }
+
+    public boolean decommissionFigure(Set<Figure> figures) {
+        for (Figure figure : figures) {
+            figure.decommission();
+            figureRepository.save(figure);
+        }
+
+        return true;
+    }
 }

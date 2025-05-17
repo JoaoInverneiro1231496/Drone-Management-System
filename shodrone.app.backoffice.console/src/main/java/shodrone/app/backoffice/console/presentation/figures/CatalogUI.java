@@ -27,7 +27,6 @@ public class CatalogUI extends AbstractUI {
     private static final int EXIT_OPTION = 0;
 
     private final CatalogController controller = new CatalogController();
-    private final SelectCategoriesUI selectCategoriesUI = new SelectCategoriesUI();
 
     @Override
     protected boolean doShow() {
@@ -90,7 +89,8 @@ public class CatalogUI extends AbstractUI {
 
     public boolean showFigureCatalogByCategory() {
 
-        System.out.println("show figure catalog by category function");
+        SelectCategoriesUI selectCategoriesUI = new SelectCategoriesUI();
+
         Category selected = selectCategoriesUI.selectFromCategoryCatalog();
 
         if (selected != null) {

@@ -66,14 +66,6 @@ public class CategoryManagementService {
     }
 
     public List<Category> getActiveCategoryCatalogue() {
-        List<Category> filteredCategories = new ArrayList<>();
-
-        for (Category category : categoryRepository.findAll()) {
-            if (category.status() == CategoryStatus.ACTIVE) {
-                filteredCategories.add(category);
-            }
-        }
-
-        return filteredCategories;
+        return categoryRepository.getActiveCategoryCatalogue();
     }
 }

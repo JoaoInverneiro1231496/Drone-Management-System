@@ -5,7 +5,9 @@ import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.application.UserManagementService;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import shodrone.categoryManagement.domain.Category;
+import shodrone.customerManagement.application.CustomerManagerService;
 import shodrone.customerManagement.domain.Customer;
+import shodrone.customerManagement.domain.CustomerBuilder;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.figureManagement.domain.FigureBuilder;
 import shodrone.figureManagement.repositories.FigureRepository;
@@ -21,22 +23,23 @@ public class RegisterFigureController {
 
     private final AuthorizationService authz;
     private final FigureManagerService figureSvc;
-    private final ShodroneUserRepository shodroneUserRepository;
+    private final CustomerManagerService customerSvc;
 
     /**
      * Constructs a new {@code RegisterFigureController}, initializing required services.
      */
     public RegisterFigureController() {
         FigureRepository figureRepository = PersistenceContext.repositories().figures();
+        ShodroneUserRepository shodroneUserRepository = PersistenceContext.repositories().shodroneUsers();
         CustomerRepository customerRepository = PersistenceContext.repositories().customers();
 
-        this.shodroneUserRepository = PersistenceContext.repositories().shodroneUsers();
         this.authz = AuthzRegistry.authorizationService();
-        this.figureSvc = new FigureManagerService(new FigureBuilder(), figureRepository, customerRepository,shodroneUserRepository);
+        this.figureSvc = new FigureManagerService(new FigureBuilder(), figureRepository, shodroneUserRepository);
+        this.customerSvc = new CustomerManagerService(null, customerRepository);
     }
 
     public Iterable<Customer> getListOfCustomers(){
-        return figureSvc.getCustomers();
+        return customerSvc.allCustomers();
     }
 
     public SystemUser getCurrentSystemUser() {
