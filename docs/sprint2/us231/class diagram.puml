@@ -104,7 +104,11 @@ package application{
 
     class CatalogController {
         + ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-        + getPublicCatalog(): List<Figure>
+        + publicAndActiveCatalog(): List<Figure>
+    }
+
+    class FigureManagerService {
+        + publicAndActiveCatalog(): List<Figure>
     }
 
 }
@@ -149,20 +153,18 @@ package persistence
         }
     }
 
-Figure "1" --> "1" FigureName
-Figure "1" --> "1" FigureStatus
-Figure "1" --> "1" FigureExclusivityStatus
-Figure "1" --> "1" FigureKeyword
+FigureName "1" <-- "1" Figure
+FigureStatus "1" <-- "1" Figure
+FigureExclusivityStatus "1" <-- "1" Figure
+FigureKeyword "1" <-- "1" Figure
 Figure "1" -> "*" FigureCategory
-Figure "*" -> "1" ShodroneUser
-Figure "*" -> "1" Customer
+Figure "*" --> "1" ShodroneUser
+Figure "*" --> "1" Customer
 FigureCategory "*" -> "1" Category
 CatalogUI --> CatalogController
 
 CatalogController ...> PersistenceContext
 CatalogController ..> RepositoryFactory
-
-CatalogController ----> FigureRepository
 
 JpaRepositoryFactory ..|> RepositoryFactory
 InMemoryRepositoryFactory ..|> RepositoryFactory
@@ -175,7 +177,10 @@ PersistenceContext -> "1" RepositoryFactory : theFactory
 InMemoryFigureRepository .|> FigureRepository
 JpaFigureRepository .|> FigureRepository
 
-FigureRepository -> Figure
+Figure <-- FigureRepository
 
+CatalogController --> "1" FigureManagerService : figureSvc
+
+FigureManagerService --> "1" FigureRepository
 
 @enduml

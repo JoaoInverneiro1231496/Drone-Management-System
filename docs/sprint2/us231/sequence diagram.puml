@@ -13,6 +13,8 @@ participant "AuthzRegistry" as AR <<application>>
 
 participant "PersistenceContext" as PS <<persistence>>
 participant "RepositoryFactory" as RF <<factory>>
+participant "FigureManagerService" as FMS <<service>>
+
 database FigureRepository as FR <<repository>>
 participant Figure as Fig <<domain>>
 
@@ -48,6 +50,11 @@ activate CRMCol
             RF --> CTRL: figureRepository
             deactivate RF
 
+
+
+            CTRL -> FMS** : create()
+            activate FMS
+
     deactivate CTRL
 
 
@@ -57,8 +64,10 @@ activate CRMCol
 
     CTRL -> AS: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
 
-    CTRL -> FR : publicAndActiveCatalog()
-    activate FR
+    CTRL -> FMS : publicAndActiveCatalog()
+
+    FMS -> FR : publicAndActiveCatalog()
+        activate FR
 
     FR -> FR : findAll();
     activate FR
@@ -88,8 +97,11 @@ activate CRMCol
 
     end
 
-    FR --> CTRL: filteredFigures
+    FR --> FMS: filteredFigures
     deactivate FR
+
+    FMS --> CTRL: filteredFigures
+    deactivate FMS
 
     CTRL -> UI : publicAndActiveFigureList
     deactivate CTRL
