@@ -9,8 +9,8 @@
     {
         class EditShowRequestController{
             + editShowRequest(ShowRequest, String, int, int, String,\n String, int, String): boolean
-            + getListOfCustomers() : Iterable<>
-            + getShowRequests(Customer) : Iterable<>
+            + getListOfCustomers() : Iterable<Customer>
+            + getShowRequests(Customer) : Iterable<ShowRequest>
         }
 
         class AuthzRegistry{
@@ -25,6 +25,9 @@
             + changeShowRequest(String, int, int, String,\n String, int, String) : ShowRequest
         }
 
+        class CustomerManagerService{
+            + allCustomers() : Iterable<Customer>
+        }
     }
 
     package ShowRequestManagement
@@ -103,6 +106,8 @@
     EditShowRequestUI .> EditShowRequestController
 
     EditShowRequestController --> "1" ShowRequestManagementService: showRequestsvc
+    EditShowRequestController --> "1" CustomerManagerService : customerSvc
+
 
     ShowRequestManagementService --> "1" ShowRequestRepository
     ShowRequestManagementService --> "1" ShowRequest
