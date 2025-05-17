@@ -1,0 +1,97 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+participant ":SelectCategoriesUI" as SUI <<presentation>>
+participant "ListCategoriesController" as CTRL <<application>>
+
+participant "AuthorizationService" as AS <<service>>
+participant "AuthzRegistry" as AR <<application>>
+
+participant "CategoryManagementService" as CMS <<service>>
+
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database CategoryRepository as CR <<repository>>
+
+participant Category as Cat <<domain>>
+
+activate SUI
+
+    SUI -> CTRL**: create()
+    activate CTRL
+
+    CTRL -> AR: authorizationService()
+                activate AR
+
+                    AR --> CTRL: authorizationService
+                deactivate AR
+
+                CTRL -> PS: repositories()
+                        activate PS
+
+                    PS -> RF**: create()
+
+                    PS --> CTRL: factory
+                    deactivate PS
+
+                    CTRL -> RF: categories()
+
+                    activate RF
+
+                    RF -> CR: create()
+
+                    RF --> CTRL: categoryRepository
+                    deactivate RF
+
+            deactivate CTRL
+
+    SUI -> CTRL: getActiveCategoryCatalogue()
+    activate CTRL
+
+    CTRL -> AS: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+
+    CTRL -> CMS: getActiveCategoryCatalogue()
+    activate CMS
+
+    CMS -> CR: getActiveCategoryCatalogue()
+    activate CR
+
+    CR -> CR : findAll();
+                activate CR
+                CR --> CR : categories;
+                deactivate CR
+
+                loop for each Category
+
+                    CR -> Cat : getStatus()
+                    activate Cat
+
+                    Cat --> CR : Status
+                    deactivate Cat
+
+                alt if status = "Active"
+
+                    CR -> CR : add Category to result list
+
+
+                else else
+                    CR -> CR : skip Category
+                end
+        end
+
+        CR --> CMS: filteredCategories
+        deactivate CR
+
+        CMS --> CTRL: filteredCategories
+        deactivate CMS
+
+        CTRL --> SUI: categoriesList
+        deactivate CTRL
+
+deactivate SUI
+
+@enduml
