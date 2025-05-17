@@ -27,17 +27,19 @@ The figures presented in this catalog are already designed, tested, and stored i
 
 - US231.2 - The catalog shows, for each figure:
 
-  -  Name
+  - Code
+
+  - Name
+  
+  - Version
 
   - Description
 
   - Keywords
 
-  - Category Name
+  - Categories
 
 - US231.3 - The catalog doesn't show decommission figures.
-
-- US231.4 - Pagination should be supported for a large sets of figures.
 
 **Dependencies/References:**
 
