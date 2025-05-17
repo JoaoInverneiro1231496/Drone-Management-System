@@ -50,6 +50,10 @@
 
 ![Sequence Diagram](sequence%20diagram.svg)
 
+### 4.2. Class Diagram
+
+![Class Diagram](class%20diagram.svg)
+
 ### 4.3. Applied Patterns
 
 - Aggregate
