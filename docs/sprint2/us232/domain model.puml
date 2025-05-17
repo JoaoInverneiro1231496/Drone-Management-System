@@ -4,34 +4,50 @@ package "FigureAggregate" {
 
     entity Figure <<  root  >>{}
     class FigureName << (V,#FFAAAA) >>{}
-    class FigureStatus << (V,#FFAAAA) >>{}
+    enum FigureStatus {}
     class FigureKeyword << (V,#FFAAAA) >>{}
-    class FigureExclusivity << (V,#FFAAAA) >>{}
-    class FigureExclusivityDate << (V,#FFAAAA) >>{}
+    class FigureExclusivityStatus << (V,#FFAAAA) >>{}
 
     class FigureVersion << (V,#FFAAAA) >>{}
     class FigureCode << (V,#FFAAAA) >>{}
-    class FigureTextDescription << (V,#FFAAAA) >>{}
-}
-
-Figure "1" --> "1" FigureName
-Figure "1" --> "    1..*" FigureKeyword
-Figure "1" --> "1" FigureStatus
-
-Figure "1" -> "       1" FigureExclusivity
-FigureExclusivity "1" -> "       2" FigureExclusivityDate
-
-Figure "1" ----> "1" FigureVersion
-Figure "1  " ----> "1  " FigureCode
-Figure "1" ----> "1" FigureTextDescription
-
-package "FigureCategoryAggregate" {
+    class FigureDescription << (V,#FFAAAA) >>{}
 
     entity FigureCategory <<  root  >>{}
-    class CategoryName << (V,#FFAAAA) >>{}
 }
 
-FigureCategory "1" --> "1" CategoryName
+FigureName "1" --> "1" Figure
+FigureVersion "1" --> "1" Figure
+FigureCode "1  " --> "1  " Figure
+Figure "1" --> "    1..*" FigureKeyword
+FigureStatus "1" -> "1" Figure
 
-Figure "0..*" -> "1" FigureCategory
+Figure "1" ---> "       1" FigureExclusivityStatus
+
+
+Figure "1" ---> "1" FigureDescription
+
+package "CategoryAggregate" {
+
+    entity Category <<  root  >>{}
+    class CategoryName << (V,#FFAAAA) >>{}
+    class CategoryDescription << (V,#FFAAAA) >>{}
+    class CategoryStatus << (V,#FFAAAA) >>{}
+    class CategoryCreationDate << (V,#FFAAAA) >>{}
+    class CategoryStatusAlterationDate << (V,#FFAAAA) >>{}
+
+
+}
+
+
+
+CategoryName "1" <- "1" Category
+Category "1" --> "1" CategoryDescription
+Category "1" --> "1" CategoryStatus
+Category "1" --> "1" CategoryCreationDate
+Category "1" -> "1" CategoryStatusAlterationDate
+
+Figure "  1\t" -> "1..*" FigureCategory
+FigureCategory "    ..*\t\t\t" -> "\n1" Category
+
+
 @enduml

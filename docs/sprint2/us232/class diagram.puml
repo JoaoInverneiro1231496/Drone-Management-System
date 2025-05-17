@@ -1,0 +1,277 @@
+@startuml
+package presentation{
+    class CatalogUI {
+        + getPublicCatalogWithKeyword(keyword)
+        + getPublicCatalogWithCategory(category)
+    }
+
+    class SelectCategoriesUI {
+        + selectFromCategoryCatalog():
+    }
+}
+
+package figureManagement{
+
+    package domain{
+
+        package model{
+
+            class FigureName {
+              - name: String
+            }
+
+            enum FigureStatus {
+              ACTIVE
+              DECOMMISSIONED
+            }
+
+            class FigureExclusivityStatus {
+              - startDate: Calendar
+              - endDate: Calendar
+              + isPublic(): boolean
+            }
+
+            class FigureKeyword {
+              - name: String
+            }
+
+            class FigureCategory {
+              - figure: FIGURE
+              - category: CATEGORY
+            }
+
+            class Figure {
+              - id: long
+              - name: FigureName
+              - status: FigureStatus
+              - exclusivityStatus: ExclusivityStatus
+              - keywords: List<FigureKeyword>
+              - customer: Customer
+              - showDesigner: ShodroneUser
+
+              + getExclusivityStatus() : exclusivityStatus
+              + getStatus() : status
+            }
+        }
+
+
+        package repositories{
+            interface FigureRepository {
+                + getPublicCatalogWithKeyword(keyword): List<Figure>
+                + getPublicCatalogWithCategory(category): List<Figure>
+            }
+        }
+    }
+
+}
+
+
+package categoryManagement{
+
+    package domain{
+
+        package model{
+
+            class Category {
+                - id: int
+              - name: CategoryName
+              - status: CategoryStatus
+              - description: CategoryDescription
+              - creationDate: CategoryCreationDate
+              - statusAlterationDate: CategoryAlterationDate
+
+                + getStatus() : status
+            }
+
+            class CategoryName {
+              - name: String
+            }
+
+            class CategoryDescription {
+              - description: String
+            }
+
+            class CategoryStatus {
+              - status: Boolean
+            }
+
+            class CategoryCreationDate {
+              - date: Calendar
+            }
+
+            class CategoryAlterationDate {
+              - date: Calendar
+            }
+        }
+
+        package repositories{
+            interface CategoryRepository {
+                + getActiveCategoryCatalogue(): List<Category>
+            }
+        }
+    }
+
+
+}
+
+package customerManagement{
+
+    package domain{
+
+        package model{
+
+            class Customer {
+                ...
+            }
+        }
+    }
+}
+
+package userManagement{
+
+    package domain{
+
+        package model{
+
+            class ShodroneUser {
+                ...
+            }
+        }
+    }
+}
+
+
+package application{
+
+    class CategoryController {
+        + getActiveCategoryCatalogue(): List<Category>
+    }
+
+     class CategoryManagerService {
+        + getActiveCategoryCatalogue(): List<Category>
+     }
+
+    class CatalogController {
+        + getPublicCatalogWithKeyword(keyword): List<Figure>
+        + getPublicCatalogWithCategory(category): List<Figure>
+    }
+
+    class FigureManagerService {
+        + getPublicCatalogWithKeyword(keyword): List<Figure>
+                + getPublicCatalogWithCategory(category): List<Figure>
+    }
+
+    class AuthzRegistry{
+        + authorizationService() : AuthorizationService
+    }
+
+    class AuthorizationService{
+        + ensureAuthenticatedUserHasAnyOf(Role...) : void
+    }
+
+}
+
+
+package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+
+                class JpaFigureRepository{
+                + getPublicCatalogWithKeyword(keyword): List<Figure>
+                + getPublicCatalogWithCategory(category): List<Figure>
+                }
+
+                class JpaCategoryRepository{
+                    + getActiveCategoryCatalogue(): List<Category>
+                }
+
+                class JpaRepositoryFactory {
+                    + figures() : FigureRepository
+                }
+            }
+
+            package inmemory
+            {
+
+                class InMemoryFigureRepository{
+                + getPublicCatalogWithKeyword(keyword): List<Figure>
+                + getPublicCatalogWithCategory(category): List<Figure>
+                }
+
+                class InMemoryCategoryRepository{
+                    + getActiveCategoryCatalogue(): List<Category>
+                }
+
+                class InMemoryRepositoryFactory{
+                    + figures() : FigureRepository
+                }
+            }
+        }
+
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + figures() : FigureRepository
+        }
+    }
+
+FigureName "1" <-- "1" Figure
+FigureStatus "1" <-- "1" Figure
+FigureExclusivityStatus "1" <-- "1" Figure
+FigureKeyword "1" <-- "1" Figure
+Figure "1" --> "*" FigureCategory
+ShodroneUser "1" <-- "*" Figure
+Customer "1" <-- "*" Figure
+FigureCategory "*" --> "1" Category
+
+CatalogUI --> CatalogController
+SelectCategoriesUI --> CategoryController
+
+CatalogUI -> SelectCategoriesUI
+
+CatalogController ...> PersistenceContext
+CatalogController ..> RepositoryFactory
+
+JpaRepositoryFactory ..|> RepositoryFactory
+InMemoryRepositoryFactory ..|> RepositoryFactory
+
+InMemoryFigureRepository <.. InMemoryRepositoryFactory
+JpaFigureRepository <.. JpaRepositoryFactory
+InMemoryCategoryRepository <.. InMemoryRepositoryFactory
+JpaCategoryRepository <.. JpaRepositoryFactory
+
+PersistenceContext -> "1" RepositoryFactory : theFactory
+
+InMemoryFigureRepository .|> FigureRepository
+JpaFigureRepository .|> FigureRepository
+
+InMemoryCategoryRepository .|> CategoryRepository
+JpaCategoryRepository .|> CategoryRepository
+
+
+Figure <-- FigureRepository
+
+CatalogController --> "1" FigureManagerService : figureSvc
+CategoryController --> "1" CategoryManagerService : categorySvc
+
+FigureManagerService ----> "1" FigureRepository
+
+
+AuthzRegistry <. CategoryController
+AuthzRegistry <. CatalogController
+AuthzRegistry --> "1" AuthorizationService : authz
+
+
+Category -> CategoryName
+Category --> CategoryStatus
+Category --> CategoryDescription
+Category --> CategoryCreationDate
+Category --> CategoryAlterationDate
+
+@enduml
