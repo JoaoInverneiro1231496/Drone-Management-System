@@ -4,6 +4,7 @@ import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.figureManagement.domain.Figure;
+import shodrone.figureManagement.domain.FigureCategory;
 import shodrone.figureManagement.domain.FigureKeyword;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.Application;
@@ -64,8 +65,8 @@ public class JpaFigureRepository extends JpaAutoTxRepository<Figure, Long, Long>
 
         for (Figure figure : figures) {
             if (figure.exclusivityStatus().isPublic() && figure.status().isActive()) {
-                for (Category figureCategory : figure.categories()) {
-                    if (figureCategory.sameAs(category)) {
+                for (FigureCategory figureCategory : figure.categories()) {
+                    if (figureCategory.category().sameAs(category)) {
                         filteredFigures.add(figure);
                         break;
                     }

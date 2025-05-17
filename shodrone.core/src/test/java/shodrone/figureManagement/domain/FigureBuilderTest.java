@@ -97,7 +97,6 @@ public class FigureBuilderTest {
                 .withName(name)
                 .withDescription(description)
                 .withKeywords(keywords)
-                .withCategories(categories)
                 .withExclusivityStatus(publicStatus, null)
                 .withCustomer(customer)
                 .withShodroneUser(showDesigner);
@@ -108,7 +107,6 @@ public class FigureBuilderTest {
         assertEquals(FigureName.valueOf(name), figure.name());
         assertEquals(FigureDescription.valueOf(description), figure.description());
         assertEquals(2, figure.keywords().size());
-        assertEquals(1, figure.categories().size());
         assertTrue(figure.exclusivityStatus().isPublic());
         assertNull(figure.exclusivityStatus().startDate());
         assertNull(figure.exclusivityStatus().endDate());
@@ -122,7 +120,6 @@ public class FigureBuilderTest {
                 .withName(name)
                 .withDescription(description)
                 .withKeywords(keywords)
-                .withCategories(categories)
                 .withExclusivityStatus(privateStatus, null)
                 .withCustomer(customer)
                 .withShodroneUser(showDesigner);
@@ -133,7 +130,6 @@ public class FigureBuilderTest {
         assertEquals(FigureName.valueOf(name), figure.name());
         assertEquals(FigureDescription.valueOf(description), figure.description());
         assertEquals(2, figure.keywords().size());
-        assertEquals(1, figure.categories().size());
         assertFalse(figure.exclusivityStatus().isPublic());
         assertNotNull(figure.exclusivityStatus().startDate());
         assertNull(figure.exclusivityStatus().endDate());
@@ -147,7 +143,6 @@ public class FigureBuilderTest {
                 .withName(name)
                 .withDescription(description)
                 .withKeywords(keywords)
-                .withCategories(categories)
                 .withExclusivityStatus(privateStatus, endDate)
                 .withCustomer(customer)
                 .withShodroneUser(showDesigner);
@@ -158,7 +153,6 @@ public class FigureBuilderTest {
         assertEquals(FigureName.valueOf(name), figure.name());
         assertEquals(FigureDescription.valueOf(description), figure.description());
         assertEquals(2, figure.keywords().size());
-        assertEquals(1, figure.categories().size());
         assertFalse(figure.exclusivityStatus().isPublic());
         assertNotNull(figure.exclusivityStatus().startDate());
         assertNotNull(figure.exclusivityStatus().endDate());
@@ -172,7 +166,6 @@ public class FigureBuilderTest {
                 .withName(name)
                 .withDescription(description)
                 .withKeywords(keywords)
-                .withCategories(categories)
                 .withExclusivityStatus(publicStatus, null)
                 .withCustomer(null)
                 .withShodroneUser(showDesigner);
@@ -183,7 +176,6 @@ public class FigureBuilderTest {
         assertEquals(FigureName.valueOf(name), figure.name());
         assertEquals(FigureDescription.valueOf(description), figure.description());
         assertEquals(2, figure.keywords().size());
-        assertEquals(1, figure.categories().size());
         assertTrue(figure.exclusivityStatus().isPublic());
         assertNull(figure.exclusivityStatus().startDate());
         assertNull(figure.exclusivityStatus().endDate());

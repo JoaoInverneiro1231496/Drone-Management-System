@@ -37,4 +37,22 @@ public class InputValidation {
         return input;
     }
 
+    public static int getValidIntInput(String prompt, Predicate<Integer> validator, Supplier<String> errorMessage) {
+        Integer input = null;
+
+        do {
+            try{
+                input = Integer.parseInt(Console.readLine(prompt));
+                if (!validator.test(input)) {
+                    System.out.println(errorMessage.get());
+                    input = null;
+                }
+            }catch (NumberFormatException e){
+                System.out.println("Invalid integer format. Please enter a valid integer.");
+            }
+        }while (input == null);
+
+        return input;
+    }
+
 }

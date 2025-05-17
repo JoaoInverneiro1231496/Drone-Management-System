@@ -13,10 +13,10 @@ activate crm
     crm -> sys: Asks to list a customer's show requests
     activate sys
 
-        sys --> crm: Requests data(customer's email)
+        sys --> crm: Presents a list of customers
     deactivate sys
 
-    crm -> sys: Inserts data
+    crm -> sys: Chooses the customer
     activate sys
 
         sys --> crm: List of show requests

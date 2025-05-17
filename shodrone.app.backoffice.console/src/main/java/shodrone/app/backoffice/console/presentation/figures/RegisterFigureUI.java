@@ -84,7 +84,7 @@ public class RegisterFigureUI extends AbstractUI {
         // Confirmation ----------------------
 
         System.out.println("\n\nFigure's information\n");
-        showFigureInformation(name, description, status, endDate, keywords, customer, systemUser);
+        showFigureInformation(name, description, status, endDate, keywords, categories, customer, systemUser);
 
         boolean confirm = Console.readBoolean("Do you want to create the figure? (y/n)");
 
@@ -157,7 +157,7 @@ public class RegisterFigureUI extends AbstractUI {
     /**
      * Displays the given figure's details.
      */
-    private void showFigureInformation(String name, String description, String status, String endDate, Set<String> keywords, Customer customer, SystemUser showDesigner) {
+    private void showFigureInformation(String name, String description, String status, String endDate, Set<String> keywords, Set<Category> categories, Customer customer, SystemUser showDesigner) {
         System.out.println("Name: " + name);
         System.out.println("Description: " + description);
         if (customer != null){
@@ -172,12 +172,19 @@ public class RegisterFigureUI extends AbstractUI {
             }
         }
 
-        String keywordsstr = "Keyword(s): ";
+        String keywordsStr = "Keyword(s): ";
         for (String keyword : keywords) {
-            keywordsstr += keyword + " ";
+            keywordsStr += keyword + " ";
         }
 
-        System.out.println(keywordsstr);
+        System.out.println(keywordsStr);
+
+        String categoriesStr = "Category: ";
+        for (Category category : categories) {
+            categoriesStr += category.name() + " ";
+        }
+
+        System.out.println(categoriesStr);
 
         System.out.println("Created by: " + showDesigner.name().toString());
 

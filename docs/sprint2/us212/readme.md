@@ -28,8 +28,7 @@ This functionality is essential for managing user access without permanently del
 
 ## 3. Analysis
 
-The team chose to prompt the administrator to specify the type of action (enabling or disabling a user), helping streamline the process of locating the appropriate users. 
-Pagination was also introduced to enhance usability and performance when browsing through large user lists.
+The team chose to prompt the administrator to specify the type of action (enabling or disabling a user), helping streamline the process of locating the appropriate users.
 
 ### Relevant Domain Model Excerpt
 
@@ -50,6 +49,13 @@ Pagination was also introduced to enhance usability and performance when browsin
 ![Class Diagram](class%20diagram.svg)
 
 ### 4.3. Applied Patterns
+
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
 
 ### 4.4. Acceptance Tests
 

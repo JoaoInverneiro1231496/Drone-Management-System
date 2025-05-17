@@ -3,9 +3,12 @@ package shodrone.app.backoffice.console.presentation.showRequests;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
+import shodrone.app.common.console.util.InputValidation;
 import shodrone.customerManagement.application.CustomerPrinter;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.showRequestManagement.application.RegisterShowRequestController;
+
+import java.util.regex.Pattern;
 
 /**
  * User Interface class responsible for handling the interactive process of registering a new show request.
@@ -18,6 +21,10 @@ import shodrone.showRequestManagement.application.RegisterShowRequestController;
 public class RegisterShowRequestUI extends AbstractUI {
 
     private final RegisterShowRequestController controller = new RegisterShowRequestController();
+
+    private static final Pattern DATE_PATTERN = Pattern.compile("^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/([0-9]{4})$");
+    private static final Pattern TIME_PATTERN = Pattern.compile("^([01][0-9]|2[0-3]):[0-5][0-9]$");
+    private static final Pattern VALID_FILE_NAME_PATTERN = Pattern.compile("^[\\w,\\s-]+\\.(pdf|txt|docx)$");
 
     /**
      * Executes the UI flow for registering a show request.
@@ -33,20 +40,27 @@ public class RegisterShowRequestUI extends AbstractUI {
 
         //Data for ShowPlace
         final String address = Console.readLine("Enter address: ");
-        final int height = Integer.parseInt(Console.readLine("Enter height: "));
+        final int height = InputValidation.getValidIntInput("Enter height: ", inputHeight -> inputHeight > 0,
+                () -> "Height must be a positive number");
 
         //Data for ShowDuration
-        final int duration = Integer.parseInt(Console.readLine("Enter duration: "));
+        final int duration = InputValidation.getValidIntInput("Enter duration: ", inputDuration -> inputDuration > 0,
+                () -> "Duration must be a positive number");
 
         //Data for ShowDate
-        final String date = Console.readLine("Enter date: ");
-        final String time = Console.readLine("Enter time: ");
+        final String date = InputValidation.getValidStringInput("Enter date: ", inputDate -> DATE_PATTERN.matcher(inputDate).matches(),
+                () -> "Invalid date format. It should be dd/MM/yyyy" );
+
+        final String time = InputValidation.getValidStringInput("Enter time: ", inputTime -> TIME_PATTERN.matcher(inputTime).matches(),
+                () -> "Invalid time format. It should be HH:mm" );
 
         //Data for ShowDroneQtd
-        final int droneQuantity = Integer.parseInt(Console.readLine("Enter drone quantity: "));
+        final int droneQuantity = InputValidation.getValidIntInput("Enter drone quantity: ", inputQuantity -> inputQuantity > 0,
+                () -> "Drone quantity must be a positive number" );
 
         //Data for ShowRequestDescriptionFile
-        final String descriptionFile = Console.readLine("Enter description file: ");
+        final String descriptionFile = InputValidation.getValidStringInput("Enter description file: ", inputFile -> VALID_FILE_NAME_PATTERN.matcher(inputFile).matches(),
+                () -> "Invalid description file format. It should be .pdf or .txt or .docx" );
 
         //Presents the show data
         System.out.println("\nShow Request's details:");

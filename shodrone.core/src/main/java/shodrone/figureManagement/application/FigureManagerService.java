@@ -42,8 +42,10 @@ public class FigureManagerService {
 
     @Transactional
     public Figure registerNewFigure(final String name, final String description, final String exclusivityStatus, final String endDate, final Set<String> keywords, Set<Category> categories, Customer customer, SystemUser systemUser) {
-        figureBuilder.withName(name).withDescription(description).withExclusivityStatus(exclusivityStatus, endDate).withKeywords(keywords).withCategories(categories).withCustomer(customer).withShodroneUser(getShodroneUser(systemUser));
+        figureBuilder.withName(name).withDescription(description).withExclusivityStatus(exclusivityStatus, endDate).withKeywords(keywords).withCustomer(customer).withShodroneUser(getShodroneUser(systemUser));
         Figure newFigure = figureBuilder.build();
+
+        newFigure.addCategories(categories);
 
         return this.figureRepository.save(newFigure);
     }

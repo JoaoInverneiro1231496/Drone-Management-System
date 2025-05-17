@@ -9,7 +9,6 @@ The client has requested a feature that allows administrators to view a list of 
 "**US213** As Administrator, I want to be able to list the users of the backoffice, including their status."
 
 - Develop a feature that displays a list of all registered backoffice users.
-- Implement pagination to improve usability and reduce memory usage when handling a large number of users.
 
 **Client Specifications:**
 
@@ -17,8 +16,7 @@ The client has requested a feature that allows administrators to view a list of 
 
 **Acceptance Criteria:**
 
-- **US213.1** The user list must be paginated to ensure that the system does not load all user data into memory at once.
-- **US213.2** Each user entry must display the name, email, roles, and current status.
+- **US213.1** Each user entry must display the name, email, roles, and current status.
 
 **Dependencies/References:**
 
@@ -26,7 +24,6 @@ The client has requested a feature that allows administrators to view a list of 
 
 ## 3. Analysis
 
-The team prioritized performance and scalability in designing the listing feature. Pagination was implemented at the data source level to avoid loading all users into memory. 
 The team agreed on a concise set of user data fields (name, email, roles, and status).
 
 ### Relevant Domain Model Excerpt
@@ -48,6 +45,13 @@ The team agreed on a concise set of user data fields (name, email, roles, and st
 ![Class Diagram](class%20diagram.svg)
 
 ### 4.3. Applied Patterns
+
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
 
 ### 4.4. Acceptance Tests
 

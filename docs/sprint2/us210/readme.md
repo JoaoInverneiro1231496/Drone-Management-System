@@ -51,6 +51,13 @@ Since the User Story does not specify a particular functionality, the Sequence D
 
 ### 4.3. Applied Patterns
 
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
+
 ### 4.4. Acceptance Tests
 
 **Test 1:** Ensures that `PasswordHasher` correctly validates a raw password against its encoded version.
