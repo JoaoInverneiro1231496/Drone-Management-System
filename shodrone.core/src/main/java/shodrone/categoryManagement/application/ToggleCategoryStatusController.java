@@ -23,6 +23,10 @@ public class ToggleCategoryStatusController {
     }
 
     public Iterable<Category> getCategoryCatalogue() {
+
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.POWER_USER);
+
         return categoryManagementSvc.getCategoryCatalogue();
     }
 
