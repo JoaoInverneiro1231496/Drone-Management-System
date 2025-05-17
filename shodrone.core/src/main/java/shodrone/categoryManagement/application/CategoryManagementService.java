@@ -1,6 +1,7 @@
 package shodrone.categoryManagement.application;
 
 import eapli.framework.time.util.CurrentTimeCalendars;
+import org.springframework.dao.DuplicateKeyException;
 import shodrone.categoryManagement.domain.*;
 import shodrone.categoryManagement.repositories.CategoryRepository;
 
@@ -28,11 +29,17 @@ public class CategoryManagementService {
     }
 
     public Category addCategory(String name, String description) {
+        if(categoryNameExists(name)) {
+            throw new DuplicateKeyException("Category name already exists");
+        }
         Category category = categoryBuilder.withName(name).withDescription(description).withCreationDate(CurrentTimeCalendars.now()).build();
         return categoryRepository.save(category);
     }
 
     public Category editCategory(Category category, String name, String description) {
+        if(categoryNameExists(name)) {
+            throw new DuplicateKeyException("Category name already exists");
+        }
         if(name != null) {
             CategoryName categoryName = CategoryName.valueOf(name);
             category.editName(categoryName);
@@ -53,15 +60,12 @@ public class CategoryManagementService {
         return categoryRepository.save(category);
     }
 
+    public boolean categoryNameExists(String name) {
+        return ((List<Category>) categoryRepository.findAll()).stream()
+                .anyMatch(c -> c.name().toString().equalsIgnoreCase(name));
+    }
+
     public List<Category> getActiveCategoryCatalogue() {
-        List<Category> filteredCategories = new ArrayList<>();
-
-        for (Category category : categoryRepository.findAll()) {
-            if (category.status() == CategoryStatus.ACTIVE) {
-                filteredCategories.add(category);
-            }
-        }
-
-        return filteredCategories;
+        return categoryRepository.getActiveCategoryCatalogue();
     }
 }

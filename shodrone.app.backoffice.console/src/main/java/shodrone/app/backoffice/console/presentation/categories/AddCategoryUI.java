@@ -10,7 +10,7 @@ public class AddCategoryUI extends AbstractUI {
 
     private final AddCategoryController controller = new AddCategoryController();
 
-//    private static final Pattern VALID_NAME = Pattern.compile("^[a-zA-ZÀ-ÿ0-9 ,\\-]+");
+    private static final Pattern VALID_NAME = Pattern.compile("^[a-zA-ZÀ-ÿ0-9 ,\\-]+");
 
     /**
      * Executes the UI flow for adding a new Category.
@@ -22,8 +22,11 @@ public class AddCategoryUI extends AbstractUI {
         //Requests Data
 
         //Data for CategoryName
+        String name;
+        do {
+            name = Console.readLine("Enter Name: ");
+        } while (!VALID_NAME.matcher(name).matches());
 
-        final String name = Console.readLine("Enter Name: ");
 
         //Data for CategoryDescription
         final String description = Console.readLine("Enter description: ");
@@ -40,7 +43,6 @@ public class AddCategoryUI extends AbstractUI {
             boolean registeredCategory = controller.addCategory(name, description);
 
             if (!registeredCategory) {
-                System.out.println("Error registering new category!");
                 return false;
             }
 

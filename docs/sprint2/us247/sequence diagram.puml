@@ -8,9 +8,15 @@ autonumber
 actor "Show Designer/\nCRM Collaborator" as user
 participant "ListCategoriesUI" as UI <<presentation>>
 participant "ListCategoriesController" as CTRL <<application>>
+
+participant "AuthzRegistry" as AR <<application>>
 participant "PersistenceContext" as PS <<persistence>>
 participant "CategoryManagementService" as CMS <<service>>
 participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AUS <<service>>
+
+participant "CategoryBuilder" as CB <<builder>>
 database "CategoryRepository" as CR <<repository>>
 
 activate user
@@ -20,6 +26,12 @@ user -> UI: Asks to list all figure categories
 
         UI -> CTRL**: create()
         activate CTRL
+
+            CTRL -> AR : authorizationService()
+            activate AR
+
+                AR --> CTRL : authorizationService
+            deactivate AR
 
             CTRL -> PS: repositories()
             activate PS
@@ -31,24 +43,23 @@ user -> UI: Asks to list all figure categories
             CTRL -> RF: categories()
             activate RF
 
-                RF -> CR : create()
                 RF --> CTRL : categoryRepository
             deactivate RF
 
-            CTRL -> CMS**: create(categoryRepository)
+            CTRL -> CB**: create()
+
+            CTRL -> CMS**: create(categoryRepository, categoryBuilder)
         deactivate CTRL
 
         UI -> CTRL: getCategoryCatalogue()
         activate CTRL
 
-            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
-            end group
+            CTRL -> AUS: ensureAuthenticatedUserHasAnyOf(ShowDesignerRole, CRMCollaboratorRole)
 
             CTRL -> CMS: getCategoryCatalogue()
             activate CMS
 
-                CMS -> CR: getCategoryCatalogue()
+                CMS -> CR: findAll()
                 activate CR
 
                     CR --> CMS: categoryList

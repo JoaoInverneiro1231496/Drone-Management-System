@@ -9,7 +9,7 @@ public enum CategoryStatus {
     /**
      * Category has been inactivated by the Show Designer.
      */
-    INACTIVE("Inactive"),;
+    INACTIVE("Inactive");
 
     private final String description;
 

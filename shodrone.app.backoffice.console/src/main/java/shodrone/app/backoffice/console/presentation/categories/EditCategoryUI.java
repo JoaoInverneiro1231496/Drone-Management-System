@@ -8,9 +8,13 @@ import shodrone.categoryManagement.application.EditCategoryController;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.common.UI.FieldEditMenu;
 
+import java.util.regex.Pattern;
+
 public class EditCategoryUI extends AbstractUI {
 
     private final EditCategoryController controller = new EditCategoryController();
+
+    private static final Pattern VALID_NAME = Pattern.compile("^[a-zA-ZÀ-ÿ0-9 ,\\-]+");
 
     /**
      * Executes the UI flow for editing a Category.
@@ -38,7 +42,9 @@ public class EditCategoryUI extends AbstractUI {
 
             switch (option) {
                 case 1:
-                    name = Console.readLine("Type a new name: ");
+                    do {
+                        name = Console.readLine("Type a new Name: ");
+                    } while (!VALID_NAME.matcher(name).matches());
                     break;
                 case 2:
                     description = Console.readLine("Type a new description: ");
@@ -67,7 +73,6 @@ public class EditCategoryUI extends AbstractUI {
             boolean registeredCategory = controller.editCategory(selectedCategory, name, description);
 
             if (!registeredCategory) {
-                System.out.println("Error editing the category!");
                 return false;
             }
 

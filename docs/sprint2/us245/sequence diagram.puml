@@ -8,11 +8,17 @@ autonumber
 actor "Show Designer" as SD
 participant "AddCategoryUI" as UI <<presentation>>
 participant "AddCategoryController" as CTRL <<application>>
-participant "PersistenceContext" as PS <<persistence>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
 participant "CategoryManagementService" as CMS <<service>>
 participant "RepositoryFactory" as RF <<factory>>
-database "CategoryRepository" as CR <<repository>>
+
+participant "AuthorizationService" as AUS <<service>>
+
+participant "CategoryBuilder" as CB <<builder>>
 participant "category:Category" as FC <<domain>>
+database "CategoryRepository" as CR <<repository>>
 
 activate SD
 
@@ -22,21 +28,27 @@ activate SD
         UI -> CTRL** : create()
         activate CTRL
 
-            CTRL -> PS: repositories()
-            activate PS
+            CTRL -> AR : authorizationService()
+                        activate AR
 
-                PS -> RF**: create()
-                PS --> CTRL: factory
-            deactivate PS
+                            AR --> CTRL : authorizationService
+                        deactivate AR
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF**: create()
+                PC --> CTRL: factory
+            deactivate PC
 
             CTRL -> RF: categories()
             activate RF
 
-                RF -> CR : create()
                 RF --> CTRL : categoryRepository
             deactivate RF
 
-            CTRL -> CMS**: create(categoryRepository)
+            CTRL -> CB**: create()
+
+            CTRL -> CMS**: create(categoryRepository, categoryBuilder)
         deactivate CTRL
 
         UI --> SD: Requests data (name, description)
@@ -53,14 +65,27 @@ activate SD
 
         UI -> CTRL: addCategory(name, description)
         activate CTRL
-            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
-            end group
+
+            CTRL -> AUS: ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
 
             CTRL -> CMS: addCategory(name, description)
             activate CMS
 
-                CMS -> FC**: create(name, description)
+                CMS -> CB: withName(name)
+                CMS -> CB: withDescription(description)
+                CMS -> CB: withCreationDate(creationDate)
+
+                note over CMS
+                    Creation date is obtained within
+                    the service to be sent as a parameter
+                end note
+                CMS -> CB: build()
+                activate CB
+
+                    CB -> FC**: create(name, description, creationDate)
+                    CB --> CMS: category
+                deactivate CB
+
                 CMS -> CR: save(category)
                 activate CR
 

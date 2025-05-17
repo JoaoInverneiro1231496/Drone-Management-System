@@ -8,9 +8,15 @@ autonumber
 actor "Show Designer" as SD
 participant "EditFigureCategoryUI" as UI <<presentation>>
 participant "EditFigureCategoryController" as CTRL <<application>>
-participant "PersistenceContext" as PS <<persistence>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
 participant "CategoryManagementService" as CMS <<service>>
 participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AUS <<service>>
+
+participant "CategoryBuilder" as CB <<builder>>
 database "CategoryRepository" as CR <<repository>>
 participant "category:Category" as FC <<domain>>
 
@@ -22,34 +28,38 @@ activate SD
         UI -> CTRL** : create()
         activate CTRL
 
-            CTRL -> PS: repositories()
-            activate PS
+            CTRL -> AR : authorizationService()
+            activate AR
 
-                PS -> RF**: create()
-                PS --> CTRL: factory
-            deactivate PS
+                AR --> CTRL : authorizationService
+            deactivate AR
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF**: create()
+                PC --> CTRL: factory
+            deactivate PC
 
             CTRL -> RF: categories()
             activate RF
 
-                RF -> CR : create()
                 RF --> CTRL : categoryRepository
             deactivate RF
 
-            CTRL -> CMS**: create(categoryRepository)
+            CTRL -> CB**: create()
+            CTRL -> CMS**: create(categoryRepository, categoryBuilder)
         deactivate CTRL
 
         UI -> CTRL: getCategoryCatalogue()
         activate CTRL
 
-            group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-                    CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
-            end group
+            CTRL -> AUS: ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
 
             CTRL -> CMS: getCategoryCatalogue()
             activate CMS
 
-                CMS -> CR: getCategoryCatalogue()
+                CMS -> CR: findAll()
                 activate CR
 
                     CR --> CMS: categoryList
@@ -67,12 +77,26 @@ activate SD
     SD -> UI: Selects data (category)
     activate UI
 
-        UI -> UI: keep categoryID
+        UI -> UI: keep category
         UI --> SD: Requests data (name and/or description)
+
+    loop while option != 0
+
+        UI --> SD: Presents the fields to edit
+    deactivate UI
+
+    SD -> UI: Chooses field to edit
+    activate UI
+
+        UI --> SD: Requests data (name or description)
     deactivate UI
 
     SD -> UI: Inserts requested data
     activate UI
+
+        UI -> UI: keep data
+
+    end
 
         UI --> SD: Asks for confirmation
     deactivate UI
@@ -80,23 +104,23 @@ activate SD
     SD -> UI: Confirms data
     activate UI
 
-        UI -> CTRL: editCategory(categoryID, name, description)
+        UI -> CTRL: editCategory(category, name, description)
         activate CTRL
 
-            CTRL -> CMS: editCategory(categoryID, name, description)
+            CTRL -> CMS: editCategory(category, name, description)
             activate CMS
-
-                CMS -> CR: findById(categoryID)
-                activate CR
-
-                    CR --> CMS: category
-                deactivate CR
 
                 note over CMS
                     Converts name/description into value objects
-                    before calling domain entity.
+                    before sending them to the domain entity.
                 end note
-                CMS -> FC: edit(CategoryName, CategoryDescription)
+                CMS -> FC: editName(CategoryName)
+                activate FC
+
+                    FC --> CMS: category
+                deactivate FC
+
+                CMS -> FC: editDescription(CategoryDescription)
                 activate FC
 
                     FC --> CMS: category

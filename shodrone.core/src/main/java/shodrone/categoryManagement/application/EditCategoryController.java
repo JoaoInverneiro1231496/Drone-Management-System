@@ -2,6 +2,8 @@ package shodrone.categoryManagement.application;
 
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.categoryManagement.domain.CategoryBuilder;
 import shodrone.categoryManagement.repositories.CategoryRepository;
@@ -23,6 +25,10 @@ public class EditCategoryController {
     }
 
     public Iterable<Category> getCategoryCatalogue() {
+
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.POWER_USER);
+
         return categoryManagementSvc.getCategoryCatalogue();
     }
 
@@ -35,8 +41,8 @@ public class EditCategoryController {
             // Delegate to the service layer for category alteration logic
             categoryManagementSvc.editCategory(category, name, description);
             return true;
-        } catch (IllegalArgumentException e){
-            System.out.println("Error editing category: " + e.getMessage());
+        } catch (IllegalArgumentException | DuplicateKeyException | ConstraintViolationException e){
+            System.out.println("Error editing the category: " + e.getMessage());
             return false;
         }
     }

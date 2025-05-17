@@ -1,9 +1,5 @@
 package shodrone.categoryManagement;
 
-import eapli.framework.infrastructure.authz.domain.model.NilPasswordPolicy;
-import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
-import eapli.framework.infrastructure.authz.domain.model.SystemUser;
-import eapli.framework.infrastructure.authz.domain.model.SystemUserBuilder;
 import eapli.framework.time.util.CurrentTimeCalendars;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,15 +7,14 @@ import shodrone.categoryManagement.domain.Category;
 import shodrone.categoryManagement.domain.CategoryDescription;
 import shodrone.categoryManagement.domain.CategoryName;
 import shodrone.categoryManagement.domain.CategoryStatus;
-import shodrone.customerManagement.domain.*;
 
 import java.util.Calendar;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class CategoryTest {
     private CategoryName name;
+    private CategoryName badName;
     private CategoryDescription description;
     private Calendar creationDate;
     private Calendar alterationDate;
@@ -27,6 +22,7 @@ class CategoryTest {
     @BeforeEach
     void setUp() {
         name = CategoryName.valueOf("Category Name");
+        badName = CategoryName.valueOf("Bad_Name!");
         description = CategoryDescription.valueOf("Category Description");
         creationDate = CurrentTimeCalendars.now();
         alterationDate = CurrentTimeCalendars.now();
@@ -44,6 +40,11 @@ class CategoryTest {
     }
 
     @Test
+    void constructorShouldThrowOnIncorrectFormat() {
+        assertThrows(IllegalArgumentException.class, () -> new Category(badName, description, creationDate));
+    }
+
+    @Test
     void constructorShouldThrowOnNullParameters() {
         assertThrows(IllegalArgumentException.class, () -> new Category(null, description, creationDate));
         assertThrows(IllegalArgumentException.class, () -> new Category(name, null, creationDate));
@@ -56,6 +57,12 @@ class CategoryTest {
         category.editName(CategoryName.valueOf("New Name"));
 
         assertEquals("New Name", category.name().toString());
+    }
+
+    @Test
+    void editNameShouldThrowOnIncorrectFormat() {
+        Category category = new Category(name, description, creationDate);
+        assertThrows(IllegalArgumentException.class, () -> category.editName(badName));
     }
 
     @Test

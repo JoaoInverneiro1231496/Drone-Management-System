@@ -2,6 +2,8 @@ package shodrone.categoryManagement.application;
 
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import shodrone.categoryManagement.domain.CategoryBuilder;
 import shodrone.categoryManagement.repositories.CategoryRepository;
 import shodrone.infrastructure.persistence.PersistenceContext;
@@ -30,7 +32,8 @@ public class AddCategoryController {
             // Delegate to the service layer for category creation logic
             categoryManagementSvc.addCategory(name, description);
             return true;
-        }catch (IllegalArgumentException e){
+        }catch (IllegalArgumentException | DuplicateKeyException | ConstraintViolationException e){
+            System.out.println("Error adding the new category: " + e.getMessage());
             return false;
         }
     }
