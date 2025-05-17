@@ -11,9 +11,17 @@ participant ":System" as sys
 activate col
 
     col -> sys: Ask to create a show request
+
     activate sys
 
-        sys --> col: Requests data(Customer, Place, Time,\nNumber of drones requested, Duration,\nDescription Document, CustomerMembership)
+        sys --> col: Presents a list of customers to choose
+    deactivate sys
+
+    col -> sys: Chooses the customer
+
+    activate sys
+
+        sys --> col: Requests data(Place, Time,\nNumber of drones requested, Duration,\nDescription Document)
     deactivate sys
 
     col -> sys: Inserts requested data

@@ -5,6 +5,7 @@ import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.ListWidget;
 import eapli.framework.presentation.console.SelectWidget;
+import shodrone.app.common.console.util.InputValidation;
 import shodrone.common.UI.FieldEditMenu;
 import shodrone.customerManagement.application.CustomerPrinter;
 import shodrone.customerManagement.domain.Customer;
@@ -12,10 +13,14 @@ import shodrone.showRequestManagement.application.EditShowRequestController;
 import shodrone.showRequestManagement.application.ShowRequestPrinter;
 import shodrone.showRequestManagement.domain.ShowRequest;
 
+import java.util.regex.Pattern;
+
 public class EditShowRequestUI extends AbstractUI {
     private final EditShowRequestController controller = new EditShowRequestController();
 
-
+    private static final Pattern DATE_PATTERN = Pattern.compile("^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/([0-9]{4})$");
+    private static final Pattern TIME_PATTERN = Pattern.compile("^([01][0-9]|2[0-3]):[0-5][0-9]$");
+    private static final Pattern VALID_FILE_NAME_PATTERN = Pattern.compile("^[\\w,\\s-]+\\.(pdf|txt|docx)$");
 
     @Override
     protected boolean doShow() {
@@ -50,20 +55,26 @@ public class EditShowRequestUI extends AbstractUI {
             switch (option) {
                 case 1:
                     address = Console.readLine("Enter address: ");
-                    height = Console.readInteger("Enter height: ");
+                    height = InputValidation.getValidIntInput("Enter height: ", inputHeight -> inputHeight > 0,
+                            () -> "Height must be a positive number");
                     break;
                 case 2:
-                    duration = Console.readInteger("Enter duration: ");
+                    duration = InputValidation.getValidIntInput("Enter duration: ", inputDuration -> inputDuration > 0,
+                            () -> "Duration must be a positive number");
                     break;
                 case 3:
-                    date = Console.readLine("Enter date (dd/MM/yyyy): ");
-                    time = Console.readLine("Enter time (HH:mm): ");
+                    date = InputValidation.getValidStringInput("Enter date: ", inputDate -> DATE_PATTERN.matcher(inputDate).matches(),
+                            () -> "Invalid date format. It should be dd/MM/yyyy" );
+                    time = InputValidation.getValidStringInput("Enter time: ", inputTime -> TIME_PATTERN.matcher(inputTime).matches(),
+                            () -> "Invalid time format. It should be HH:mm" );
                     break;
                 case 4:
-                    droneQtd = Console.readInteger("Enter drone quantity: ");
+                    droneQtd = InputValidation.getValidIntInput("Enter drone quantity: ", inputQuantity -> inputQuantity > 0,
+                            () -> "Drone quantity must be a positive number" );
                     break;
                 case 5:
-                    descriptionFile = Console.readLine("Enter description file: ");
+                    descriptionFile = InputValidation.getValidStringInput("Enter description file: ", inputFile -> VALID_FILE_NAME_PATTERN.matcher(inputFile).matches(),
+                            () -> "Invalid description file format. It should be .pdf or .txt or .docx" );
                     break;
                 case 0:
                     editing = false;

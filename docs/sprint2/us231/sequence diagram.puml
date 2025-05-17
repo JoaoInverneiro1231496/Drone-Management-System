@@ -8,6 +8,9 @@ autonumber
 actor "CRM \nCollaborator" as CRMCol
 participant ":CatalogUI" as UI <<presentation>>
 participant "CatalogController" as CTRL <<application>>
+participant "AuthorizationService" as AS <<service>>
+participant "AuthzRegistry" as AR <<application>>
+
 participant "PersistenceContext" as PS <<persistence>>
 participant "RepositoryFactory" as RF <<factory>>
 database FigureRepository as FR <<repository>>
@@ -21,6 +24,12 @@ activate CRMCol
 
     UI -> CTRL** : create
     activate CTRL
+
+        CTRL -> AR: authorizationService()
+        activate AR
+
+            AR --> CTRL: authorizationService
+        deactivate AR
 
         CTRL -> PS: repositories()
         activate PS
@@ -46,13 +55,15 @@ activate CRMCol
     UI -> CTRL : getPublicCatalog()
     activate CTRL
 
-    group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-        CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-    end group
+    CTRL -> AS: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
 
-    CTRL -> FR : getPublicCatalog()
+    CTRL -> FR : publicAndActiveCatalog()
     activate FR
 
+    FR -> FR : findAll();
+    activate FR
+    FR --> FR : figures;
+    deactivate FR
 
     loop for each Figure
 
@@ -62,27 +73,22 @@ activate CRMCol
         Fig --> FR : exclusivityStatus
         deactivate Fig
 
-        alt if exclusivityStatus = "Public"
+        FR -> Fig : getStatus()
+        activate Fig
 
-            FR -> Fig : getStatus()
-            activate Fig
+        Fig --> FR : status
+        deactivate Fig
 
-            Fig --> FR : status
-            deactivate Fig
 
-            alt if status = "Active"
-                FR -> FR : add Figure to result list
-            else else
-                FR -> FR : skip Figure
-            end
-
+        alt if exclusivityStatus.isPublic() && status = "Active"
+            FR -> FR : add Figure to result list
         else else
             FR -> FR : skip Figure
         end
 
     end
 
-    FR --> CTRL: publicAndActiveFigureList
+    FR --> CTRL: filteredFigures
     deactivate FR
 
     CTRL -> UI : publicAndActiveFigureList
@@ -91,12 +97,14 @@ activate CRMCol
         UI --> CRMCol: Shows the selectable public catalog
     deactivate UI
 
-    loop while option != 0
+    loop while option != 0 || publicAndActiveFigureList.notEmpty
 
         CRMCol -> UI : Selects a figure
     activate UI
 
-    UI -> UI: keep figureID
+    UI -> UI: keep selectedFigure
+
+    UI -> UI: publicAndActiveFigureList.remove(selectedFigure)
 
     end loop
 

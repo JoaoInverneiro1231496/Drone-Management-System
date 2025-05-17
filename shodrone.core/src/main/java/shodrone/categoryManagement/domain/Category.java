@@ -5,9 +5,12 @@ import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
 import shodrone.common.domain.Address;
+import shodrone.figureManagement.domain.FigureCategory;
 import shodrone.userManagement.domain.ShodroneUser;
 
 import java.util.Calendar;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(
@@ -52,6 +55,9 @@ public class Category implements AggregateRoot<Long> {
      */
     @ManyToOne
     private ShodroneUser showDesigner;
+
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<FigureCategory> figureCategories = new HashSet<>();
 
     /**
      * Constructs a new {@code Category} with the provided details.

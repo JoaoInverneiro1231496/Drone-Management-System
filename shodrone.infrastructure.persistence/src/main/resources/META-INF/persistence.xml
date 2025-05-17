@@ -17,6 +17,7 @@
 		<class>shodrone.customerManagement.domain.Customer</class>
 		<class>shodrone.figureManagement.domain.Figure</class>
 		<class>shodrone.figureManagement.domain.FigureKeyword</class>
+		<class>shodrone.figureManagement.domain.FigureCategory</class>
 		<class>shodrone.showRequestManagement.domain.ShowRequest</class>
 		<class>shodrone.categoryManagement.domain.Category</class>
 

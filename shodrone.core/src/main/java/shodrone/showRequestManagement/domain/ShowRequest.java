@@ -85,7 +85,7 @@ public class ShowRequest implements AggregateRoot<Long> {
     @Enumerated(EnumType.STRING)
     private CustomerMembership customerMembership;
 
-    @OneToOne(cascade = CascadeType.ALL)
+    @ManyToOne
     private ShodroneUser shodroneUser;
 
     @ElementCollection
@@ -97,9 +97,7 @@ public class ShowRequest implements AggregateRoot<Long> {
     @Version
     private Long version;
 
-    public Customer getCustomer() {
-        return customer;
-    }
+
 
     /**
      * Constructs a new {@code ShowRequest} with the specified parameters.
@@ -136,6 +134,10 @@ public class ShowRequest implements AggregateRoot<Long> {
      * Protected no-arg constructor for JPA.
      */
     protected ShowRequest() {}
+
+    public Customer getCustomer() {
+        return customer;
+    }
 
     public ShowPlace getPlace() {return this.place;}
 

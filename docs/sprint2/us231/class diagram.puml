@@ -5,7 +5,7 @@ package presentation{
     }
 }
 
-package figure{
+package figureManagement{
 
     package domain{
 
@@ -15,28 +15,34 @@ package figure{
               - name: String
             }
 
-            class FigureStatus {
-              - status: String
+            enum FigureStatus {
+              ACTIVE
+              DECOMMISSIONED
             }
 
             class FigureExclusivityStatus {
-              - exclusivityStatus: String
               - startDate: Calendar
               - endDate: Calendar
+              + isPublic(): boolean
             }
 
             class FigureKeyword {
               - name: String
             }
 
+            class FigureCategory {
+              - figure: FIGURE
+              - category: CATEGORY
+            }
+
             class Figure {
-              - id: int
+              - id: long
               - name: FigureName
               - status: FigureStatus
               - exclusivityStatus: ExclusivityStatus
               - keywords: List<FigureKeyword>
-              - costumerId: int
-              - crmCollaboratorId: int
+              - customer: Customer
+              - showDesigner: ShodroneUser
 
               + getExclusivityStatus() : exclusivityStatus
               + getStatus() : status
@@ -54,29 +60,40 @@ package figure{
 }
 
 
-package category{
+package categoryManagement{
 
     package domain{
 
         package model{
 
-            class CategoryName {
-              - name: String
-            }
-
-            class CategoryStatus {
-              - name: String
-            }
-
-            class CategoryDescription {
-              - description: String
-            }
-
             class Category {
-              - id: int
-              - name: CategoryName
-              - status: CategoryStatus
-              - description: CategoryDescription
+                ...
+            }
+        }
+    }
+}
+
+package customerManagement{
+
+    package domain{
+
+        package model{
+
+            class Customer {
+                ...
+            }
+        }
+    }
+}
+
+package userManagement{
+
+    package domain{
+
+        package model{
+
+            class ShodroneUser {
+                ...
             }
         }
     }
@@ -87,7 +104,6 @@ package application{
 
     class CatalogController {
         + ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-        + repositories()
         + getPublicCatalog(): List<Figure>
     }
 
@@ -102,6 +118,7 @@ package persistence
             {
 
                 class JpaFigureRepository{
+                + getPublicCatalog() : List<Figures>
                 }
 
                 class JpaRepositoryFactory {
@@ -113,6 +130,7 @@ package persistence
             {
 
                 class InMemoryFigureRepository{
+                + getPublicCatalog() : List<Figures>
                 }
 
                 class InMemoryRepositoryFactory{
@@ -131,10 +149,14 @@ package persistence
         }
     }
 
-Figure --> FigureName
-Figure --> FigureStatus
-Figure --> FigureExclusivityStatus
-Figure --> FigureKeyword
+Figure "1" --> "1" FigureName
+Figure "1" --> "1" FigureStatus
+Figure "1" --> "1" FigureExclusivityStatus
+Figure "1" --> "1" FigureKeyword
+Figure "1" -> "*" FigureCategory
+Figure "*" -> "1" ShodroneUser
+Figure "*" -> "1" Customer
+FigureCategory "*" -> "1" Category
 CatalogUI --> CatalogController
 
 CatalogController ...> PersistenceContext
@@ -154,13 +176,6 @@ InMemoryFigureRepository .|> FigureRepository
 JpaFigureRepository .|> FigureRepository
 
 FigureRepository -> Figure
-
-
-Category --> CategoryName
-Category --> CategoryStatus
-Category --> CategoryDescription
-
-Figure -> Category
 
 
 @enduml

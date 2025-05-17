@@ -8,11 +8,46 @@
     package application
     {
         class ShowRequestController{
-            + registerShowRequest(Customer, String, Date, \nint, int, File, CustomerMembership): boolean
+            + registerShowRequest(Customer, String, int, int, String,\n String, int, String, CustomerMembership): boolean
+            + getListOfCustomers() : Iterable<>
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
         }
 
         class AuthorizationService{
             + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class ShowRequestManagementService{
+            + getShodroneUser(SystemUser) : ShodroneUser
+            + registerShowRequest(Customer, String, int, int, String,\n String, int, String, CustomerMembership, SystemUser) : ShowRequest
+        }
+
+        class CustomerManagerService{
+            + allCustomers() : Iterable<>
+        }
+
+        class ShowRequestBuilder{
+            - customer : Customer
+            - place : ShowPlace
+            - duration : ShowDuration
+            - date : ShowDate
+            - droneQtd : ShowDroneQtd
+            - descriptionFile : ShowRequestDescriptionFile
+            - customerMembership : CustomerMembership
+            - shodroneUser : ShodroneUser
+
+            + withCustomer(Customer) : ShowRequestBuilder
+            + withPlace(String, int) : ShowRequestBuilder
+            + withDuration(int) : ShowRequestBuilder
+            + withDate(String, String) : ShowRequestBuilder
+            + withDroneQtd(int) : ShowRequestBuilder
+            + withDescriptionFile(String) : ShowRequestBuilder
+            + withCustomerMembership(CustomerMembership) : ShowRequestBuilder
+            + withShodroneUser(ShodroneUser) : ShowRequestBuilder
+            + build() : ShowRequest
         }
     }
 
@@ -24,20 +59,31 @@
             {
                 class ShowRequest{
                     - customer : Customer
-                    - place : Place
-                    - time : Time
-                    - numberOfDrones : NumberOfDrones
-                    - duration : Duration
-                    - descriptionDocument : DescriptionDocument
+                    - place : ShowPlace
+                    - requestdate : ShowDate
+                    - droneQtd : ShowDroneQtd
+                    - duration : ShowDuration
+                    - status : ShowRequestStatus
+                    - descriptionFile : ShowRequestDescriptionFile
                     - membership : CustomerMembership
+                    - shodroneUser : ShodroneUser
+                    - historyList : ShowRequestHistory
 
-                    + ShowRequest(Customer, Place, Time, NumberOfDrones, \nDuration, DescriptionDocument, CustomerMembership)
+                    + ShowRequest(Customer, ShowPlace, ShowDuration, ShowDate,\n ShowDroneQtd, ShowRequestDescriptionFile, CustomerMembership, ShodroneUser)
                 }
             }
             package repositories
             {
-                class ShowRequestRepository{
+                interface ShowRequestRepository{
                     + save(ShowRequest): ShowRequest
+                }
+
+                interface CustomerRepository{
+                    +findAll() : Iterable<>
+                }
+
+                interface ShodroneUserRepository{
+                    + findBySystemUser(SystemUser) : ShodroneUser
                 }
             }
         }
@@ -53,6 +99,12 @@
                     + save(ShowRequest): ShowRequest
                 }
 
+                class JpaShodroneUserRepository{
+                    + findBySystemUser(SystemUser) : ShodroneUser
+                }
+
+                class JpaCustomerRepository{}
+
                 class JpaRepositoryFactory{
                     + showRequests(): ShowRequestRepository
                 }
@@ -63,6 +115,12 @@
                 class InMemoryShowRequestRepository{
                     + save(ShowRequest) : ShowRequest
                 }
+
+                class InMemoryShodroneUserRepository{
+                    + findBySystemUser(SystemUser) : ShodroneUser
+                }
+
+                class InMemoryCustomerRepository{}
 
                 class InMemoryRepositoryFactory{
                     + showRequests() : ShowRequestRepository
@@ -81,14 +139,31 @@
 
     ShowRequestUI .> ShowRequestController
 
-    ShowRequestController --> "1" AuthorizationService : authz
-    ShowRequestController --> "1" ShowRequestRepository : showRequestRepository
+    ShowRequestController --> "1" ShowRequestManagementService: showRequestsvc
+    ShowRequestController --> "1" CustomerManagerService : customerSvc
+
+    ShowRequestManagementService --> "1" ShowRequestBuilder
+    ShowRequestManagementService --> "1" ShowRequestRepository
+    ShowRequestManagementService --> "1" ShodroneUserRepository
+
+    CustomerManagerService --> "1" CustomerRepository
+
+    ShowRequestController ..> AuthzRegistry
+    AuthzRegistry --> "1" AuthorizationService : authz
+
+    ShowRequestBuilder ..> ShowRequest
 
     ShowRequestController ..> PersistenceContext
     ShowRequestController ..> RepositoryFactory
 
     ShowRequestRepository <|.. InMemoryShowRequestRepository
     ShowRequestRepository <|.. JpaShowRequestRepository
+
+    ShodroneUserRepository <|.. InMemoryShodroneUserRepository
+    ShodroneUserRepository <|.. JpaShodroneUserRepository
+
+    CustomerRepository <|.. InMemoryCustomerRepository
+    CustomerRepository <|.. JpaCustomerRepository
 
     PersistenceContext -> "1" RepositoryFactory : theFactory
 
@@ -97,6 +172,14 @@
 
     JpaShowRequestRepository <.. JpaRepositoryFactory
     InMemoryShowRequestRepository <.. InMemoryRepositoryFactory
+
+    JpaShodroneUserRepository <.. JpaRepositoryFactory
+    InMemoryShodroneUserRepository <-- InMemoryRepositoryFactory
+
+    JpaCustomerRepository <.. JpaRepositoryFactory
+    InMemoryCustomerRepository <.. InMemoryRepositoryFactory
+
+
 
 
 @enduml
