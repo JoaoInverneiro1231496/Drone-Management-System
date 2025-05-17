@@ -8,9 +8,15 @@ autonumber
 actor "Show Designer" as SD
 participant "ToggleCategoryStatusUI" as UI <<presentation>>
 participant "ToggleCategoryStatusController" as CTRL <<application>>
+
+participant "AuthzRegistry" as AR <<application>>
 participant "PersistenceContext" as PS <<persistence>>
 participant "CategoryManagementService" as CMS <<service>>
 participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AUS <<service>>
+
+participant "CategoryBuilder" as CB <<builder>>
 database "CategoryRepository" as CR <<repository>>
 participant "category:Category" as FC <<domain>>
 
@@ -22,6 +28,12 @@ activate SD
         UI -> CTRL** : create()
         activate CTRL
 
+            CTRL -> AR : authorizationService()
+            activate AR
+
+                AR --> CTRL : authorizationService
+            deactivate AR
+
             CTRL -> PS: repositories()
             activate PS
 
@@ -32,29 +44,32 @@ activate SD
             CTRL -> RF: categories()
             activate RF
 
-                RF -> CR : create()
                 RF --> CTRL : categoryRepository
             deactivate RF
 
-            CTRL -> CMS**: create(categoryRepository)
+            CTRL -> CB**: create()
+
+            CTRL -> CMS**: create(categoryRepository, categoryBuilder)
         deactivate CTRL
 
         UI -> CTRL: getCategoryCatalogue()
         activate CTRL
 
-        CTRL -> CMS: getCategoryCatalogue()
-        activate CMS
+            CTRL -> AUS: ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
 
-            CMS -> CR: getCategoryCatalogue()
-            activate CR
+            CTRL -> CMS: getCategoryCatalogue()
+            activate CMS
 
-                CR --> CMS: categoryList
-            deactivate CR
+                CMS -> CR: findAll()
+                activate CR
 
-            CMS --> CTRL: categoryList
-        deactivate CMS
+                    CR --> CMS: categoryList
+                deactivate CR
 
-        CTRL --> UI: categoryList
+                CMS --> CTRL: categoryList
+            deactivate CMS
+
+            CTRL --> UI: categoryList
         deactivate CTRL
 
         UI --> SD: Displays selectable list of figure categories
@@ -69,28 +84,25 @@ activate SD
     SD -> UI: Confirms data
     activate UI
 
-        UI -> CTRL: toggleCategoryStatus(categoryID)
+        UI -> CTRL: toggleCategoryStatus(category)
         activate CTRL
 
-            CTRL -> CMS: toggleCategoryStatus(categoryID)
+            CTRL -> AUS: ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
+
+            CTRL -> CMS: toggleCategoryStatus(category)
             activate CMS
 
-                CMS -> CR: findByID(categoryID)
-                activate CR
+                note over CMS
+                    Alteration date is obtained within
+                    the service to be sent as a parameter
+                end note
 
-                    CR --> CMS: category
-                deactivate CR
-
-                CMS -> FC: toggleStatus()
-                activate FC
-
-                    FC --> CMS: category
-                deactivate FC
+                CMS -> FC: toggleStatus(alterationDate)
 
                 CMS --> CTRL: category
             deactivate CMS
 
-            CTRL --> UI: true/false
+            CTRL --> UI: categoryStatus
         deactivate CTRL
 
         UI --> SD: Shows success message
