@@ -16,26 +16,17 @@ public class ShowRequestManagementService {
     private final ShowRequestBuilder showRequestBuilder;
     private final ShowRequestRepository showRequestRepository;
 
-    private final ShodroneUserRepository shodroneUserRepository;
-    private final CustomerRepository customerRepository;
+
+
 
     public ShowRequestManagementService(ShowRequestBuilder showRequestBuilder, ShowRequestRepository showRequestRepository, ShodroneUserRepository shodroneUserRepository, CustomerRepository customerRepository) {
         this.showRequestBuilder = showRequestBuilder;
         this.showRequestRepository = showRequestRepository;
-        this.shodroneUserRepository = shodroneUserRepository;
-        this.customerRepository = customerRepository;
     }
 
-    public ShodroneUser getShodroneUser(SystemUser systemUser) {
-        return this.shodroneUserRepository.findBySystemUser(systemUser);
-    }
 
-    public Iterable<Customer> getCustomers() {
-        return this.customerRepository.findAll();
-    }
-
-    public ShowRequest registerShowRequest(Customer customer, String address, int height, int duration, String date, String time, int droneQtd, String descriptionFile, CustomerMembership customerMembership, SystemUser systemUser) {
-        this.showRequestBuilder.withCustomer(customer).withPlace(address, height).withDuration(duration).withDate(date, time).withDroneQtd(droneQtd).withDescriptionFile(descriptionFile).withCustomerMembership(customerMembership).withShodroneUser(getShodroneUser(systemUser));
+    public ShowRequest registerShowRequest(Customer customer, String address, int height, int duration, String date, String time, int droneQtd, String descriptionFile, CustomerMembership customerMembership, ShodroneUser shodroneUser) {
+        this.showRequestBuilder.withCustomer(customer).withPlace(address, height).withDuration(duration).withDate(date, time).withDroneQtd(droneQtd).withDescriptionFile(descriptionFile).withCustomerMembership(customerMembership).withShodroneUser(shodroneUser);
         ShowRequest showRequest = this.showRequestBuilder.build();
         return this.showRequestRepository.save(showRequest);
     }

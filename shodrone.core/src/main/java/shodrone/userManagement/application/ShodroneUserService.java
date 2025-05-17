@@ -49,4 +49,8 @@ public class ShodroneUserService {
         return userRepository.save(shodroneUser);
     }
 
+    public ShodroneUser getShodroneUser(SystemUser systemUser) {
+        return this.userRepository.findBySystemUser(systemUser);
+    }
+
 }
