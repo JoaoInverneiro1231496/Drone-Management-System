@@ -1,0 +1,37 @@
+@startuml
+
+
+
+package "Main Process" {
+    component [Coordinator] as CO
+    component [Random] as RA
+}
+
+package "Child Processes" {
+    component [Drone] as DR
+}
+
+component ReportDirectory as RD
+component LogsDirectory as LD
+component ResourcesDirectory as RED
+
+interface Signal
+interface Pipe
+
+CO -- Signal : sends signals >
+Signal -- DR
+CO -- DR : creates\ndrone processes >
+
+DR - Pipe : sends coordinates >
+CO -- Pipe
+
+
+LD -- CO : logs drone collisions <
+RD -- CO : makes simulator report <
+
+RA -- RED : makes random scripts >
+CO -- RED : gets script quantity >
+
+RED -- DR : gets coordinates <
+
+@enduml
