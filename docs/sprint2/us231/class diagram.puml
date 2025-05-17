@@ -103,12 +103,19 @@ package userManagement{
 package application{
 
     class CatalogController {
-        + ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
         + publicAndActiveCatalog(): List<Figure>
     }
 
     class FigureManagerService {
         + publicAndActiveCatalog(): List<Figure>
+    }
+
+    class AuthzRegistry{
+        + authorizationService() : AuthorizationService
+    }
+
+    class AuthorizationService{
+        + ensureAuthenticatedUserHasAnyOf(Role...) : void
     }
 
 }
@@ -182,5 +189,9 @@ Figure <-- FigureRepository
 CatalogController --> "1" FigureManagerService : figureSvc
 
 FigureManagerService --> "1" FigureRepository
+
+
+AuthzRegistry <. CatalogController
+AuthzRegistry --> "1" AuthorizationService : authz
 
 @enduml
