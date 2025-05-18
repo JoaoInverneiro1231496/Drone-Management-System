@@ -47,7 +47,15 @@ class CategoryBuilderTest {
 
         // Inserting name only
         assertThrows(IllegalArgumentException.class, () ->
-                builder.withName(name).build()
+                builder.withName(name)
+                        .build()
+        );
+
+        // Inserting name and description
+        assertThrows(IllegalArgumentException.class, () ->
+                builder.withName(name)
+                        .withDescription(description)
+                        .build()
         );
     }
 
