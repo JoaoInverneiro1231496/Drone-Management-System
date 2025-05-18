@@ -54,25 +54,32 @@ import static org.junit.jupiter.api.Assertions.*;
  *      Validates that the constructor throws an exception when the
  *      exclusivity status is null.
  *
- * 8. constructorShouldThrowIfKeywordsIsNull()
+ * 8. constructorShouldThrowIfKeywordSetIsEmpty()
  *      Validates that the constructor throws an exception when the keyword
- *      set is null.
+ *      set is empty.
  *
- * 9. constructorShouldThrowIfShowDesignerIsNull()
+ * 9. constructorShouldThrowIfCategorySetIsEmpty()
+ *      Validates that the constructor throws an exception when the category
+ *      set is empty.
+ *
+ * 10. constructorShouldThrowIfShowDesignerIsNull()
  *      Validates that the constructor throws an exception when the show
  *      designer is null.
  *
- * 10. decommissionShouldChangeStatus()
+ * 11. decommissionShouldChangeStatus()
  *      Verifies that calling decommission() changes the figure's status
  *      to DECOMMISSIONED.
  *
- * 11. sameAsShouldReturnTrueForSameObject()
+ * 12. sameAsShouldReturnTrueForSameObject()
  *      Ensures the sameAs() method returns true when comparing a figure
  *      to itself.
  *
- * 12. toStringShouldReturnTheNameOfTheFigure()
+ * 13. toStringShouldReturnTheNameOfTheFigure()
  *      Validates that toString() returns the string representation of
  *      the figure’s name.
+ *
+ * 14. testAddingCategories()
+ *      Ensures addCategories(categories) add all the requested categories
  *
  * Note:
  * - identity() is not tested because it requires repository persistence.
@@ -213,9 +220,22 @@ public class FigureTest {
     }
 
     @Test
-    void constructorShouldThrowIfKeywordsIsNull() {
+    void constructorShouldThrowIfKeywordSetIsEmpty() {
+
+        Set<FigureKeyword> emptySet = new HashSet<>();
+
         try {
-            new Figure(name, description, exclusivityStatusPublic, null, customer, showDesigner);
+            new Figure(name, description, exclusivityStatusPublic, emptySet , customer, showDesigner);
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException ignored) {}
+    }
+
+    @Test
+    void constructorShouldThrowIfCategorySetIsEmpty() {
+        Set<Category> emptySet = new HashSet<>();
+
+        try {
+            new Figure(name, description, exclusivityStatusPublic, keywords , customer, showDesigner).addCategories(emptySet);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }

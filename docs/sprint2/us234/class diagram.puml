@@ -1,0 +1,199 @@
+@startuml
+package presentation{
+    class CatalogUI {
+        + getPublicCatalog()
+    }
+}
+
+package figureManagement{
+
+    package domain{
+
+        package model{
+
+            class FigureName {
+              - name: String
+            }
+
+            enum FigureStatus {
+              ACTIVE
+              DECOMMISSIONED
+            }
+
+            class FigureExclusivityStatus {
+              - startDate: Calendar
+              - endDate: Calendar
+              + isPublic(): boolean
+            }
+
+            class FigureKeyword {
+              - name: String
+            }
+
+            class FigureCategory {
+              - figure: FIGURE
+              - category: CATEGORY
+            }
+
+            class Figure {
+              - id: long
+              - name: FigureName
+              - status: FigureStatus
+              - exclusivityStatus: ExclusivityStatus
+              - keywords: List<FigureKeyword>
+              - customer: Customer
+              - showDesigner: ShodroneUser
+
+              + getExclusivityStatus() : exclusivityStatus
+              + getStatus() : status
+              + decommission()
+            }
+        }
+
+
+        package repositories{
+            interface FigureRepository {
+                + getPublicCatalog() : List<Figures>
+            }
+        }
+    }
+
+}
+
+
+package categoryManagement{
+
+    package domain{
+
+        package model{
+
+            class Category {
+                ...
+            }
+        }
+    }
+}
+
+package customerManagement{
+
+    package domain{
+
+        package model{
+
+            class Customer {
+                ...
+            }
+        }
+    }
+}
+
+package userManagement{
+
+    package domain{
+
+        package model{
+
+            class ShodroneUser {
+                ...
+            }
+        }
+    }
+}
+
+
+package application{
+
+    class CatalogController {
+        + publicAndActiveCatalog(): List<Figure>
+    }
+
+    class FigureManagerService {
+        + publicAndActiveCatalog(): List<Figure>
+        + decommissionFigure(Set<Figure>) : boolean
+    }
+
+    class AuthzRegistry{
+        + authorizationService() : AuthorizationService
+    }
+
+    class AuthorizationService{
+        + ensureAuthenticatedUserHasAnyOf(Role...) : void
+    }
+
+}
+
+
+package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+
+                class JpaFigureRepository{
+                + getPublicCatalog() : List<Figures>
+                }
+
+                class JpaRepositoryFactory {
+                    + figures() : FigureRepository
+                }
+            }
+
+            package inmemory
+            {
+
+                class InMemoryFigureRepository{
+                + getPublicCatalog() : List<Figures>
+                }
+
+                class InMemoryRepositoryFactory{
+                    + figures() : FigureRepository
+                }
+            }
+        }
+
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + figures() : FigureRepository
+        }
+    }
+
+FigureName "1" <-- "1" Figure
+FigureStatus "1" <-- "1" Figure
+FigureExclusivityStatus "1" <-- "1" Figure
+FigureKeyword "1" <-- "1" Figure
+Figure "1" -> "*" FigureCategory
+Figure "*" --> "1" ShodroneUser
+Figure "*" --> "1" Customer
+FigureCategory "*" -> "1" Category
+CatalogUI --> CatalogController
+
+CatalogController ...> PersistenceContext
+CatalogController ..> RepositoryFactory
+
+JpaRepositoryFactory ..|> RepositoryFactory
+InMemoryRepositoryFactory ..|> RepositoryFactory
+
+InMemoryFigureRepository <.. InMemoryRepositoryFactory
+JpaFigureRepository <.. JpaRepositoryFactory
+
+PersistenceContext -> "1" RepositoryFactory : theFactory
+
+InMemoryFigureRepository .|> FigureRepository
+JpaFigureRepository .|> FigureRepository
+
+Figure <-- FigureRepository
+
+CatalogController --> "1" FigureManagerService : figureSvc
+
+FigureManagerService --> "1" FigureRepository
+
+
+AuthzRegistry <. CatalogController
+AuthzRegistry --> "1" AuthorizationService : authz
+
+@enduml

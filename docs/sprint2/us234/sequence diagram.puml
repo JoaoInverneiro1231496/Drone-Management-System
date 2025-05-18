@@ -8,8 +8,12 @@ autonumber
 actor "CRM \nCollaborator" as CRMCol
 participant ":DecommissionFigureUI" as UI
 participant "DecommissionFigureController" as CTRL <<application>>
-participant "PersistenceContext" as PS
-participant "RepositoryFactory" as RF
+participant "AuthorizationService" as AS <<service>>
+participant "AuthzRegistry" as AR <<application>>
+
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+participant "FigureManagerService" as FMS <<service>>
 database FigureRepository as FR <<repository>>
 participant Figure as Fig <<domain>>
 
@@ -35,6 +39,9 @@ activate CRMCol
 
                 PS --> CTRL: FigureRepository
             deactivate PS
+
+            CTRL -> FMS** : create()
+
             deactivate CTRL
 
             UI -> CTRL : getPublicCatalog()
@@ -48,8 +55,11 @@ activate CRMCol
     UI --> CRMCol: Show public catalog
     deactivate UI
 
+
     CRMCol -> UI: Chooses figure to decommission
     activate UI
+
+    UI -> UI : keepFigure
 
     UI --> CRMCol: Asks for confirmation
     deactivate UI
@@ -57,24 +67,25 @@ activate CRMCol
     CRMCol -> UI: Confirms to decommission the chosen figure
     activate UI
 
-    UI -> CTRL: decommissionFigure(figureID)
+    UI -> CTRL: decommissionFigure(figures)
     activate CTRL
 
-    group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-        CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-    end group
+    CTRL -> AS: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
 
-    CTRL -> FR : getFigureByID(figureID)
-    activate FR
 
-    FR -> CTRL : figure
-    deactivate FR
+    CTRL -> FMS : decommissionFigure(figures)
+    activate FMS
 
-    CTRL -> Fig : decommission()
+    loop For each Figure
+    FMS -> Fig : decommission()
     activate Fig
 
-    Fig -> CTRL : true/false
     deactivate Fig
+    end
+
+    FMS --> CTRL: true/false
+    deactivate FMS
+
 
     CTRL -> UI : true/false
         deactivate CTRL

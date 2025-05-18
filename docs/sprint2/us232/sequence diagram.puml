@@ -148,7 +148,7 @@ activate CRMCol
 
         UI -> SUI: selectFromCategoryCatalog()
 
-        group (sequenceDiagram_selectCategories.svg)
+        group (sequence diagram select categories.svg)
             SUI -> SUI : selectableCategoryList
         end group
 
@@ -159,6 +159,7 @@ activate CRMCol
 
      SUI --> UI: chosenCategory
      deactivate SUI
+     deactivate UI
 
     UI -> CTRL: getPublicCatalogWithCategory(chosenCategory)
     activate CTRL
@@ -242,13 +243,16 @@ activate CRMCol
 
     UI -> UI: keep figure
 
+        UI -> UI: figureList.remove(selectedFigure)
+
+
     end loop
 
     UI --> CRMCol: Asks for confirmation
     deactivate UI
 
     CRMCol -> UI: Confirms the chosen figures
-    activate UI
+     activate UI
 
         UI --> CRMCol: Shows success message
     deactivate UI

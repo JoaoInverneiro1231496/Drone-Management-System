@@ -38,6 +38,7 @@ package figureManagement{
             class FigureCategory {
               - figure: FIGURE
               - category: CATEGORY
+              + category()
             }
 
             class Figure {
@@ -50,6 +51,7 @@ package figureManagement{
               - showDesigner: ShodroneUser
 
               + getExclusivityStatus() : exclusivityStatus
+              + getFigureCategory() : figureCategory
               + getStatus() : status
             }
         }
@@ -113,33 +115,6 @@ package categoryManagement{
 
 
 }
-
-package customerManagement{
-
-    package domain{
-
-        package model{
-
-            class Customer {
-                ...
-            }
-        }
-    }
-}
-
-package userManagement{
-
-    package domain{
-
-        package model{
-
-            class ShodroneUser {
-                ...
-            }
-        }
-    }
-}
-
 
 package application{
 
@@ -226,8 +201,6 @@ FigureStatus "1" <-- "1" Figure
 FigureExclusivityStatus "1" <-- "1" Figure
 FigureKeyword "1" <-- "1" Figure
 Figure "1" --> "*" FigureCategory
-ShodroneUser "1" <-- "*" Figure
-Customer "1" <-- "*" Figure
 FigureCategory "*" --> "1" Category
 
 CatalogUI --> CatalogController
@@ -261,6 +234,7 @@ CatalogController --> "1" FigureManagerService : figureSvc
 CategoryController --> "1" CategoryManagerService : categorySvc
 
 FigureManagerService ----> "1" FigureRepository
+Category ----> "1" CategoryRepository
 
 
 AuthzRegistry <. CategoryController
@@ -273,5 +247,7 @@ Category --> CategoryStatus
 Category --> CategoryDescription
 Category --> CategoryCreationDate
 Category --> CategoryAlterationDate
+
+CategoryManagerService -> CategoryRepository
 
 @enduml

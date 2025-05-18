@@ -6,13 +6,23 @@ skinparam shadowing false
 autonumber
 
 actor "Show \nDesigner" as SD
-participant ":CreateFigureUI" as UI <<presentation>>
-participant "CreateFigureController" as CTRL <<application>>
-participant "PersistenceContext" as PS
-participant "RepositoryFactory" as RF
+participant ":RegisterFigureUI" as UI <<presentation>>
+participant ":SelectCategoriesUI" as SUI <<presentation>>
+
+participant "RegisterFigureController" as CTRL <<application>>
+participant "AuthorizationService" as AS <<service>>
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+participant "FigureManagerService" as FMS <<service>>
+
+participant "FigureBuilder" as FB <<builder>>
+
 database FigureRepository as FR <<repository>>
 database CategoryRepository as CR <<repository>>
 database CostumerRepository as CosR <<repository>>
+database ShodroneUserRepository as SUR <<repository>>
+
 participant Figure as Fig <<domain>>
 
 activate SD
@@ -50,52 +60,123 @@ activate SD
                     PS --> CTRL: CategoryRepository
 
                 PS -> RF: create()
-                                activate RF
+                activate RF
 
-                                    RF -> CosR: create()
-                                    activate CosR
-                                    deactivate CosR
+                    RF -> CosR: create()
+                    activate CosR
+                    deactivate CosR
 
-                                deactivate RF
+                deactivate RF
 
-                                PS --> CTRL: CostumerRepository
-                            deactivate PS
+                PS --> CTRL: CostumerRepository
+
+                PS -> RF: create()
+                activate RF
+
+
+                RF -> SUR: create()
+                    activate SUR
+                    deactivate SUR
+
+                deactivate RF
+
+                PS --> CTRL: ShodroneUserRepository
+
+                deactivate PS
+
+
+
+                  CTRL -> FMS** : create()
+
 
             deactivate CTRL
 
-        UI --> SD: Requests data (name, description, exclusivity,\n keywords, costumerID)
+        UI --> SD: Requests data (name, description)
     deactivate UI
 
     SD -> UI : Gives data
     activate UI
 
-    alt exclusivity = private
+    UI -> UI : keeps data
+
+    UI --> SD : Asks if the figure was requested by a customer
+    deactivate UI
+
+    SD -> UI : Yes/No
+    activate UI
+
+    alt if yes
+
+
+
+
+    UI -> CTRL : getCustomers()
+    activate CTRL
+
+    ref over CTRL
+        Refer to: "sequence diagram get customers"
+         (see: docs/us233/sequence diagram get customers.svg)
+    end ref
+
+    CTRL -> UI : customers
+    deactivate CTRL
+
+    UI --> SD : Shows a selectable list of customers
+    deactivate UI
+
+    end if
+
+        SD -> UI: Chooses Customer
+        activate UI
+
+
+    UI --> SD : Asks for exclusivity status
+    deactivate UI
+
+    SD -> UI : Public/Private
+    activate UI
+
+    UI -> UI : keeps exclusivityStatus
+
+    group
+
+    alt customer!= null && exclusivity = private
 
     UI --> SD : Requests exclusivity period date
+    deactivate UI
 
     SD -> UI : Gives an exclusivity period date
+    activate UI
+
+    UI -> UI : keeps endDate
 
     end
 
-    UI -> CTRL: getCategoryList()
-        activate CTRL
+    UI --> SD : Asks for keyword(s)
+    deactivate UI
 
-            CTRL -> CR: getCategoryList()
-            activate CR
+        SD -> UI : Gives keyword(s)
+        activate UI
 
-            CR --> CTRL: categoryList()
-            deactivate CR
+        UI -> UI : keep keywords
 
-            CTRL --> UI: categoryList()
-            deactivate CTRL
+        UI -> SUI**: create()
+                activate SUI
 
+                UI -> SUI: selectFromCategoryCatalog()
 
+                ref over SUI
+                        Refer to: "sequence diagram select categories"
+                         (see: docs/us233/sequence select get categories.svg)
+                end ref
 
-     UI --> SD: Shows category list
-     deactivate UI
+            SUI --> SD: Asks to choose categories from the category list
 
-     SD -> UI : Chooses category
-    activate UI
+            SD -> SUI: Chooses categories
+
+             SUI --> UI: chosenCategories
+             deactivate SUI
+
 
     UI --> SD: Asks for confirmation of the given data
     deactivate UI
@@ -103,32 +184,62 @@ activate SD
     SD -> UI: Confirms data
     activate UI
 
-    UI -> CTRL: createFigure(name, description, exclusivity, keywords, costumerID, categoryID, [exclusivityPeriodDate])
+    UI -> CTRL: registerFigure(name, description, status, endDate, keywords, categories, customer, systemUser)
     activate CTRL
 
-    group Ensure user has an administrator role (util / authenticatedUserRoles.svg)
-        CTRL -> CTRL : ensureAuthenticatedUserHasAnyOf(ShowDesignerRole)
-    end group
+    CTRL -> AS: ensureAuthenticatedUserHasAnyOf(ShowDesigner)
 
-    CTRL -> CR : getCategoryByID(categoryID)
-    activate CR
+    CTRL -> FMS : registerNewFigure(name, description, status, endDate, keywords, categories, customer, systemUser);
+    activate FMS
 
-    CR -> CTRL : category
-    deactivate CR
+    FMS -> FB : withName(name)
+    activate FB
 
-    CTRL -> CosR : getCostumerByID(costumerID)
-    activate CosR
+    deactivate FB
 
-    CosR -> CTRL : costumer
-    deactivate CosR
+    FMS -> FB : withDescription(description)
+        activate FB
 
-    CTRL -> Fig : newFigure(name, description, exclusivity, keywords, costumer, category, [exclusivityPeriodDate])
+    deactivate FB
+
+    FMS -> FB : withExclusivityStatus(exclusivityStatus, endDate)
+        activate FB
+
+    deactivate FB
+
+    FMS -> FB : withKeywords(keywords)
+        activate FB
+
+    deactivate FB
+
+    FMS -> FB : withCustomer(customer)
+        activate FB
+
+    deactivate FB
+
+    FMS -> FB : withShodroneUser(systemUser)
+        activate FB
+
+    deactivate FB
+
+    FMS -> FB: build()
+    activate FB
+
+    FB -> FMS: figure
+    deactivate FB
+
+    FMS -> Fig: addCategories(categories)
     activate Fig
-
-    note right of Fig: Sprint 3\nDSL Features
-
-    Fig -> CTRL : true/false
     deactivate Fig
+
+    FMS -> FR: save(figure)
+    activate FR
+
+    FR -> FMS: true/false
+    deactivate FR
+
+    FMS -> CTRL : true/false
+    deactivate FMS
 
     CTRL -> UI : true/false
         deactivate Fig
