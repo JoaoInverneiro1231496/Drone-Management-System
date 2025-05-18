@@ -19,7 +19,9 @@
 		<class>shodrone.figureManagement.domain.FigureKeyword</class>
 		<class>shodrone.figureManagement.domain.FigureCategory</class>
 		<class>shodrone.showRequestManagement.domain.ShowRequest</class>
+		<class>shodrone.showRequestManagement.domain.ShowRequestHistory</class>
 		<class>shodrone.categoryManagement.domain.Category</class>
+
 
 		<properties>
 			<property name="jakarta.persistence.jdbc.url" value="jdbc:h2:tcp://localhost/~/shodrone" />

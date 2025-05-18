@@ -88,7 +88,8 @@ public class ShowRequest implements AggregateRoot<Long> {
     @ManyToOne
     private ShodroneUser shodroneUser;
 
-    @ElementCollection
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "showRequest_id")
     private List<ShowRequestHistory> historyList = new ArrayList<>();
 
     /**

@@ -1,8 +1,9 @@
 package shodrone.showRequestManagement.domain;
 
+import eapli.framework.domain.model.AggregateRoot;
+import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
+import jakarta.persistence.*;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -15,9 +16,16 @@ import java.util.Objects;
  * This can be used for auditing or user-facing logs showing the lifecycle of a show request.
  * </p>
  */
-@Embeddable
-public class ShowRequestHistory {
+@Entity
+@Table(
+        name = "T_SHOWREQUESTHISTORY"
+)
+public class ShowRequestHistory implements AggregateRoot<Long> {
     private static final long serialVersionUID = 1L;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @Column
     private String description;
@@ -25,6 +33,7 @@ public class ShowRequestHistory {
     private Calendar date;
 
     private static final SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+
 
 
     /**
@@ -41,7 +50,7 @@ public class ShowRequestHistory {
         this.description = description;
         this.date = date;
 
-        System.out.println("Created history entry: " + description+ "at " + dateFormat.format(date.getTime()));
+        System.out.println(description+ "at " + dateFormat.format(date.getTime()));
     }
 
     /**
@@ -125,5 +134,15 @@ public class ShowRequestHistory {
     @Override
     public int hashCode() {
         return Objects.hash(description, date);
+    }
+
+    @Override
+    public boolean sameAs(Object other) {
+        return DomainEntities.areEqual(this, other);
+    }
+
+    @Override
+    public Long identity() {
+        return this.id;
     }
 }
