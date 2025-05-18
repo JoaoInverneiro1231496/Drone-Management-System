@@ -50,12 +50,6 @@ public class Category implements AggregateRoot<Long> {
     @Temporal(TemporalType.DATE)
     private Calendar alterationDate;
 
-    /**
-     * Identifies the Show Designer who creates the Category.
-     */
-    @ManyToOne
-    private ShodroneUser showDesigner;
-
     @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<FigureCategory> figureCategories = new HashSet<>();
 

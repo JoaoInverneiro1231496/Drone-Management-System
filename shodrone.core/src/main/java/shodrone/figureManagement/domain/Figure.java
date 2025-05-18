@@ -182,6 +182,8 @@ public class Figure implements AggregateRoot<Long> {
     }
 
     public boolean addCategories(Set<Category> categories) {
+        Preconditions.nonEmpty(categories);
+
         boolean bool = true;
 
         for (Category category : categories) {

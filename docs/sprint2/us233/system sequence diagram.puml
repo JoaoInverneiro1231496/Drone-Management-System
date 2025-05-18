@@ -13,19 +13,51 @@ activate SD
     SD -> SYS: Ask to create a figure
     activate SYS
 
-        SYS --> SD: Requests data (name, description, exclusivity,\n keywords, clientID)
+        SYS --> SD: Requests data (name, description)
     deactivate SYS
 
     SD -> SYS : Gives data
     activate SYS
 
-    alt exclusivity = private
+    SYS --> SD : Asks if the figure was requested by a customer
+    deactivate SYS
 
-    SYS --> SD : Requests exclusivity period date
+    SD -> SYS : Yes/No
+    activate SYS
 
-    SD -> SYS : Gives an exclusivity period date
+    alt if yes
+
+    SYS --> SD : Shows a selectable list of customers
+        deactivate SYS
+
+    end if
+
+    SD -> SYS: Chooses Customer
+            activate SYS
+
+    SYS --> SD : Asks for exclusivity status
+        deactivate SYS
+
+        SD -> SYS : Public/Private
+        activate SYS
+
+        group
+
+        alt customer!= null && exclusivity = private
+
+        SYS --> SD : Requests exclusivity period date
+        deactivate SYS
+
+        SD -> SYS : Gives an exclusivity period date
+        activate SYS
 
     end
+
+    SYS --> SD : Asks for keyword(s)
+        deactivate SYS
+
+            SD -> SYS : Gives keyword(s)
+            activate SYS
 
 
      SYS --> SD: Shows category list
