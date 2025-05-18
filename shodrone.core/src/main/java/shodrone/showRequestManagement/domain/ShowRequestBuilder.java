@@ -162,6 +162,14 @@ public class ShowRequestBuilder implements DomainFactory<ShowRequest>{
         return this;
     }
 
+    /**
+     * Sets the {@link ShodroneUser} associated with the show request being built.
+     * <p>
+     *
+     * @param shodroneUser the user responsible for creating or managing the show request
+     * @return this {@code ShowRequestBuilder} instance for method chaining
+     * @throws NullPointerException if {@code shodroneUser} is {@code null}
+     */
     public ShowRequestBuilder withShodroneUser(ShodroneUser shodroneUser) {
         Preconditions.nonNull(shodroneUser);
         this.shodroneUser = shodroneUser;

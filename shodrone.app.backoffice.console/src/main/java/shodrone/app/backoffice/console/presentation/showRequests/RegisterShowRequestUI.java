@@ -40,7 +40,7 @@ public class RegisterShowRequestUI extends AbstractUI {
 
         //Checks if exists any customer in the system to proceed with the show request registration
         if(!customers.iterator().hasNext()) {
-            
+
             System.out.println("Insert data for show request.");
 
             //Choose the customer to associate with the request

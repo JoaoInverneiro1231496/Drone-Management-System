@@ -100,10 +100,20 @@ public class ShowRequestHistory implements AggregateRoot<Long> {
         return new ShowRequestHistory("Show Request edited: " + editDetails,Calendar.getInstance());
     }
 
+    /**
+     * Formats the internal date to a string in "dd/MM/yyyy" format.
+     *
+     * @return the formatted date string
+     */
     public String dateToString(){
         return dateFormat.format(date.getTime());
     }
 
+    /**
+     * Returns a string representation of the history entry.
+     *
+     * @return a formatted string containing description and date
+     */
     @Override
     public String toString() {
         return "ShowRequestHistory{" + description + '\'' +
@@ -136,11 +146,22 @@ public class ShowRequestHistory implements AggregateRoot<Long> {
         return Objects.hash(description, date);
     }
 
+    /**
+     * Checks if this history entry is the same as another domain entity.
+     *
+     * @param other the object to compare
+     * @return {@code true} if they represent the same entity
+     */
     @Override
     public boolean sameAs(Object other) {
         return DomainEntities.areEqual(this, other);
     }
 
+    /**
+     * Returns the identity of this history entry.
+     *
+     * @return the unique identifier of this entry
+     */
     @Override
     public Long identity() {
         return this.id;
