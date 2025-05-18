@@ -100,7 +100,9 @@ Creating a figure requires specific information, which is presented in this exce
 
 ![Sequence Diagram Select Categories](sequence%20diagram%20select%20categories.svg)
 
-![Sequence Diagram Get Customers](sequence%20diagram%20get%20customer.svg)
+![Sequence Diagram Get Customers](sequence%20diagram%20get%20customers.svg)
+
+### 4.2. Class Diagram
 
 ![a class diagram](class%20diagram.svg)
 

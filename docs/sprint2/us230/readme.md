@@ -77,6 +77,7 @@ process of planning and producing costumized drone shows for costumers.*
 ![System Sequence Diagram](system%20sequence%20diagram.svg)
 
 
+
 ## 4. Design
 
 *This section outlines the solution design for implementing the Show Request registration functionality.*
@@ -84,6 +85,9 @@ process of planning and producing costumized drone shows for costumers.*
 ### 4.1. Realization
 
 ![Sequence Diagram](sequence%20diagram.svg) 
+
+![Sequence Diagram Get Customers](sequence%20diagram%20get%20customers.svg)
+
 
 ### 4.2. Class Diagram
 

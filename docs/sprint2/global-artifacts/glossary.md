@@ -5,6 +5,12 @@
 | **_TEA_** (EN)                    | **_Description_** (EN)                                                                                                                             |                                       
 |:----------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Agenda**                        | The definitive scheduled show with a show date.                                                                                                    |
+| **Category**                      | Used to define the category of a figure.                                                                                                           |
+| **Category Alteration Date**      | Defines the date in which the category was edited for the last time.                                                                               |
+| **Category Creation Date**        | The date in which the category was created.                                                                                                        |
+| **Category Description**          | Used to describe the category.                                                                                                                     |
+| **Category Name**                 | Defines the name of a category.                                                                                                                    |
+| **Category Status**               | Can be Active or Inactive.                                                                                                                         |
 | **Customer**                      | Enterprise or public entity who buys Shodrone's services.                                                                                          |
 | **Customer Address**              | Indicates the address of a customer. A string that has to follow a set of rules in order to be valid.                                              |
 | **Customer Membership**           | Defines a Customer is a VIP or Regular.                                                                                                            |
@@ -21,15 +27,14 @@
 | **DSL Plugin**                    | Used to analyse the figure high-level description.                                                                                                 |
 | **DSL Version**                   | The version of the Domain Specific Language.                                                                                                       |
 | **Figure**                        | Composition of a large set of drones.                                                                                                              |
-| **Figure Category**               | The category in which a figure is in. Each figure has a category.                                                                                  |
+| **Figure Category**               | The category in which a figure is in. Each figure has one or more categories.                                                                      |
 | **Figure Code**                   | Code used in the figure description.                                                                                                               |
-| **Figure Exclusivity**            | Used to describe if a figure is exclusive to one customer or not.                                                                                  |
-| **Figure Exclusivity Date**       | The start and end date of an exclusive figure. The date must be specified in dd/mm/yyyy and cannot be in the past.                                 |
+| **Figure Exclusivity Status**     | Used to describe if a figure is exclusive to one customer or not. Public and Private(defined with "End Date" or "Lifetime")                        |
 | **Figure Keyword**                | Used to classify and identify a figure in the catalogue.                                                                                           |
 | **Figure List**                   | Figures included in a show proposal.                                                                                                               |
 | **Figure Text Description**       | A text description of a figure. Has to be in a valid format.                                                                                       |
 | **Figure Version**                | Indicates the version of a figure.                                                                                                                 |
-| **Figure Status**                 | Defines the status of a figure. Has two status: Active and Inactive.                                                                               |
+| **Figure Status**                 | Defines the status of a figure. Has two status: Active and Decommissioned.                                                                         |
 | **Language Name**                 | Identifies the name of the language.                                                                                                               |
 | **Model Name**                    | The name of a drone model.                                                                                                                         |
 | **Programming Language**          | Programming language of a drone.                                                                                                                   |
@@ -47,7 +52,8 @@
 | **Show Proposal Template**        | Template for the show proposal.                                                                                                                    |
 | **Show Request**                  | Request made for a show by the CRM Collaborator with the details specified by the customer.                                                        |
 | **Show Request Description File** | Document with the sequence of figures from the Shodrone's catalogue and/or request of new figures, as well as customer's exclusivity requirements. |
-| **Show Request Status**           | Used to indicate the status of a show request.                                                                                                     |
+| **Show Request History**          | Used to save the Show Request history (when it was created or edited).                                                                             |
+| **Show Request Status**           | Used to indicate the status of a show request. Pending, Canceled and Accepted.                                                                     |
 | **Simulation Report**             | Summary of the simulation results used to determine if the figure is safe to use.                                                                  |
 | **Template Name**                 | Identifies the name of a template. A string that can't have special characters.                                                                    |
 | **User**                          | Person with access to the system.                                                                                                                  |

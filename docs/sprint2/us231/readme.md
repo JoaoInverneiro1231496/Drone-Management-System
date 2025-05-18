@@ -69,6 +69,8 @@ The sequence diagram below shows how the solution for this user story is intende
 
 ![Sequence Diagram](sequence%20diagram.svg)
 
+### 4.2. Class Diagram
+
 ![a class diagram](class%20diagram.svg)
 
 ### 4.3. Applied Patterns

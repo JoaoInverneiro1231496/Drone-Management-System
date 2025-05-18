@@ -50,6 +50,8 @@ This feature supports show proposal generation by giving CRM Collaborators a sel
 
 ![Sequence Diagram](sequence%20diagram.svg)
 
+### 4.2. Class Diagram
+
 ![a class diagram](class%20diagram.svg)
 
 ### 4.3. Applied Patterns

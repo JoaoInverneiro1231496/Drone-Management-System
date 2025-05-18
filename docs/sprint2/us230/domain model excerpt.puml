@@ -10,6 +10,7 @@ package "ShowRequestAggregate" {
     class ShowPlace << (V,#FFAAAA) >>{}
     class ShowDuration << (V,#FFAAAA) >>{}
     class ShowDroneQtd << (V,#FFAAAA) >>{}
+    class ShowRequestHistory << (V,#FFAAAA) >>{}
 
 }
 
@@ -20,5 +21,6 @@ ShowRequestDescriptionFile "1" <-- "1" ShowRequest
 ShowRequest "1" --> "1" ShowRequestAggregate.ShowPlace
 ShowRequest "1" --> "1" ShowRequestAggregate.ShowDuration
 ShowRequest "1" --> "1" ShowRequestAggregate.ShowDroneQtd
+ShowRequest "1" --> "*" ShowRequestAggregate.ShowRequestHistory
 
 @enduml
