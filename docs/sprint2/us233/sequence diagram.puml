@@ -100,8 +100,10 @@ activate SD
     UI -> UI : keeps data
 
     UI --> SD : Asks if the figure was requested by a customer
+    deactivate UI
 
     SD -> UI : Yes/No
+    activate UI
 
     alt if yes
 

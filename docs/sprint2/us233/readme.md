@@ -66,13 +66,13 @@ Podemos considerar que, havendo uma figura com duas versoes diferentes, sao duas
 
 **Acceptance Criteria:**
 
-- US233.1 - The Figure name shouldn't include special characters. "," and "-" , as well as accent marks, are allowed.
-- US233.2 - A Figure set as private won't be added to the public catalog.
-- US233.3 - A Figure can have multiple keywords. The keywords are defined when the figure is created and must not contain special characters.
-- US233.4 – The figure status is set to "Active" when created, allowing the figure to be used in shows if it is registered as public.
+- US233.1 - A Figure can have multiple keywords. The keywords are defined when the figure is created and must not contain special characters.
+- US233.2 – The figure status is set to "Active" when created, allowing the figure to be used in shows if it is registered as public.
   It can be set to "Decommissioned" to prevent it from being used in future shows.
-- US233.5 – When a Figure is set as "Private", it needs to have an exclusivity period attached to it.
-- US233.6 – A figure refers to only one category.
+- US233.3 – When a Figure is set as "Private", it needs to have an exclusivity period attached to it, or defined as lifetime.
+- US233.4 – A figure can refer to many categories (need to have at least one), the same for keywords.
+- US233.5 – A figure can have no customer reference since it can be created without being requested.
+- US233.6 – Its mandatory the name and description to not be null or empty.
 
 **Dependencies/References:**
 
@@ -96,42 +96,207 @@ Creating a figure requires specific information, which is presented in this exce
 
 ### 4.1. Realization
 
-![a class diagram](class-diagram-01.svg "A Class Diagram")
+![Sequence Diagram](sequence%20diagram.svg)
+
+![Sequence Diagram Select Categories](sequence%20diagram%20select%20categories.svg)
+
+![Sequence Diagram Get Customers](sequence%20diagram%20get%20customer.svg)
+
+![a class diagram](class%20diagram.svg)
 
 ### 4.3. Applied Patterns
 
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
+- Factory
+- Builder
+
 ### 4.4. Acceptance Tests
 
-Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
+# Figure Test Summary
 
-**Test 1:** *Verifies that it is not possible to ...*
+**Test 1:** *Verifies creation of a Figure without a customer assigned*
 
-**Refers to Acceptance Criteria:** US101.1
+**Refers to Acceptance Criteria:** US233.5
 
+```java
+@Test
+void figureShouldBeCreatedSuccessfullyWithoutCustomer() {
+    Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, null, showDesigner);
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+    assertEquals(name, figure.name());
+    assertEquals(description, figure.description());
+    assertEquals(exclusivityStatusPublic, figure.exclusivityStatus());
+    assertEquals(keywords.size(), figure.keywords().size());
+    assertEquals(FigureStatus.ACTIVE, figure.status());
+    assertEquals(showDesigner, figure.showDesigner());
+    assertNull(figure.customer());
 }
-````
+```
+
+**Test 2:** *Verifies creation of a Figure with a customer assigned*
+
+```java
+@Test
+void figureShouldBeCreatedSuccessfullyWithCustomer() {
+    Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+
+    assertEquals(name, figure.name());
+    assertEquals(description, figure.description());
+    assertEquals(exclusivityStatusPublic, figure.exclusivityStatus());
+    assertEquals(keywords.size(), figure.keywords().size());
+    assertEquals(FigureStatus.ACTIVE, figure.status());
+    assertEquals(showDesigner, figure.showDesigner());
+    assertEquals(customer, figure.customer());
+}
+```
+
+**Test 3:** *Verifies Figure creation with a customer and a private (lifetime) exclusivity status*
+
+**Refers to Acceptance Criteria:** US233.3
+
+```java
+@Test
+void figureShouldBeCreatedSuccessfullyWithCustomerAndPrivateLimitStatus() {
+    Figure figure = new Figure(name, description, exclusivityStatusPrivateLimit, keywords, customer, showDesigner);
+
+    assertEquals(name, figure.name());
+    assertEquals(description, figure.description());
+    assertEquals(exclusivityStatusPrivateLimit, figure.exclusivityStatus());
+    assertEquals(keywords.size(), figure.keywords().size());
+    assertEquals(FigureStatus.ACTIVE, figure.status());
+    assertEquals(showDesigner, figure.showDesigner());
+    assertEquals(customer, figure.customer());
+}
+```
+
+**Test 4:** *Verifies Figure creation with a customer and a private exclusivity status with a time limit*
+
+**Refers to Acceptance Criteria:** US233.3
+
+```java
+@Test
+void figureShouldBeCreatedSuccessfullyWithCustomerAndPrivateLifetimeStatus() {
+    Figure figure = new Figure(name, description, exclusivityStatusPrivateLifetime, keywords, customer, showDesigner);
+
+    assertEquals(name, figure.name());
+    assertEquals(description, figure.description());
+    assertEquals(exclusivityStatusPrivateLifetime, figure.exclusivityStatus());
+    assertEquals(keywords.size(), figure.keywords().size());
+    assertEquals(FigureStatus.ACTIVE, figure.status());
+    assertEquals(showDesigner, figure.showDesigner());
+    assertEquals(customer, figure.customer());
+}
+```
+
+**Test 5:** *Validates that the constructor throws an exception when the name is null*
+
+**Refers to Acceptance Criteria:** US233.6
+
+```java
+@Test
+void constructorShouldThrowIfNameIsNull() {
+    try {
+        new Figure(null, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+        fail("Expected IllegalArgumentException");
+    } catch (IllegalArgumentException ignored) {}
+}
+```
+
+**Test 6:** *Validates that the constructor throws an exception when the description is null*
+
+**Refers to Acceptance Criteria:** US233.6
+
+```java
+@Test
+void constructorShouldThrowIfDescriptionIsNull() {
+    try {
+        new Figure(name, null, exclusivityStatusPublic, keywords, customer, showDesigner);
+        fail("Expected IllegalArgumentException");
+    } catch (IllegalArgumentException ignored) {}
+}
+```
+
+**Test 7:** *Validates that the constructor throws an exception when the exclusivity status is null*
+
+**Refers to Acceptance Criteria:** US233.3
+
+```java
+@Test
+void constructorShouldThrowIfExclusivityStatusIsNull() {
+    try {
+        new Figure(name, description, null, keywords, customer, showDesigner);
+        fail("Expected IllegalArgumentException");
+    } catch (IllegalArgumentException ignored) {}
+}
+```
+
+
+**Test 8:** *Verifies that the constructor throws an exception when the keyword set is empty*
+
+**Refers to Acceptance Criteria:** US233.4
+
+```java
+@Test
+void constructorShouldThrowIfKeywordSetIsEmpty() {
+    Set emptySet = new HashSet<>();
+    try {
+        new Figure(name, description, exclusivityStatusPublic, emptySet, customer, showDesigner);
+        fail("Expected IllegalArgumentException");
+    } catch (IllegalArgumentException ignored) {}
+}
+```
+
+**Test 9:** *Verifies that the constructor throws an exception when the category set is empty*
+
+**Refers to Acceptance Criteria:** US233.4
+
+```java
+@Test
+void constructorShouldThrowIfCategorySetIsEmpty() {
+    Set emptySet = new HashSet<>();
+    try {
+        new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner).addCategories(emptySet);
+        fail("Expected IllegalArgumentException");
+    } catch (IllegalArgumentException ignored) {}
+}
+```
+
+
+**Test 10:** *Validates that the constructor throws an exception when the show designer is null*
+
+```java
+@Test
+void constructorShouldThrowIfShowDesignerIsNull() {
+    try {
+        new Figure(name, description, exclusivityStatusPublic, keywords, customer, null);
+        fail("Expected IllegalArgumentException");
+    } catch (IllegalArgumentException ignored) {}
+}
+```
+
+**Test 11:** *Verifies that an end date before start date throws an exception*
+
+**Refers to Acceptance Criteria:** US233.3
+
+```java
+@Test
+void endDateBeforeStartDateShouldThrowException() {
+    Calendar startDate = Calendar.getInstance();
+    Calendar endDate = Calendar.getInstance();
+    endDate.add(Calendar.DATE, -1); // antes do startDate
+
+    assertThrows(IllegalArgumentException.class,
+            () -> FigureExclusivityStatus.valueOf(startDate, endDate));
+}
+```
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
-
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
-
 ## 6. Integration/Demonstration
 
-*In this section the team should describe the efforts realized in order to integrate this functionality with the other parts/components of the system*
-
-*It is also important to explain any scripts or instructions required to execute an demonstrate this functionality*
-
 ## 7. Observations
-
-*This section should be used to include any content that does not fit any of the previous sections.*
-
-*The team should present here, for instance, a critical prespective on the developed work including the analysis of alternative solutioons or related works*
-
-*The team should include in this section statements/references regarding third party works that were used in the development this work.*
