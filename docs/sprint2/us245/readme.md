@@ -193,6 +193,10 @@ public class CategoryManagementService {
         return categoryRepository.save(category);
     }
 
+    public boolean categoryNameExists(String name) {
+        return ((List<Category>) categoryRepository.findAll()).stream()
+                .anyMatch(c -> c.name().toString().equalsIgnoreCase(name));
+    }
 }
 ````
 
