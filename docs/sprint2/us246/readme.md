@@ -58,34 +58,238 @@ In order to be edited successfully, a new unique name, a new description or both
 
 Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
 
-**Test 1:** *Verifies that it is not possible to ...*
+**Test 1:** *Verifies that a `CategoryName` with the correct format can be used to edit a `Category`.*
 
-**Refers to Acceptance Criteria:** US101.1
+**Refers to Acceptance Criteria:** US246.1
 
+```java
+@Test
+void editNameShouldSucceed() {
+    Category category = new Category(name, description, creationDate);
+    category.editName(CategoryName.valueOf("New Name"));
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+    assertEquals("New Name", category.name().toString());
 }
 ````
 
+**Test 2:** *Ensures that attempting to edit a `Category` with an incorrectly formatted name results in an exception.*
+
+**Refers to Acceptance Criteria:** US246.1
+
+````java
+@Test
+void editNameShouldThrowOnIncorrectFormat() {
+    Category category = new Category(name, description, creationDate);
+    assertThrows(IllegalArgumentException.class, () -> category.editName(badName));
+}
+````
+**Test 3:** *Validates that a `Category` description is edited with the correct value.*
+
+````java
+@Test
+void editDescriptionShouldSucceed() {
+    Category category = new Category(name, description, creationDate);
+    category.editDescription(CategoryDescription.valueOf("New Description"));
+
+    assertEquals("New Description", category.description().toString());
+}
+````
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**EditCategoryController:**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+````java
+public class EditCategoryController {
+    private final AuthorizationService authz;
+    private final CategoryManagementService categoryManagementSvc;
+
+    public EditCategoryController() {
+        CategoryRepository categoryRepository = PersistenceContext.repositories().categories();
+        this.authz = AuthzRegistry.authorizationService();
+        this.categoryManagementSvc = new CategoryManagementService(new CategoryBuilder(), categoryRepository);
+    }
+
+    public Iterable<Category> getCategoryCatalogue() {
+
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.POWER_USER);
+
+        return categoryManagementSvc.getCategoryCatalogue();
+    }
+
+    public boolean editCategory(Category category, String name, String description) {
+
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.POWER_USER);
+
+        try {
+            // Delegate to the service layer for category alteration logic
+            categoryManagementSvc.editCategory(category, name, description);
+            return true;
+        } catch (IllegalArgumentException | DuplicateKeyException | ConstraintViolationException e){
+            System.out.println("Error editing the category: " + e.getMessage());
+            return false;
+        }
+    }
+}
+````
+
+**CategoryManagementService:**
+
+```java
+public class CategoryManagementService {
+    private final CategoryBuilder categoryBuilder;
+    private final CategoryRepository categoryRepository;
+
+    public CategoryManagementService(final CategoryBuilder categoryBuilder, final CategoryRepository categoryRepository) {
+        this.categoryBuilder = categoryBuilder;
+        this.categoryRepository = categoryRepository;
+    }
+    
+    public Category editCategory(Category category, String name, String description) {
+        if(categoryNameExists(name)) {
+            throw new DuplicateKeyException("Category name already exists");
+        }
+        if(name != null) {
+            CategoryName categoryName = CategoryName.valueOf(name);
+            category.editName(categoryName);
+        }
+        if(description != null) {
+            CategoryDescription categoryDescription = CategoryDescription.valueOf(description);
+            category.editDescription(categoryDescription);
+        }
+        return categoryRepository.save(category);
+    }
+
+    public Iterable<Category> getCategoryCatalogue() {
+        return categoryRepository.findAll();
+    }
+
+    public boolean categoryNameExists(String name) {
+        return ((List<Category>) categoryRepository.findAll()).stream()
+                .anyMatch(c -> c.name().toString().equalsIgnoreCase(name));
+    }
+}
+````
+
+**Category:**
+
+```java
+@Entity
+@Table(
+        name = "T_CATEGORY"
+)
+public class Category implements AggregateRoot<Long> {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "name", nullable = false, unique = true))
+    private CategoryName name;
+
+    @Embedded
+    private CategoryDescription description;
+
+    @Enumerated(EnumType.STRING)
+    private CategoryStatus status;
+
+    @Temporal(TemporalType.DATE)
+    private Calendar creationDate;
+
+    @Temporal(TemporalType.DATE)
+    private Calendar alterationDate;
+
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<FigureCategory> figureCategories = new HashSet<>();
+
+    private static final Pattern VALID_NAME = Pattern.compile("^[a-zA-ZÀ-ÿ0-9 ,\\-]+");
+
+    public Category(CategoryName name, CategoryDescription description, Calendar creationDate) {
+        Preconditions.noneNull(name, description, creationDate);
+        if(!VALID_NAME.matcher(name.toString()).matches()) {
+            throw new IllegalArgumentException("Invalid name format");
+        }
+        this.name = name;
+        this.description = description;
+        this.status = CategoryStatus.ACTIVE;
+        this.creationDate = creationDate;
+    }
+
+    protected Category() {
+        // For ORM only
+    }
+
+    public void editName(CategoryName newName) {
+        Preconditions.noneNull(newName);
+        if(!VALID_NAME.matcher(newName.toString()).matches()) {
+            throw new IllegalArgumentException("Invalid name format");
+        }
+        this.name = newName;
+    }
+
+    public void editDescription(CategoryDescription newDescription) {
+        Preconditions.noneNull(newDescription);
+        this.description = newDescription;
+    }
+    
+    @Override
+    public String toString() {
+        return name.toString();
+    }
+
+    @Override
+    public boolean sameAs(Object other) {
+        if (other == null || getClass() != other.getClass()) {
+            return false;
+        }
+
+        Category otherCategory = (Category) other;
+        return this.name.equals(otherCategory.name);
+    }
+
+    @Override
+    public Long identity() {
+        return this.id;
+    }
+}
+````
+
+### Main Commits:
+
+> **13/05/2025 17:43** feat: fully implemented Service and Domain classes for us245, 246, 247 and 248
+>
+> Defined the core domain entities related to the category.
+> Defined the core service entity related to the category.
+>
+> - Created all necessary value objects for the `Category` entity.
+> - Added the `Category` entity to the domain layer.
+> - Created `CategoryBuilder` to handle `Category` instantiation.
+>
+> - Introduced `CategoryManagementService` to manage `Category` entities.
+
+> **13/05/2025 17:44** feat: implemented controller class for us246.
+>
+> Developed the application logic for editing a category in the system.
+>
+> - Added a controller to orchestrate the creation process.
+
+> **14/05/2025 01:55** feat: implemented persistence features for us245, 246, 247 and 248.
+>
+> - Implemented a repository and persistence mechanism for `Category`.
+
+> **14/05/2025 16:36** feat: added the UI and updated controller/service classes for us246.
+>
+> Built the presentation layer to support category alteration in the system.
 
 ## 6. Integration/Demonstration
 
-*In this section the team should describe the efforts realized in order to integrate this functionality with the other parts/components of the system*
+- `CategoryManagementService` was introduced to decouple business logic from the controller, delegating responsibilities such as creation and persistence.
 
-*It is also important to explain any scripts or instructions required to execute an demonstrate this functionality*
+![Demonstration1](demonstration_1.png)
+![Demonstration2](demonstration_2.png)
 
 ## 7. Observations
 
-*This section should be used to include any content that does not fit any of the previous sections.*
-
-*The team should present here, for instance, a critical prespective on the developed work including the analysis of alternative solutioons or related works*
-
-*The team should include in this section statements/references regarding third party works that were used in the development this work.*
+No observations.

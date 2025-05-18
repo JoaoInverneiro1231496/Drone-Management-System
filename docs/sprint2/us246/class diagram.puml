@@ -18,35 +18,28 @@ package category{
               - description: String
             }
 
-            class CategoryStatus {
-              - status: Boolean
-            }
-
-            class CategoryCreationDate {
-              - date: Calendar
-            }
-
-            class CategoryAlterationDate {
-              - date: Calendar
+            enum CategoryStatus {
+              ACTIVE
+              INACTIVE
             }
 
             class Category {
-              - id: int
+              - id: long
               - name: CategoryName
               - status: CategoryStatus
               - description: CategoryDescription
-              - creationDate: CategoryCreationDate
-              - statusAlterationDate: CategoryAlterationDate
+              - creationDate: Calendar
+              - statusAlterationDate: Calendar
 
               + Category(CategoryName, CategoryDescription)
-              + edit(CategoryName, CategoryDescription) : Category
+              + editName(CategoryName) : Category
+              + editDescription(CategoryDescription) : Category
             }
         }
 
         package repositories{
             interface CategoryRepository {
                 + getCategoryCatalogue() : List<Category>
-                + findById(int) : Category
             }
         }
     }
@@ -56,16 +49,24 @@ package category{
 package application{
 
     class EditCategoryController {
-        + getCategoryCatalogue() : List<Category>
-        + editCategory(int, String, String) : boolean
+        + getCategoryCatalogue() : Iterable<Category>
+        + editCategory(Category, String, String) : boolean
     }
+
+    class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
 
     class CategoryManagementService {
         + CategoryManagementService(CategoryRepository)
-        + getCategoryCatalogue() : List<Category>
-        + editCategory(int, String, String) : Category
+        + getCategoryCatalogue() : Iterable<Category>
+        + categoryNameExists(String) : Boolean
+        + editCategory(Category, String, String) : Category
     }
-
 }
 
 
@@ -109,11 +110,18 @@ package persistence
             + categories() : CategoryRepository
         }
     }
-EditCategoryUI ---> EditCategoryController
+EditCategoryUI ----> EditCategoryController
+
+EditCategoryController ..> AuthzRegistry
+
+EditCategoryController -> "1" AuthorizationService : authz
 
 EditCategoryController ...> PersistenceContext
 EditCategoryController ...> RepositoryFactory
+
 EditCategoryController -> CategoryManagementService: categoryService
+
+AuthzRegistry --> "1" AuthorizationService : authorizationSvc
 
 CategoryManagementService ...> Category
 CategoryManagementService ----> CategoryRepository: categoryRepository
@@ -134,7 +142,5 @@ JpaCategoryRepository .|> CategoryRepository
 Category --> CategoryName
 Category --> CategoryStatus
 Category --> CategoryDescription
-Category --> CategoryCreationDate
-Category --> CategoryAlterationDate
 
 @enduml
