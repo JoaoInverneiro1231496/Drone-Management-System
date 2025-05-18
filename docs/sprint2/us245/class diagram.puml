@@ -10,6 +10,17 @@ package category{
 
         package model{
 
+            class CategoryBuilder {
+                - name : CategoryName
+                - description : CategoryDescription
+                - creationDate : Calendar
+
+                + withName(String) : CategoryBuilder
+                + withDescription(String) : CategoryBuilder
+                + withCreationDate(Calendar) : CategoryBuilder
+                + build() : Category
+            }
+
             class CategoryName {
               - name: String
             }
@@ -18,8 +29,9 @@ package category{
               - description: String
             }
 
-            class CategoryStatus {
-              - status: Boolean
+            enum CategoryStatus {
+                ACTIVE
+                INACTIVE
             }
 
             class Category {
@@ -27,10 +39,10 @@ package category{
               - name: CategoryName
               - status: CategoryStatus
               - description: CategoryDescription
-              - creationDate: CategoryCreationDate
-              - statusAlterationDate: CategoryAlterationDate
+              - creationDate: Calendar
+              - alterationDate: Calendar
 
-              + Category(CategoryName, CategoryDescription)
+              + Category(CategoryName, CategoryDescription, Calendar)
             }
         }
 
@@ -49,9 +61,21 @@ package application{
         + addCategory(String, String) : boolean
     }
 
+    class AuthzRegistry{
+        + authorizationService() : AuthorizationService
+    }
+
+    class AuthorizationService{
+        + ensureAuthenticatedUserHasAnyOf(Role...) : void
+    }
+
     class CategoryManagementService {
         + CategoryManagementService(CategoryRepository)
         + addCategory(String, String) : Category
+    }
+
+    class CurrentTimeCalendars{
+                + now() : Calendar
     }
 
 }
@@ -97,11 +121,18 @@ package persistence
     }
 AddCategoryUI ---> AddCategoryController
 
+AddCategoryController ..> AuthzRegistry
+
+AddCategoryController -> "1" AuthorizationService : authz
+
 AddCategoryController ...> PersistenceContext
 AddCategoryController ...> RepositoryFactory
-AddCategoryController -> CategoryManagementService: categoryService
 
-CategoryManagementService ...> Category
+AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+
+AddCategoryController ---> CategoryManagementService: categoryService
+
+CategoryManagementService ...> CategoryBuilder
 CategoryManagementService ----> CategoryRepository: categoryRepository
 
 JpaRepositoryFactory ..|> RepositoryFactory
@@ -115,7 +146,9 @@ PersistenceContext -> "1" RepositoryFactory : theFactory
 InMemoryCategoryRepository .|> CategoryRepository
 JpaCategoryRepository .|> CategoryRepository
 
+CurrentTimeCalendars <. CategoryManagementService
 
+CategoryBuilder ..> Category
 
 Category --> CategoryName
 Category --> CategoryStatus
