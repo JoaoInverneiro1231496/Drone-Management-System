@@ -30,8 +30,6 @@ The figures presented in this catalog are already designed, tested, and stored i
   - Code
 
   - Name
-  
-  - Version
 
   - Description
 
