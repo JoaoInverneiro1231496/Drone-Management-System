@@ -51,6 +51,7 @@ package "ShowRequestAggregate" {
     class ShowPlace << (V,#FFAAAA) >>{}
     class ShowDuration << (V,#FFAAAA) >>{}
     class ShowDroneQtd << (V,#FFAAAA) >>{}
+    class ShowRequestHistory << (V,#FFAAAA) >>{}
 
 }
 
@@ -61,6 +62,7 @@ ShowRequestDescriptionFile "1" <-- "1" ShowRequest
 ShowRequest "1" --> "1" ShowRequestAggregate.ShowPlace
 ShowRequest "1" --> "1" ShowRequestAggregate.ShowDuration
 ShowRequest "1" --> "1" ShowRequestAggregate.ShowDroneQtd
+ShowRequest "1" --> "*" ShowRequestAggregate.ShowRequestHistory
 
 package "ShowProposalAggregate" {
 
@@ -115,36 +117,34 @@ package "FigureAggregate" {
     class FigureName << (V,#FFAAAA) >>{}
     class FigureStatus << (V,#FFAAAA) >>{}
     class FigureKeyword << (V,#FFAAAA) >>{}
-    class FigureExclusivity << (V,#FFAAAA) >>{}
-    class FigureExclusivityDate << (V,#FFAAAA) >>{}
-
-    class FigureVersion << (V,#FFAAAA) >>{}
-    class FigureCode << (V,#FFAAAA) >>{}
+    class FigureExclusivityStatus << (V,#FFAAAA) >>{}
     class FigureTextDescription << (V,#FFAAAA) >>{}
+    class FigureCategory << (V,#FFAAAA) >>{}
+
 }
 
 Figure "1" --> "1" FigureName
 Figure "1" --> "    1..*" FigureKeyword
 Figure "1" --> "1" FigureStatus
+Figure "1" -> "       1" FigureExclusivityStatus
+Figure "1" --> "1" FigureTextDescription
+Figure "1" --> "1..*" FigureCategory
 
-Figure "1" -> "       1" FigureExclusivity
-FigureExclusivity "1" -> "       2" FigureExclusivityDate
+package "CategoryAggregate" {
 
-Figure "1" ----> "1" FigureVersion
-Figure "1  " ----> "1  " FigureCode
-Figure "1" ----> "1" FigureTextDescription
-
-package "FigureCategoryAggregate" {
-
-    entity FigureCategory <<  root  >>{}
+    entity Category <<  root  >>{}
     class CategoryName << (V,#FFAAAA) >>{}
     class CategoryDescription << (V,#FFAAAA) >>{}
     class CategoryStatus << (V,#FFAAAA) >>{}
+    class CategoryCreationDate << (V,#FFAAAA) >> {}
+    class CategoryAlterationDate << (V,#FFAAAA) >>{}
 }
 
-FigureCategory "1" --> "1" CategoryName
-FigureCategory "1" --> "1" CategoryDescription
-FigureCategory "1" --> "1" CategoryStatus
+Category "1" --> "1" CategoryName
+Category "1" --> "1" CategoryDescription
+Category "1" --> "1" CategoryStatus
+Category "1" --> "1" CategoryCreationDate
+Category "1" --> "1" CategoryAlterationDate
 
 
 package "DSLAggregate" {
@@ -223,8 +223,6 @@ DSLPlugin "1" --> "1   " DSLPluginAggregate.PluginFileName
     The connections between packages:
 '/
 
-Figure "0..*" --> "1" FigureCategory
-
 ProgrammingLanguage -- ProgrammingLanguagePlugin
 
 Costumer "1" <--- "*" Figure : \n\n\nrequests >
@@ -250,4 +248,5 @@ Drone "*" -> "1" DroneModel : has >
 
 DroneModel "*" --> "1" ProgrammingLanguage : has >
 
+FigureCategory "*" -- "1" Category
 @enduml

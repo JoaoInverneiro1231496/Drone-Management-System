@@ -130,7 +130,6 @@ public class RegisterFigureUI extends AbstractUI {
     private Set<Category> requestCategories(){
 
         return selectCategoriesUI.selectMoreThanOneFromCategoryCatalog();
-
     }
 
 

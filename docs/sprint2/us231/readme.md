@@ -30,8 +30,6 @@ The figures presented in this catalog are already designed, tested, and stored i
   - Code
 
   - Name
-  
-  - Version
 
   - Description
 
@@ -70,6 +68,8 @@ The sequence diagram below shows how the solution for this user story is intende
 ### 4.1. Realization
 
 ![Sequence Diagram](sequence%20diagram.svg)
+
+### 4.2. Class Diagram
 
 ![a class diagram](class%20diagram.svg)
 

@@ -31,8 +31,20 @@ package "CategoryAggregate" {
     entity Category <<  root  >>{}
 }
 
+package "UserAggregate" {
+
+    entity ShodroneUser <<  root  >>{}
+}
+
+package "CustomerAggregate" {
+
+    entity Customer <<  root  >>{}
+}
+
 Figure "  1\t" -> "1..*" FigureCategory
 FigureCategory "    ..*\t\t\t" -> "\n1" Category
 
+Figure "  1\t" --> "1..*" ShodroneUser
+Figure "  1\t" ---> "1..*" Customer
 
 @enduml

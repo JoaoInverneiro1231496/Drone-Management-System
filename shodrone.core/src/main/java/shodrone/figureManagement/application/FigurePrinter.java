@@ -2,6 +2,8 @@ package shodrone.figureManagement.application;
 
 import eapli.framework.visitor.Visitor;
 import shodrone.figureManagement.domain.Figure;
+import shodrone.figureManagement.domain.FigureCategory;
+import shodrone.figureManagement.domain.FigureKeyword;
 
 /**
  * A {@link Figure} implementation for printing customer details in a formatted output.
@@ -19,9 +21,20 @@ public class FigurePrinter implements Visitor<Figure> {
      */
     @Override
     public void visit(Figure visitee) {
-        System.out.printf("%-20s%-25s%-40s",
+        String keywordsStr = "";
+        String categoriesStr = "";
+
+        for (FigureKeyword keyword : visitee.keywords()) {
+            keywordsStr += keyword + " ";
+        }
+        for (FigureCategory figureCategory : visitee.categories()) {
+            categoriesStr += figureCategory.category() + " ";
+        }
+        System.out.printf("%-20s%-25s%-40s%-30s%-30s",
                 visitee.identity(),
                 visitee.name(),
-                visitee.description());
+                visitee.description(),
+                keywordsStr,
+                categoriesStr);
     }
 }

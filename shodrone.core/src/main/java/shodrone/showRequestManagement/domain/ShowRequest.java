@@ -85,10 +85,13 @@ public class ShowRequest implements AggregateRoot<Long> {
     @Enumerated(EnumType.STRING)
     private CustomerMembership customerMembership;
 
+    /** System user who created or is managing this show request. */
     @ManyToOne
     private ShodroneUser shodroneUser;
 
-    @ElementCollection
+    /** Historical records of changes or updates to the show request. */
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "showRequest_id")
     private List<ShowRequestHistory> historyList = new ArrayList<>();
 
     /**
@@ -135,28 +138,42 @@ public class ShowRequest implements AggregateRoot<Long> {
      */
     protected ShowRequest() {}
 
-    public Customer getCustomer() {
-        return customer;
-    }
+    /** @return the customer associated with this request */
+    public Customer getCustomer() {return customer;}
 
+    /** @return the location of the show */
     public ShowPlace getPlace() {return this.place;}
 
+    /** @return the duration of the show */
     public ShowDuration getDuration() {return this.duration;}
 
+    /** @return the current status of the show request */
     public ShowRequestStatus getStatus() {return this.status;}
 
+    /** @return the date of the requested show */
     public ShowDate getRequestDate() {return requestDate;}
 
+    /** @return the latest history entry */
     public ShowRequestHistory getHistory() {return this.historyList.get(historyList.size() - 1);}
 
+    /** @return the full history list */
     public List<ShowRequestHistory> getHistoryList() {return historyList;}
 
+    /** @return the quantity of drones requested */
     public ShowDroneQtd getDroneQtd() {return droneQtd;}
 
+    /** @return the file describing the show */
     public ShowRequestDescriptionFile getDescriptionFile() {return descriptionFile;}
 
+    /** @return the user managing the request */
     public ShodroneUser getShodroneUser() {return shodroneUser;}
 
+    /**
+     * Changes the requested date, if the request has not been accepted.
+     *
+     * @param newDate the new requested date
+     * @throws IllegalArgumentException if the request is already accepted
+     */
     public void changeDate(ShowDate newDate) {
         if(this.status == ShowRequestStatus.ACCEPTED) {
             throw new IllegalArgumentException("Show Request already accepted");
@@ -165,6 +182,12 @@ public class ShowRequest implements AggregateRoot<Long> {
         this.requestDate = newDate;
     }
 
+    /**
+     * Changes the duration of the show, if the request has not been accepted.
+     *
+     * @param newDuration the new duration
+     * @throws IllegalArgumentException if the request is already accepted
+     */
     public void changeDuration(ShowDuration newDuration) {
         if(this.status == ShowRequestStatus.ACCEPTED) {
             throw new IllegalArgumentException("Show Request already accepted");
@@ -173,6 +196,12 @@ public class ShowRequest implements AggregateRoot<Long> {
         this.duration = newDuration;
     }
 
+    /**
+     * Changes the location of the show, if the request has not been accepted.
+     *
+     * @param newPlace the new location
+     * @throws IllegalArgumentException if the request is already accepted
+     */
     public void changePlace(ShowPlace newPlace) {
         if(this.status == ShowRequestStatus.ACCEPTED) {
             throw new IllegalArgumentException("Show Request already accepted");
@@ -181,6 +210,12 @@ public class ShowRequest implements AggregateRoot<Long> {
         this.place = newPlace;
     }
 
+    /**
+     * Changes the number of drones requested, if the request has not been accepted.
+     *
+     * @param newDroneQtd the new drone quantity
+     * @throws IllegalArgumentException if the request is already accepted
+     */
     public void changeDroneQtd(ShowDroneQtd newDroneQtd) {
         if(this.status == ShowRequestStatus.ACCEPTED) {
             throw new IllegalArgumentException("Show Request already accepted");
@@ -189,6 +224,12 @@ public class ShowRequest implements AggregateRoot<Long> {
         this.droneQtd = newDroneQtd;
     }
 
+    /**
+     * Changes the show description file, if the request has not been accepted.
+     *
+     * @param newDescriptionFile the new file
+     * @throws IllegalArgumentException if the request is already accepted
+     */
     public void changeDescriptionFile(ShowRequestDescriptionFile newDescriptionFile) {
         if(this.status == ShowRequestStatus.ACCEPTED) {
             throw new IllegalArgumentException("Show Request already accepted");
@@ -197,10 +238,18 @@ public class ShowRequest implements AggregateRoot<Long> {
         this.descriptionFile = newDescriptionFile;
     }
 
+    /**
+     * Adds an entry to the history list indicating a modification to the show request.
+     *
+     * @param message a description of the change made
+     */
     public void addHistoryEntry(String message) {
         historyList.add(ShowRequestHistory.edited(message));
     }
 
+    /**
+     * Sets the status of the show request to {@code ACCEPTED}.
+     */
     public void changeStatusToAccepted() {
         this.status = ShowRequestStatus.ACCEPTED;
     }
