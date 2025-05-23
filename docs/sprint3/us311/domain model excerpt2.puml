@@ -1,0 +1,11 @@
+@startuml
+
+package "DroneModelAgregate" {
+
+   entity DroneModel <<  root  >>{}
+   class ModelName << (V,#FFAAAA) >>{}
+}
+
+DroneModel "1" --> "1" ModelName
+
+@enduml
