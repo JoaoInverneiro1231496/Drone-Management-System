@@ -25,11 +25,11 @@ package "ShowProposalAggregate" {
 
 ShowProposalAggregate.ShowDate "1" <-- "1" ShowProposal
 ShowProposalAggregate.ShowPlace "1" <-- "1" ShowProposal
-SimulationReport  "1" <-- "1" ShowProposal
+SimulationReport  "0..1" <-- "1" ShowProposal
 
 ShowProposal "1  " --> "1" ShowProposalAggregate.ShowDuration
 ShowProposal "1" --> "1" ShowProposalStatus
-ShowProposal "1" --> "1" ShowProposalVideo
+ShowProposal "1" --> "0..1" ShowProposalVideo
 ShowProposal "1" --> "1" ShowProposalAggregate.ShowDroneQtd
 
 AcceptanceEmail "0..1" <-- "1" ShowProposal
