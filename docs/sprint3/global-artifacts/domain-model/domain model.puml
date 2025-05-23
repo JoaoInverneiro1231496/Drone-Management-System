@@ -96,7 +96,7 @@ ShowProposal "1" --> "1" ShowProposalStatus
 ShowProposal "1" --> "1" ShowProposalVideo
 ShowProposal "1" --> "1" ShowProposalAggregate.ShowDroneQtd
 
-AcceptanceEmail "1" <-- "1" ShowProposal
+AcceptanceEmail "0..1" <-- "1" ShowProposal
 
 FigurePosition "1" <- "1" FigureEntry
 
