@@ -39,7 +39,7 @@ public class RegisterShowRequestUI extends AbstractUI {
         Iterable<Customer> customers = controller.getListOfCustomers();
 
         //Checks if exists any customer in the system to proceed with the show request registration
-        if(!customers.iterator().hasNext()) {
+        if(customers.iterator().hasNext()) {
 
             System.out.println("Insert data for show request.");
 
@@ -105,7 +105,7 @@ public class RegisterShowRequestUI extends AbstractUI {
         SelectWidget<Customer> selectWidget = new SelectWidget<>("Select a Customer", customers, new CustomerPrinter());
         Customer selected;
 
-        if(!customers.iterator().hasNext()) {
+        if(customers.iterator().hasNext()) {
             do{
                 selectWidget.show();
                 selected = selectWidget.selectedElement();

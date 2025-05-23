@@ -51,7 +51,7 @@ package "ShowRequestAggregate" {
     class ShowPlace << (V,#FFAAAA) >>{}
     class ShowDuration << (V,#FFAAAA) >>{}
     class ShowDroneQtd << (V,#FFAAAA) >>{}
-    class ShowRequestHistory << (V,#FFAAAA) >>{}
+    entity ShowRequestHistory{}
 
 }
 
