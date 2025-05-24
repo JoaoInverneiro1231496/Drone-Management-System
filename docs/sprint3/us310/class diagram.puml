@@ -9,8 +9,8 @@
     {
         class RegisterProposalController{
             + RegisterProposalController()
-            + templates() : Iterable<Template>
-            + registerProposal(ShowRequest, String,\nint, int, String, String, int, Template) : boolean
+            + templates() : Iterable<ShowProposalTemplate>
+            + registerProposal(ShowRequest, String,\nint, int, String, String, int, ShowProposalTemplate) : boolean
         }
 
         class ListShowRequestController{
@@ -29,7 +29,7 @@
 
         class ShowProposalManagementService {
             + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
-            + registerProposal(ShowRequest, String, int, int, String, String, int, Template) : ShowProposal
+            + registerProposal(ShowRequest, String, int, int, String, String, int, ShowProposalTemplate) : ShowProposal
         }
 
         class ShowProposalBuilder {
@@ -38,7 +38,7 @@
             - duration : ShowDuration
             - date : ShowDate
             - droneQtd : ShowDroneQtd
-            - template : Template
+            - template : ShowProposalTemplate
 
             + ShowProposalBuilder()
             + withShowRequest(ShowRequest) : ShowProposalBuilder
@@ -46,13 +46,13 @@
             + withDuration(int) : ShowProposalBuilder
             + withDate(String, String) : ShowProposalBuilder
             + withDroneQtd(int) : ShowProposalBuilder
-            + withTemplate(Template) : ShowProposalBuilder
+            + withTemplate(ShowProposalTemplate) : ShowProposalBuilder
             + build() : ShowProposal
         }
 
         class TemplateManagementService {
             + TemplateManagementService(TemplateRepository)
-            + allTemplates() : Iterable<Template>
+            + allTemplates() : Iterable<ShowProposalTemplate>
         }
     }
 
@@ -66,15 +66,15 @@
                 - duration : ShowDuration
                 - date : ShowDate
                 - droneQtd : ShowDroneQtd
-                - template : Template
+                - template : ShowProposalTemplate
 
-                + ShowProposal(ShowRequest, ShowPlace,\nShowDuration, ShowDate, ShowDroneQtd, Template)
+                + ShowProposal(ShowRequest, ShowPlace,\nShowDuration, ShowDate, ShowDroneQtd, ShowProposalTemplate)
             }
         }
 
         package repositories {
             interface TemplateRepository {
-                + findAll() : Iterable<Template>
+                + findAll() : Iterable<ShowProposalTemplate>
             }
 
             interface ShowProposalRepository {
@@ -90,7 +90,7 @@
             package jpa
             {
                 class JpaTemplateRepository {
-                    + findAll() : Iterable<Template>
+                    + findAll() : Iterable<ShowProposalTemplate>
                 }
 
                 class JpaShowProposalRepository {
@@ -106,7 +106,7 @@
             package inmemory
             {
                 class InMemoryTemplateRepository {
-                    + findAll() : Iterable<Template>
+                    + findAll() : Iterable<ShowProposalTemplate>
                 }
 
                 class InMemoryShowProposalRepository {
