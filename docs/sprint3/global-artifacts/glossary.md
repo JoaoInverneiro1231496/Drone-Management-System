@@ -58,6 +58,7 @@
 | **Show Request History**          | Used to save the Show Request history (when it was created or edited).                                                                             |
 | **Show Request Status**           | Used to indicate the status of a show request. Pending, Canceled and Accepted.                                                                     |
 | **Simulation Report**             | Summary of the simulation results used to determine if the figure is safe to use.                                                                  |
+| **Template Format**               | The text file where the template format is stored in.                                                                                              |
 | **Template Name**                 | Identifies the name of a template. A string that can't have special characters.                                                                    |
 | **User**                          | Person with access to the system.                                                                                                                  |
 | **User Email**                    | Used to identify the user. Must follow the structure of an email address.                                                                          |
