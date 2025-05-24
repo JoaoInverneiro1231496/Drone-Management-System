@@ -1,0 +1,20 @@
+@startuml
+
+package "DroneAggregate" {
+
+    entity Drone <<  root  >>{}
+    class DroneSerialNumber << (V,#FFAAAA) >>{}
+
+    class DroneStatus << (V,#FFAAAA) >>{}
+    class DroneStatusDate << (V,#FFAAAA) >>{}
+    class DroneStatusReason << (V,#FFAAAA) >>{}
+}
+
+DroneSerialNumber "1      " <- "1" Drone
+Drone "1 " --> "1..* " DroneStatus
+
+DroneStatusDate "2       " <- "1" DroneStatus
+DroneStatus "1" --> "1" DroneStatusReason
+
+
+@enduml
