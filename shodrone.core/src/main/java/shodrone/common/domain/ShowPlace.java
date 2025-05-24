@@ -1,6 +1,5 @@
-package shodrone.showRequestManagement.domain;
+package shodrone.common.domain;
 
-import shodrone.common.domain.Address;
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.Column;

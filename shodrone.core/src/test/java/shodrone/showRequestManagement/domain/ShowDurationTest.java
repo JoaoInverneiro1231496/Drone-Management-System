@@ -1,6 +1,8 @@
 package shodrone.showRequestManagement.domain;
 
 import org.junit.jupiter.api.Test;
+import shodrone.common.domain.ShowDuration;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShowDurationTest {

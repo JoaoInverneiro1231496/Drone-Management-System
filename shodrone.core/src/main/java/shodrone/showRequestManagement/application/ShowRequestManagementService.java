@@ -1,16 +1,14 @@
 package shodrone.showRequestManagement.application;
 
-import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import shodrone.common.domain.Address;
+import shodrone.common.domain.ShowDroneQtd;
+import shodrone.common.domain.ShowDuration;
+import shodrone.common.domain.ShowPlace;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerMembership;
-import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.showRequestManagement.domain.*;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
 import shodrone.userManagement.domain.ShodroneUser;
-import shodrone.userManagement.repositories.ShodroneUserRepository;
-
-import java.util.List;
 
 /**
  * Application service that handles the creation and modification of {@link ShowRequest} entities.

@@ -31,6 +31,7 @@ import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
 import shodrone.infrastructure.persistence.RepositoryFactory;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
+import shodrone.templateManagement.repositories.TemplateRepository;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
 /**
@@ -89,6 +90,16 @@ public class InMemoryRepositoryFactory implements RepositoryFactory {
 
 	@Override
 	public CategoryRepository categories() {return categories(null);}
+
+	@Override
+	public TemplateRepository templates(TransactionalContext autoTx) {
+		return new InMemoryTemplateRepository();
+	}
+
+	@Override
+	public TemplateRepository templates() {
+		return templates(null);
+	}
 
 	@Override
 	public TransactionalContext newTransactionalContext() {

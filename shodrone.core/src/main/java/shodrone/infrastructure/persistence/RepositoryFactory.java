@@ -31,6 +31,7 @@ import shodrone.categoryManagement.repositories.CategoryRepository;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
+import shodrone.templateManagement.repositories.TemplateRepository;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
 /**
@@ -135,4 +136,18 @@ public interface RepositoryFactory {
 	 * @return
 	 */
 	CategoryRepository categories();
+
+	/**
+	 * @param autoTx the transactional context to enroll
+	 *
+	 * @return
+	 */
+	TemplateRepository templates(TransactionalContext autoTx);
+
+	/**
+	 * repository will be created in auto transaction mode
+	 *
+	 * @return
+	 */
+	TemplateRepository templates();
 }
