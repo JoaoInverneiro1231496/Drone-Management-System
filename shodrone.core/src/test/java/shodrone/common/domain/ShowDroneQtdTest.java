@@ -1,7 +1,6 @@
-package shodrone.showRequestManagement.domain;
+package shodrone.common.domain;
 
 import org.junit.jupiter.api.Test;
-import shodrone.common.domain.ShowDroneQtd;
 
 import static org.junit.jupiter.api.Assertions.*;
 
