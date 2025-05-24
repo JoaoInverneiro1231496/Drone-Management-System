@@ -1,0 +1,49 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as ACTOR
+participant "System" as UI
+
+activate ACTOR
+
+    ACTOR -> UI : Ask to initialize show proposal creation
+    activate UI
+
+        UI --> ACTOR : Present a list of customers
+    deactivate UI
+
+    ACTOR -> UI : Select the customer
+    activate UI
+
+        UI --> ACTOR : List show requests of the customer
+    deactivate UI
+
+    ACTOR -> UI : Select a show request
+    activate UI
+
+        UI --> ACTOR : Display show request information and\nask for show proposal information
+    deactivate UI
+
+    ACTOR -> UI : Insert show proposal information
+    activate UI
+
+        UI --> ACTOR : List show templates
+    deactivate UI
+
+    ACTOR -> UI : Select the template
+    activate UI
+
+        UI --> ACTOR : Show all data and request confirmation
+    deactivate UI
+
+    ACTOR -> UI : Confirms data
+    activate UI
+
+        UI --> ACTOR : Display operation success
+    deactivate UI
+
+@enduml

@@ -38,6 +38,8 @@ The client has requested the development of a feature that enables the initiatio
 
 The team agreed to prompt the user with data from the linked show request, allowing the user to modify any relevant fields as needed.
 
+The team also decided that the search for show requests should fallow **US235** implementation.
+
 ### Relevant Domain Model Excerpt
 
 ![Domain Model Excerpt](domain%20model%20excerpt.svg)
@@ -48,13 +50,23 @@ The team agreed to prompt the user with data from the linked show request, allow
 
 ## 4. Design
 
-*In this sections, the team should present the solution design that was adopted to solve the requirement. This should include, at least, a diagram of the realization of the functionality (e.g., sequence diagram), a class diagram (presenting the classes that support the functionality), the identification and rational behind the applied design patterns and the specification of the main tests used to validade the functionality.*
-
 ### 4.1. Realization
 
-![a class diagram](class-diagram-01.svg "A Class Diagram")
+![Sequence Diagram](sequence%20diagram.svg)
+
+### 4.2. Class Diagram
+
+![Class Diagram](class%20diagram.svg)
 
 ### 4.3. Applied Patterns
+
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
+- Builder
 
 ### 4.4. Acceptance Tests
 

@@ -1,0 +1,176 @@
+@startuml
+
+    package presentation
+    {
+        class RegisterProposalUI{}
+    }
+
+    package application
+    {
+        class RegisterProposalController{
+            + RegisterProposalController()
+            + templates() : Iterable<Template>
+            + registerProposal(ShowRequest, String,\nint, int, String, String, int, Template) : boolean
+        }
+
+        class ListShowRequestController{
+            + ListShowRequestController()
+            + getListOfCustomers() : Iterable<Customer>
+            + getShowRequests(Customer): Iterable<ShowRequest>
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class ShowProposalManagementService {
+            + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
+            + registerProposal(ShowRequest, String, int, int, String, String, int, Template) : ShowProposal
+        }
+
+        class ShowProposalBuilder {
+            - showRequest : ShowRequest
+            - place : ShowPlace
+            - duration : ShowDuration
+            - date : ShowDate
+            - droneQtd : ShowDroneQtd
+            - template : Template
+
+            + ShowProposalBuilder()
+            + withShowRequest(ShowRequest) : ShowProposalBuilder
+            + withPlace(String, int) : ShowProposalBuilder
+            + withDuration(int) : ShowProposalBuilder
+            + withDate(String, String) : ShowProposalBuilder
+            + withDroneQtd(int) : ShowProposalBuilder
+            + withTemplate(Template) : ShowProposalBuilder
+            + build() : ShowProposal
+        }
+
+        class TemplateManagementService {
+            + TemplateManagementService(TemplateRepository)
+            + allTemplates() : Iterable<Template>
+        }
+    }
+
+    package domain
+    {
+        package model
+        {
+            class ShowProposal {
+                - showRequest : ShowRequest
+                - place : ShowPlace
+                - duration : ShowDuration
+                - date : ShowDate
+                - droneQtd : ShowDroneQtd
+                - template : Template
+
+                + ShowProposal(ShowRequest, ShowPlace,\nShowDuration, ShowDate, ShowDroneQtd, Template)
+            }
+        }
+
+        package repositories {
+            interface TemplateRepository {
+                + findAll() : Iterable<Template>
+            }
+
+            interface ShowProposalRepository {
+                + save(ShowProposal) : ShowProposal
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaTemplateRepository {
+                    + findAll() : Iterable<Template>
+                }
+
+                class JpaShowProposalRepository {
+                    + save(ShowProposal) : ShowProposal
+                }
+
+                class JpaRepositoryFactory {
+                    + showProposals() : ShowProposalRepository
+                    + templates() : TemplateRepository
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryTemplateRepository {
+                    + findAll() : Iterable<Template>
+                }
+
+                class InMemoryShowProposalRepository {
+                    + save(ShowProposal) : ShowProposal
+                }
+
+                class InMemoryRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                    + templates() : TemplateRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + showProposals() : ShowProposalRepository
+            + templates() : TemplateRepository
+        }
+    }
+
+    RegisterProposalUI ..> RegisterProposalController
+    RegisterProposalUI ..> ListShowRequestController
+
+    RegisterProposalController ..> AuthzRegistry
+
+    RegisterProposalController --> "1" AuthorizationService : authz
+
+    RegisterProposalController ..> PersistenceContext
+    RegisterProposalController ..> RepositoryFactory
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    RepositoryFactory <|.. InMemoryRepositoryFactory
+    RepositoryFactory <|.. JpaRepositoryFactory
+
+    JpaRepositoryFactory ..> JpaShowProposalRepository
+    JpaRepositoryFactory ..> JpaTemplateRepository
+
+    InMemoryRepositoryFactory ..> InMemoryShowProposalRepository
+    InMemoryRepositoryFactory ..> InMemoryTemplateRepository
+
+    RegisterProposalController --> "1" TemplateManagementService : templateService
+    RegisterProposalController --> "1" ShowProposalManagementService : showService
+
+    RegisterProposalController ..> ShowProposalBuilder
+
+    ShowProposalManagementService --> "1" ShowProposalBuilder : proposalBuilder
+    ShowProposalManagementService --> "1" ShowProposalRepository : proposalRepository
+
+    TemplateManagementService --> "1" TemplateRepository : templateRepository
+    ShowProposalRepository -[hidden]-> TemplateRepository
+
+    ShowProposalBuilder ..> ShowProposal
+
+
+    JpaTemplateRepository ..|> TemplateRepository
+    InMemoryTemplateRepository ..|> TemplateRepository
+
+    ShowProposalRepository <|. JpaShowProposalRepository
+    ShowProposalRepository <|. InMemoryShowProposalRepository
+
+@enduml
