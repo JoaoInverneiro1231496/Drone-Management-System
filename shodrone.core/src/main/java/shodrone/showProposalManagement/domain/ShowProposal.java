@@ -1,4 +1,249 @@
 package shodrone.showProposalManagement.domain;
 
-public class ShowProposal {
+import eapli.framework.domain.model.AggregateRoot;
+import eapli.framework.domain.model.DomainEntities;
+import eapli.framework.validations.Preconditions;
+import jakarta.persistence.*;
+import shodrone.common.domain.ShowDroneQtd;
+import shodrone.common.domain.ShowDuration;
+import shodrone.common.domain.ShowPlace;
+import shodrone.showRequestManagement.domain.ShowDate;
+import shodrone.showRequestManagement.domain.ShowRequest;
+import shodrone.templateManagement.domain.ShowProposalTemplate;
+
+/**
+ * Represents a show proposal in the system.
+ * <p>
+ * Proposals transition through various states such as OPEN, SENT, TESTING, ACCEPTED, DECLINED, and CLOSED.
+ * </p>
+ */
+@Entity
+@Table(
+        name = "T_SHOWPROPOSAL"
+)
+public class ShowProposal implements AggregateRoot<Long> {
+
+    /**
+     * The unique identifier for the show proposal (auto-generated).
+     */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    /**
+     * The location and height at which the drone show is proposed to occur.
+     */
+    @Embedded
+    private ShowPlace place;
+
+    /**
+     * The duration of the drone show in minutes.
+     */
+    @Embedded
+    private ShowDuration duration;
+
+    /**
+     * The date and time the show is proposed to take place.
+     */
+    @Embedded
+    private ShowDate date;
+
+    /**
+     * The number of drones proposed for the show.
+     */
+    @Embedded
+    private ShowDroneQtd droneQtd;
+
+    /**
+     * The current status of the show proposal.
+     */
+    @Enumerated(EnumType.STRING)
+    private ShowProposalStatus status;
+
+    /**
+     * The show proposal template used for formatting.
+     */
+    @ManyToOne
+    @JoinColumn(name = "template_id", nullable = false)
+    private ShowProposalTemplate template;
+
+    /**
+     * The request from which this proposal was created.
+     */
+    @ManyToOne
+    @JoinColumn(name = "request_id", nullable = false)
+    private ShowRequest showRequest;
+
+    // TODO: Add remaining columns here
+
+    /**
+     * Version field for optimistic concurrency control.
+     */
+    @Version
+    private Long version;
+
+    /**
+     * Constructs a new {@code ShowProposal} with the provided details.
+     *
+     * @param request  the associated show request
+     * @param place    the proposed place of the show
+     * @param duration the proposed duration
+     * @param date     the proposed date and time
+     * @param quantity the number of drones
+     * @param template the proposal template
+     * @throws IllegalArgumentException if any parameter is null
+     */
+    public ShowProposal(ShowRequest request, ShowPlace place, ShowDuration duration,
+                        ShowDate date, ShowDroneQtd quantity, ShowProposalTemplate template) {
+        Preconditions.noneNull(request, place, duration, date, quantity, template);
+        this.showRequest = request;
+        this.place = place;
+        this.duration = duration;
+        this.date = date;
+        this.droneQtd = quantity;
+        this.template = template;
+
+        this.status = ShowProposalStatus.OPEN;
+    }
+
+    /**
+     * Protected no-args constructor for JPA use only.
+     */
+    protected ShowProposal() {
+        // for ORM only
+    }
+
+    /**
+     * Retrieves the place where the show is proposed.
+     *
+     * @return the {@link ShowPlace} instance
+     */
+    public ShowPlace place(){
+        return this.place;
+    }
+
+    /**
+     * Retrieves the proposed duration of the show.
+     *
+     * @return the {@link ShowDuration} instance
+     */
+    public ShowDuration duration(){
+        return this.duration;
+    }
+
+    /**
+     * Retrieves the proposed date of the show.
+     *
+     * @return the {@link ShowDate} instance
+     */
+    public ShowDate date(){
+        return this.date;
+    }
+
+    /**
+     * Retrieves the number of drones proposed for the show.
+     *
+     * @return the {@link ShowDroneQtd} instance
+     */
+    public ShowDroneQtd droneQtd(){
+        return this.droneQtd;
+    }
+
+    /**
+     * Retrieves the current status of the proposal.
+     *
+     * @return the {@link ShowProposalStatus} instance
+     */
+    public ShowProposalStatus status(){
+        return this.status;
+    }
+
+    /**
+     * Retrieves the template used in this show proposal.
+     *
+     * @return the {@link ShowProposalTemplate} instance
+     */
+    public ShowProposalTemplate template(){
+        return this.template;
+    }
+
+    /**
+     * Retrieves the request associated with this proposal.
+     *
+     * @return the {@link ShowRequest} instance
+     */
+    public ShowRequest showRequest(){
+        return this.showRequest;
+    }
+
+    /**
+     * Marks the proposal as being tested.
+     *
+     * @throws IllegalStateException if the proposal is not in the OPEN state
+     */
+    public void test() {
+        if (!status.isOpen()) throw new IllegalStateException("Only open proposals can be tested.");
+        this.status = ShowProposalStatus.TESTING;
+    }
+
+    /**
+     * Marks the proposal as sent to the customer.
+     *
+     * @throws IllegalStateException if the proposal is not in the OPEN state
+     */
+    public void send() {
+        if (!status.isOpen()) throw new IllegalStateException("Only open proposals can be sent.");
+        this.status = ShowProposalStatus.SENT;
+    }
+
+    /**
+     * Marks the proposal as being accepted.
+     *
+     * @throws IllegalStateException if the proposal is not in the SENT state
+     */
+    public void accept() {
+        if (!status.isSent()) throw new IllegalStateException("Only sent proposals can be accepted.");
+        this.status = ShowProposalStatus.ACCEPTED;
+    }
+
+    /**
+     * Marks the proposal as being declined.
+     *
+     * @throws IllegalStateException if the proposal is not in the SENT state
+     */
+    public void decline() {
+        if (!status.isSent()) throw new IllegalStateException("Only sent proposals can be declined.");
+        this.status = ShowProposalStatus.DECLINED;
+    }
+
+    /**
+     * Marks the proposal as being closed.
+     *
+     * @throws IllegalStateException if the proposal is in the SENT state
+     */
+    public void close() {
+        if (status.isSent()) throw new IllegalStateException("Cannot close a sent proposal.");
+        this.status = ShowProposalStatus.CLOSED;
+    }
+
+    /**
+     * Compares this proposal to another domain object by identity.
+     *
+     * @param other the object to compare
+     * @return {@code true} if the objects have the same identity
+     */
+    @Override
+    public boolean sameAs(Object other) {
+        return DomainEntities.areEqual(this, other);
+    }
+
+    /**
+     * Returns the identity (primary key) of this proposal.
+     *
+     * @return the ID of the proposal
+     */
+    @Override
+    public Long identity() {
+        return this.id;
+    }
 }
