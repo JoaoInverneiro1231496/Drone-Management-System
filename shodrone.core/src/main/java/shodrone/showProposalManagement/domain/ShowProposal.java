@@ -118,7 +118,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      *
      * @return the {@link ShowPlace} instance
      */
-    public ShowPlace place(){
+    public ShowPlace place() {
         return this.place;
     }
 
@@ -127,7 +127,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      *
      * @return the {@link ShowDuration} instance
      */
-    public ShowDuration duration(){
+    public ShowDuration duration() {
         return this.duration;
     }
 
@@ -136,7 +136,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      *
      * @return the {@link ShowDate} instance
      */
-    public ShowDate date(){
+    public ShowDate date() {
         return this.date;
     }
 
@@ -145,7 +145,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      *
      * @return the {@link ShowDroneQtd} instance
      */
-    public ShowDroneQtd droneQtd(){
+    public ShowDroneQtd droneQtd() {
         return this.droneQtd;
     }
 
@@ -154,7 +154,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      *
      * @return the {@link ShowProposalStatus} instance
      */
-    public ShowProposalStatus status(){
+    public ShowProposalStatus status() {
         return this.status;
     }
 
@@ -163,7 +163,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      *
      * @return the {@link ShowProposalTemplate} instance
      */
-    public ShowProposalTemplate template(){
+    public ShowProposalTemplate template() {
         return this.template;
     }
 
@@ -172,7 +172,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      *
      * @return the {@link ShowRequest} instance
      */
-    public ShowRequest showRequest(){
+    public ShowRequest showRequest() {
         return this.showRequest;
     }
 

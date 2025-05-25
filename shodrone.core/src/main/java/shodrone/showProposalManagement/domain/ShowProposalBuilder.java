@@ -82,7 +82,7 @@ public class ShowProposalBuilder implements DomainFactory<ShowProposal> {
     /**
      * Sets the date and time of the show using strings.
      *
-     * @param date the date string (e.g., "01/06/2025 2025-06-01")
+     * @param date the date string (e.g., "01/06/2025")
      * @param time the time string (e.g., "20:30")
      * @return the current builder instance
      */
