@@ -11,7 +11,13 @@
 The proposal to be sent is a properly formatted document with the show details and a link to the video preview. 
 The format of the proposal must be one supported by the system and has to be generated using the correct plugin.*
 
+No proposal can be sent to the customer without prior successful testing of its show.**
+
 **This is implemented in US318/347*
+
+***This is implemented in US376*
+
+The document must be sent to the customer representative through the costumer application.
 
 The proposal must include:
 
@@ -24,26 +30,28 @@ The proposal must include:
   
 **Acceptance Criteria:**
 
-- US311.1. The show proposal is sent to the representative of the customer.
+- US316.1. The show proposal is sent to the representative of the customer.
+- US316.2. The show proposal has to be already tested (simulation) to be sent.
 
 **Dependencies/References:**
 
-- This user story depends on **US 310 -  Create Show Proposal**, since the proposal has to exist before we can send it.
-- This user story depends on **US 311 -  Add Drones to a Proposal**, since the proposal needs to have the drone models and quantities.
-- This user story depends on **US 312 -  Add Figures to a Proposal**, since we have to include the figures the Customer asked for and the CRM Collaborator selected.
-- This user story depends on **US 315 -  Add Video of Simulation to the Proposal**, since the proposal includes a link to a preview video.
-- This user story depends on **US 318 -  Templates for Show Proposals**, as there needs to exist templates in the system to select one.
+- This user story depends on **US 310 - Create Show Proposal**, since the proposal has to exist before we can send it.
+- This user story depends on **US 311 - Add Drones to a Proposal**, since the proposal needs to have the drone models and quantities.
+- This user story depends on **US 312 - Add Figures to a Proposal**, since we have to include the figures the Customer asked for and the CRM Collaborator selected.
+- This user story depends on **US 315 - Add Video of Simulation to the Proposal**, since the proposal includes a link to a preview video.
+- This user story depends on **US 318 - Templates for Show Proposals**, as there needs to exist templates in the system to select one.
 - This user story depends on **US 347 - Proposal Generation**, as there needs to exist a function that creates the text (.txt) document to be sent.
+- This user story depends on **US 376 - Show Testing**, since the show proposal needs to be tested before sent.
 
 ## 3. Analysis
 
 *To support this functionality, the team analyzed the process of generating and sending
 show proposals. The proposal content must be dynamically generated from the existing show
-proposal and formatted using a predefined template (validated with a plugin). 
-The document must be sent to the customer through a designated channel (e.g., email or customer portal).*
+proposal and formatted using a predefined template (validated with a plugin).*
+
 ### Relevant Domain Model Excerpts
 
-**Drone Aggregate**
+**Show Proposal Aggregate**
 
 ![Domain Model Excerpt](domain%20model%20excerpt.svg)
 
