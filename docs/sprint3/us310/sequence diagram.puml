@@ -79,7 +79,7 @@ activate ACTOR
 
         deactivate LCTRL
 
-        UI -> LCTRL : getListOfCustomers()
+        UI -> LCTRL : getAllCustomers()
         activate LCTRL
 
             ref over LCTRL
