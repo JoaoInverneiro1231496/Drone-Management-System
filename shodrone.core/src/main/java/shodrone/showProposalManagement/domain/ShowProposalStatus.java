@@ -19,7 +19,7 @@ public enum ShowProposalStatus {
     /**
      * Show proposal is undergoing internal testing or validation.
      */
-    TESTING("Show proposal is being tested"),
+    TESTED("Show proposal is tested"),
 
     /**
      * Show proposal has been accepted by the customer.
@@ -79,12 +79,12 @@ public enum ShowProposalStatus {
     }
 
     /**
-     * Checks if the status is {@code TESTING}.
+     * Checks if the status is {@code TESTED}.
      *
-     * @return {@code true} if the proposal is in testing, {@code false} otherwise
+     * @return {@code true} if the proposal is in tested, {@code false} otherwise
      */
-    public boolean isTesting() {
-        return this == TESTING;
+    public boolean isTested() {
+        return this == TESTED;
     }
 
     /**

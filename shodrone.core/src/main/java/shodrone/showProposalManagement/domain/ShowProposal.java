@@ -183,16 +183,16 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     public void test() {
         if (!status.isOpen()) throw new IllegalStateException("Only open proposals can be tested.");
-        this.status = ShowProposalStatus.TESTING;
+        this.status = ShowProposalStatus.TESTED;
     }
 
     /**
      * Marks the proposal as sent to the customer.
      *
-     * @throws IllegalStateException if the proposal is not in the OPEN state
+     * @throws IllegalStateException if the proposal is not in the TESTED state
      */
     public void send() {
-        if (!status.isOpen()) throw new IllegalStateException("Only open proposals can be sent.");
+        if (!status.isTested()) throw new IllegalStateException("Only tested proposals can be sent.");
         this.status = ShowProposalStatus.SENT;
     }
 
