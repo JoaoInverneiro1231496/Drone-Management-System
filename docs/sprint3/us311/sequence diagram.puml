@@ -1,0 +1,170 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as crm
+participant "AddDroneProposalUI" as UI <<presentation>>
+participant "AddDroneProposalController" as controller <<application>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AUS <<service>>
+
+participant "ShowProposalManagementService" as SPMS <<service>>
+participant "DroneManagementService" as DMS <<service>>
+
+participant "showProposal\n:ShowProposal" as SP <<domain>>
+
+database "ShowProposalRepository" as SPR <<repository>>
+database "DroneModelRepository" as DMR <<repository>>
+database "DroneRepository" as DR <<repository>>
+
+activate crm
+
+    crm -> UI: Asks to add drones\nto a proposal
+    activate UI
+
+        UI -> controller**: create
+        activate controller
+
+            controller -> AR: authorizationService()
+            activate AR
+
+                AR --> controller: authorizationService
+            deactivate AR
+
+            controller -> PC: repositories()
+            activate PC
+
+                PC -> RF**: create
+                PC --> controller: factory
+            deactivate PC
+
+            controller -> RF: showProposals()
+            activate RF
+
+                RF --> controller: showProposalRepository
+            deactivate RF
+
+            controller -> RF: droneModels()
+            activate RF
+
+                RF --> controller: droneModelRepository
+            deactivate RF
+
+            controller -> RF: drones()
+            activate RF
+
+                RF --> controller: droneRepository
+            deactivate RF
+
+            controller -> SPMS**: create(null, showProposalRepository)
+            controller -> DMS**: create(null, droneModelRepository, droneRepository)
+        deactivate controller
+
+        UI -> controller: getAllProposals()
+        activate controller
+
+            controller -> SPMS: allProposals()
+            activate SPMS
+
+                SPMS -> SPR: findAll()
+                activate SPR
+
+                    SPR --> SPMS: showProposals
+                deactivate SPR
+
+                SPMS --> controller: showProposals
+            deactivate SPMS
+
+            controller --> UI: showProposals
+        deactivate controller
+
+        UI --> crm: List show proposals
+    deactivate UI
+
+    crm -> UI: Select a show proposal
+    activate UI
+
+        UI -> controller: getAllDroneModels()
+        activate controller
+
+            controller -> DMS: allDroneModels()
+            activate DMS
+
+                DMS -> DMR: findAll()
+                activate DMR
+
+                    DMR --> DMS: droneModels
+                deactivate DMR
+
+                DMS --> controller: droneModels
+            deactivate DMS
+
+            controller --> UI: droneModels
+        deactivate controller
+
+        UI --> crm: List of drone models
+    deactivate UI
+
+    crm -> UI: Select a drone model
+    activate UI
+
+        UI -> controller: getDronesByModel(model)
+        activate controller
+
+            controller -> DMS: dronesByModel(model)
+            activate DMS
+
+                DMS -> DR: findByModel(model)
+                activate DR
+
+                    DR --> DMS: drones
+                deactivate DR
+
+                DMS --> controller: drones
+            deactivate DMS
+
+            controller --> UI: drones
+        deactivate controller
+
+        UI --> crm: List of drones
+    deactivate UI
+
+    crm -> UI: Select drones
+    activate UI
+
+        UI -> controller: addDronesToProposal(showProposal, droneModel, drones)
+        activate controller
+
+            controller -> SPMS: addDronesToProposal(showProposal, droneModel, drones)
+            activate SPMS
+
+                SPMS -> SP: addDrones(droneModel, drones)
+                activate SP
+
+                deactivate SP
+
+                SPMS -> SPR: save(showProposal)
+                activate SPR
+
+                    SPR --> SPMS: showProposal
+                deactivate SPR
+
+                SPMS --> controller: showProposal
+            deactivate SPMS
+
+            controller --> UI: true/false
+        deactivate controller
+
+        UI --> crm: Display operation success
+    deactivate UI
+deactivate crm
+
+
+@enduml

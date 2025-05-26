@@ -1,0 +1,34 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM \nCollaborator" as CRMCol
+participant ":System" as SYS
+
+activate CRMCol
+
+    CRMCol -> SYS: Ask to list the show proposals registered\nin the system
+    activate SYS
+
+        SYS --> CRMCol: Shows a list of Proposals (with OPEN status)
+    deactivate SYS
+
+
+    CRMCol -> SYS: Selects a Show Proposal to send to the\ncustomer (representative)
+    activate SYS
+
+        SYS --> CRMCol: Shows the selected Show Proposal\ninformation and asks for confirmation
+    deactivate SYS
+
+
+    CRMCol -> SYS: Confirms the chosen Show Proposal to send
+    activate SYS
+
+        SYS --> CRMCol: Shows success message
+    deactivate SYS
+
+deactivate CRMCol
+@enduml

@@ -42,14 +42,22 @@
 
 ![Domain Model Excerpt 3](domain%20model%20excerpt3.svg)
 
+### System Sequence Diagram
+
+![System Sequence Diagram](system%20sequence%20diagram.svg)
+
 
 ## 4. Design
 
-*In this sections, the team should present the solution design that was adopted to solve the requirement. This should include, at least, a diagram of the realization of the functionality (e.g., sequence diagram), a class diagram (presenting the classes that support the functionality), the identification and rational behind the applied design patterns and the specification of the main tests used to validade the functionality.*
+*This section outlines the realization of the functionality, including the sequence diagram, the class diagram, design patterns used and the main tests designed to validate the implementation.*
 
 ### 4.1. Realization
 
-![a class diagram](class-diagram-01.svg "A Class Diagram")
+![Sequence Diagram](sequence%20diagram.svg)
+
+### 4.2. Class Diagram
+
+![a class diagram](class diagram.svg "A Class Diagram")
 
 ### 4.3. Applied Patterns
 
