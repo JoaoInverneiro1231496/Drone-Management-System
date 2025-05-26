@@ -38,7 +38,7 @@ The client has requested the development of a feature that enables the initiatio
 
 The team agreed to prompt the user with data from the linked show request, allowing the user to modify any relevant fields as needed.
 
-The team also decided that the search for show requests should fallow **US235** implementation.
+The team also decided that the search for show requests should follow **US235** implementation.
 
 ### Relevant Domain Model Excerpt
 
