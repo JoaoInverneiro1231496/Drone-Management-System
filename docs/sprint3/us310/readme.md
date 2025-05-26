@@ -86,15 +86,230 @@ public void ensureXxxxYyyy() {
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**RegisterProposalController:**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+```java
+public class RegisterProposalController {
+    private final AuthorizationService authz;
+    private final ShowProposalManagementService showService;
+    private final TemplateManagementService templateService;
+
+    public RegisterProposalController() {
+        this.authz = AuthzRegistry.authorizationService();
+        ShowProposalRepository showRepository = PersistenceContext.repositories().showProposals();
+        TemplateRepository templateRepository = PersistenceContext.repositories().templates();
+        this.showService = new ShowProposalManagementService(new ShowProposalBuilder(), showRepository);
+        this.templateService = new TemplateManagementService(templateRepository);
+    }
+    
+    public Iterable<ShowProposalTemplate> templates() {
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+        return this.templateService.allTemplates();
+    }
+    
+    public boolean registerProposal(ShowRequest showRequest, String address, int height, int duration,
+                                    String date, String time, int droneQtd, ShowProposalTemplate template) {
+
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        try {
+            // Register the show proposal
+            showService.registerProposal(showRequest, address, height, duration, date, time, droneQtd, template);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+}
+```
+
+**ShowProposalManagementService:**
+
+```java
+public class ShowProposalManagementService {
+    private final ShowProposalRepository proposalRepository;
+    private final ShowProposalBuilder proposalBuilder;
+    
+    public ShowProposalManagementService(ShowProposalBuilder proposalBuilder, ShowProposalRepository proposalRepository) {
+        this.proposalBuilder = proposalBuilder;
+        this.proposalRepository = proposalRepository;
+    }
+    
+    public ShowProposal registerProposal(ShowRequest showRequest, String address, int height, int duration,
+                                         String date, String time, int droneQtd, ShowProposalTemplate template) {
+
+        this.proposalBuilder.withShowRequest(showRequest).withPlace(address, height).withDuration(duration)
+                .withDate(date, time).withDroneQtd(droneQtd).withTemplate(template);
+        ShowProposal proposal = this.proposalBuilder.build();
+        return this.proposalRepository.save(proposal);
+    }
+}
+```
+
+**TemplateManagementService:**
+
+```java
+public class TemplateManagementService {
+    private final TemplateRepository templateRepository;
+    
+    public TemplateManagementService(TemplateRepository templateRepository) {
+        this.templateRepository = templateRepository;
+    }
+
+    public Iterable<ShowProposalTemplate> allTemplates() {
+        return this.templateRepository.findAll();
+    }
+}
+```
+
+**ShowProposalBuilder:**
+
+```java
+public class ShowProposalBuilder implements DomainFactory<ShowProposal> {
+    private ShowPlace place;
+    private ShowDuration duration;
+    private ShowDate date;
+    private ShowDroneQtd droneQtd;
+    private ShowProposalTemplate template;
+    private ShowRequest showRequest;
+
+    public ShowProposalBuilder withPlace(String address, int height) {
+        return this.withPlace(Address.valueOf(address), height);
+    }
+
+    public ShowProposalBuilder withDuration(int minutes) {
+        this.duration = ShowDuration.valueOf(minutes);
+        return this;
+    }
+
+    public ShowProposalBuilder withDate(String date, String time) {
+        this.date = ShowDate.valueOf(date, time);
+        return this;
+    }
+    
+    public ShowProposalBuilder withDroneQtd(int droneQtd) {
+        this.droneQtd = ShowDroneQtd.valueOf(droneQtd);
+        return this;
+    }
+
+    public ShowProposalBuilder withTemplate(ShowProposalTemplate template) {
+        Preconditions.nonNull(template);
+        this.template = template;
+        return this;
+    }
+    
+    public ShowProposalBuilder withShowRequest(ShowRequest showRequest) {
+        Preconditions.nonNull(showRequest);
+        this.showRequest = showRequest;
+        return this;
+    }
+    
+    @Override
+    public ShowProposal build() {
+        return new ShowProposal(this.showRequest, this.place, this.duration, this.date, this.droneQtd, this.template);
+    }
+}
+```
+
+**ShowProposal:**
+
+```java
+@Entity
+@Table(
+        name = "T_SHOWPROPOSAL"
+)
+public class ShowProposal implements AggregateRoot<Long> {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Embedded
+    private ShowPlace place;
+
+    @Embedded
+    private ShowDuration duration;
+
+    @Embedded
+    private ShowDate date;
+
+    @Embedded
+    private ShowDroneQtd droneQtd;
+
+    @Enumerated(EnumType.STRING)
+    private ShowProposalStatus status;
+
+    @ManyToOne
+    @JoinColumn(name = "template_id", nullable = false)
+    private ShowProposalTemplate template;
+    
+    @ManyToOne
+    @JoinColumn(name = "request_id", nullable = false)
+    private ShowRequest showRequest;
+    
+    @Version
+    private Long version;
+
+    public ShowProposal(ShowRequest request, ShowPlace place, ShowDuration duration,
+                        ShowDate date, ShowDroneQtd quantity, ShowProposalTemplate template) {
+        Preconditions.noneNull(request, place, duration, date, quantity, template);
+        this.showRequest = request;
+        this.place = place;
+        this.duration = duration;
+        this.date = date;
+        this.droneQtd = quantity;
+        this.template = template;
+
+        this.status = ShowProposalStatus.OPEN;
+    }
+    
+    protected ShowProposal() {
+        // for ORM only
+    }
+    
+    @Override
+    public boolean sameAs(Object other) {
+        return DomainEntities.areEqual(this, other);
+    }
+    
+    @Override
+    public Long identity() {
+        return this.id;
+    }
+}
+```
+
+### Main Commits:
+
+> **25/05/2025 16:39** feat: Implemented the domain layer for us310
+> 
+> Defined the core domain entities related to the show proposal.
+> 
+> - Created the status value object for the `ShowProposal` entity.
+> - Added the `ShowProposal` entity to the domain layer.
+> - Created `ShowProposalBuilder` to handle `ShowProposal` instantiation.
+
+> **25/05/2025 17:26** feat: Implemented the application layer for us310
+> 
+> Developed the application logic for registering a show proposal in the system.
+> 
+> - Added a controller to orchestrate the registration process.
+> - Introduced `ShowProposalManagementService` to manage `ShowProposal` entities.
+> - Implemented a repository and persistence mechanism for `ShowProposal`.
+
+> **26/05/2025 14:51** feat: Implemented the presentation layer for us310
+>
+> Built the presentation layer to support show proposal registration in the system.
+
 
 ## 6. Integration/Demonstration
 
-*In this section the team should describe the efforts realized in order to integrate this functionality with the other parts/components of the system*
-
-*It is also important to explain any scripts or instructions required to execute an demonstrate this functionality*
+![Demonstration-1.png](demonstration-1.png)
+![Demonstration-2.png](demonstration-2.png)
+![Demonstration-3.png](demonstration-3.png)
 
 ## 7. Observations
 
