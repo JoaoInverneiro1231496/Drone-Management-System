@@ -44,6 +44,7 @@ import shodrone.app.backoffice.console.presentation.customers.RegisterCustomerUI
 import shodrone.app.backoffice.console.presentation.figures.CatalogUI;
 import shodrone.app.backoffice.console.presentation.figures.DecommissionFigureUI;
 import shodrone.app.backoffice.console.presentation.figures.RegisterFigureUI;
+import shodrone.app.backoffice.console.presentation.showProposals.RegisterProposalUI;
 import shodrone.app.backoffice.console.presentation.showRequests.EditShowRequestUI;
 import shodrone.app.backoffice.console.presentation.showRequests.ListShowRequestUI;
 import shodrone.app.backoffice.console.presentation.showRequests.RegisterShowRequestUI;
@@ -176,8 +177,8 @@ public class MainMenu extends AbstractUI {
         collaboratorMenu.addItem(++menuOption, "Edit Show Request", new EditShowRequestUI()::show);
         collaboratorMenu.addItem(++menuOption, "Figure Catalog", new CatalogUI()::show);
         collaboratorMenu.addItem(++menuOption, "Decommission Figure(s)", new DecommissionFigureUI()::show);
+        collaboratorMenu.addItem(++menuOption, "Create Show Proposal", new RegisterProposalUI()::show);
         collaboratorMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving CRM Collaborator Menu..."));
-
 
         return collaboratorMenu;
     }

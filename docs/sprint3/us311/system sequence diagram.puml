@@ -1,0 +1,45 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as crm
+participant ":System" as sys
+
+activate crm
+
+    crm -> sys: Asks to add drones to a proposal
+    activate sys
+
+        sys --> crm: Shows list of proposals
+    deactivate sys
+
+    crm -> sys: Chooses a proposal
+    activate sys
+
+        sys --> crm: Shows a list of drone models
+    deactivate sys
+
+    crm -> sys: Chooses a drone model
+    activate sys
+
+        sys --> crm: Presents a list of drones
+    deactivate sys
+
+    crm -> sys: Chooses drone
+    activate sys
+
+        sys --> crm: Asks for confirmation
+    deactivate sys
+
+    crm -> sys: Confirms data
+    activate sys
+
+        sys --> crm: Shows success message
+    deactivate sys
+deactivate crm
+
+@enduml

@@ -1,8 +1,7 @@
-package shodrone.showRequestManagement.domain;
+package shodrone.common.domain;
 
 
 import org.junit.jupiter.api.Test;
-import shodrone.common.domain.Address;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -41,7 +40,7 @@ class ShowPlaceTest {
         int height = 50;
         ShowPlace showPlace = new ShowPlace(address, height);
 
-        String expected = "ShowPlace(" + address.toString() + ", " + height + ")";
+        String expected = address.toString() + ", Altitude of " + height;
 
         assertEquals(expected, showPlace.toString());
     }

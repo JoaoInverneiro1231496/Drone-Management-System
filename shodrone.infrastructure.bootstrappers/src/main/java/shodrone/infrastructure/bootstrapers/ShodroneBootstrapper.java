@@ -63,7 +63,7 @@ public class ShodroneBootstrapper implements Action {
     @Override
     public boolean execute() {
         // declare bootstrap actions
-        final Action[] actions = { /* The bootstrapers to execute */ };
+        final Action[] actions = { new TemplateBootstrapper() };
 
         registerPowerUser(userService, userRepository);
         authenticateForBootstrapping();

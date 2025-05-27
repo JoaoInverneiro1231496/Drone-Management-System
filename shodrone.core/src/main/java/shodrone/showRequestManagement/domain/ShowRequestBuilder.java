@@ -1,9 +1,11 @@
 package shodrone.showRequestManagement.domain;
 
 import eapli.framework.domain.model.DomainFactory;
-import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.validations.Preconditions;
 import shodrone.common.domain.Address;
+import shodrone.common.domain.ShowDroneQtd;
+import shodrone.common.domain.ShowDuration;
+import shodrone.common.domain.ShowPlace;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerMembership;
 import shodrone.userManagement.domain.ShodroneUser;

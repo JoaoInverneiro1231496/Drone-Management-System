@@ -36,7 +36,9 @@ import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.Application;
 import shodrone.infrastructure.persistence.RepositoryFactory;
+import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
+import shodrone.templateManagement.repositories.TemplateRepository;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
 /**
@@ -104,6 +106,26 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	@Override
 	public CategoryRepository categories() {
 		return new JpaCategoryRepository(Application.settings().persistenceUnitName());
+	}
+
+	@Override
+	public TemplateRepository templates(TransactionalContext autoTx) {
+		return new JpaTemplateRepository(autoTx);
+	}
+
+	@Override
+	public TemplateRepository templates() {
+		return new JpaTemplateRepository(Application.settings().persistenceUnitName());
+	}
+
+	@Override
+	public ShowProposalRepository showProposals(TransactionalContext autoTx) {
+		return new JpaShowProposalRepository(autoTx);
+	}
+
+	@Override
+	public ShowProposalRepository showProposals() {
+		return new JpaShowProposalRepository(Application.settings().persistenceUnitName());
 	}
 
 	@Override

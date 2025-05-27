@@ -1,4 +1,4 @@
-package shodrone.common.UI;
+package shodrone.app.common.console.util;
 
 import eapli.framework.io.util.Console;
 

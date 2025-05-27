@@ -1,0 +1,169 @@
+@startuml
+
+    package presentation
+    {
+        class AddDroneProposalUI{}
+    }
+
+    package applicatio
+    {
+        class AddDroneProposalController{
+            + AddDroneProposalController()
+            + getAllProposals() : Iterable<ShowProposal>
+            + getAllDroneModels() : Iterable<DroneModel>
+            + getDronesByModel(Model) : Iterable<Drone>
+            + addDronesToProposal(ShowProposal, DroneModel, Drone) : boolean
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class ShowProposalManagementService{
+            + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
+            + allProposals() : Iterable<ShowProposal>
+            + addDronesToProposal(ShowProposal, DroneModel, Drone) : showProposal
+        }
+
+        class DroneManagementService{
+            + DroneManagementService(DroneBuilder, DroneModelRepository, DroneRepository)
+            + allDroneModels() : Iterable<DroneModel>
+            + dronesByModel(DroneModel) : Iterable<Drone>
+        }
+    }
+
+    package domain
+    {
+        package model
+        {
+            class Drone{}
+
+            class DroneModel{}
+        }
+
+        package repositories
+        {
+            interface ShowProposalRepository{
+                + findAll() : Iterable<ShowProposal>
+                + save(ShowProposal) : ShowProposal
+            }
+
+            interface DroneModelRepository{
+                + findAll() : Iterable<DroneModel>
+            }
+
+            interface DroneRepository{
+                +findByModel(Model) : Iterable<Drone>
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class  JpaShowProposalRepository{
+                    + findAll() : Iterable<ShowProposal>
+                    + save(ShowProposal) : ShowProposal
+                }
+
+                class JpaDroneModelRepository{
+                    + findAll() : Iterable<DroneModel>
+                }
+
+                class JpaDroneRepository{
+                    + findByModel(Model) : Iterable<Drone>
+                }
+
+                class JpaRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                    + droneModels() : DroneModelRepository
+                    + drones() : DroneRepository
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryShowProposalRepository{
+                    + findAll() : Iterable<ShowProposal>
+                    + save(ShowProposal) : ShowProposal
+                }
+
+                class InMemoryDroneModelRepository{
+                    + findAll() : Iterable<DroneModel>
+                }
+
+                class InMemoryDroneRepository{
+                    + findByModel(Model) : Iterable<Drone>
+                }
+
+                class InMemoryRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                    + droneModels() : DroneModelRepository
+                    + drones() : DroneRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + showProposals() : ShowProposalRepository
+            + droneModels() : DroneModelRepository
+            + drones() : DroneRepository
+        }
+    }
+
+    AddDroneProposalUI ..> AddDroneProposalController
+
+    AddDroneProposalController ..> AuthzRegistry
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+
+    AddDroneProposalController --> "1" AuthorizationService : authz
+
+    AddDroneProposalController ..> PersistenceContext
+    AddDroneProposalController ..> RepositoryFactory
+
+    AddDroneProposalController --> "1" ShowProposalManagementService : showService
+    AddDroneProposalController --> "1" DroneManagementService : droneService
+
+    ShowProposalManagementService --> "1" ShowProposalRepository : proposalRepository
+
+    DroneManagementService --> "1" DroneModelRepository : modelRepository
+    DroneManagementService --> "1" DroneRepository : droneRepository
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    RepositoryFactory <|.. InMemoryRepositoryFactory
+    RepositoryFactory <|.. JpaRepositoryFactory
+
+    JpaRepositoryFactory ..> JpaShowProposalRepository
+    JpaRepositoryFactory ..> JpaDroneModelRepository
+    JpaRepositoryFactory ..> JpaDroneRepository
+
+    InMemoryRepositoryFactory ..> InMemoryShowProposalRepository
+    InMemoryRepositoryFactory ..> InMemoryDroneModelRepository
+    InMemoryRepositoryFactory ..> InMemoryDroneRepository
+
+    ShowProposalRepository <|. JpaShowProposalRepository
+    ShowProposalRepository <|. InMemoryShowProposalRepository
+
+    DroneModelRepository <|. JpaDroneModelRepository
+    DroneModelRepository <|. InMemoryDroneModelRepository
+
+    DroneRepository <|. JpaDroneRepository
+    DroneRepository <|. InMemoryDroneRepository
+
+
+
+
+@enduml

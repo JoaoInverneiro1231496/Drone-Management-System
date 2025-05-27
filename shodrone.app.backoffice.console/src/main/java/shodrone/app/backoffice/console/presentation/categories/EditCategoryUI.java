@@ -6,7 +6,7 @@ import eapli.framework.presentation.console.SelectWidget;
 import shodrone.categoryManagement.application.CategoryPrinter;
 import shodrone.categoryManagement.application.EditCategoryController;
 import shodrone.categoryManagement.domain.Category;
-import shodrone.common.UI.FieldEditMenu;
+import shodrone.app.common.console.util.FieldEditMenu;
 
 import java.util.regex.Pattern;
 

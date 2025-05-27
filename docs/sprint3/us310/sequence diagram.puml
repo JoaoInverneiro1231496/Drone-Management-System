@@ -1,0 +1,194 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as ACTOR
+participant "RegisterProposalUI" as UI <<presentation>>
+participant "RegisterProposalController" as CTRL <<application>>
+participant "ListShowRequestController" as LCTRL <<application>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AUS <<service>>
+
+participant "ShowProposalManagementService" as SPMS <<service>>
+participant "ShowProposalBuilder" as SPB <<builder>>
+participant "TemplateManagementService" as TMS <<service>>
+
+participant "showProposal\n:ShowProposal" as SP <<domain>>
+
+database "TemplateRepository" as TR <<repository>>
+database "ShowProposalRepository" as SPR <<repository>>
+
+activate ACTOR
+
+    ACTOR -> UI : Ask to initialize show proposal creation
+    activate UI
+
+        UI -> CTRL** : create
+        activate CTRL
+
+            CTRL -> AR : authorizationService()
+            activate AR
+
+                AR --> CTRL : authorizationService
+            deactivate AR
+
+            CTRL -> PC : repositories()
+            activate PC
+
+                PC -> RF** : create
+
+                PC --> CTRL :factory
+            deactivate PC
+
+            CTRL -> RF : showProposals()
+            activate RF
+
+                RF --> CTRL : showProposalRepository
+            deactivate RF
+
+            CTRL -> RF : templates()
+            activate RF
+
+                RF --> CTRL : templateRepository
+            deactivate RF
+
+            CTRL -> SPB** : create
+
+            CTRL -> SPMS** : create(showProposalBuilder, showProposalRepository)
+
+            CTRL -> TMS** : create(templateRepository)
+
+        deactivate CTRL
+
+        UI -> LCTRL** : create
+        activate LCTRL
+
+            ref over LCTRL
+                Refer to: "List Show Requests of Client" sequence diagram
+                (see: docs/sprint2/us235/sequence diagram.svg)
+            end ref
+
+            LCTRL -[hidden]-> UI
+
+        deactivate LCTRL
+
+        UI -> LCTRL : getAllCustomers()
+        activate LCTRL
+
+            ref over LCTRL
+                Refer to: "List Show Requests of Client" sequence diagram
+                (see: docs/sprint2/us235/sequence diagram.svg)
+            end ref
+
+            LCTRL --> UI : customers
+        deactivate LCTRL
+
+        UI --> ACTOR : Present a list of customers
+    deactivate UI
+
+    ACTOR -> UI : Select the customer
+    activate UI
+
+        UI -> LCTRL : getShowRequests(customer)
+        activate LCTRL
+
+            ref over LCTRL
+                Refer to: "List Show Requests of Client" sequence diagram
+                (see: docs/sprint2/us235/sequence diagram.svg)
+            end ref
+
+            LCTRL --> UI : filteredList
+        deactivate LCTRL
+
+        UI --> ACTOR : List show requests of the customer
+    deactivate UI
+
+    ACTOR -> UI : Select a show request
+    activate UI
+
+        UI --> ACTOR : Display show request information and\nask for show proposal information
+    deactivate UI
+
+    ACTOR -> UI : Insert show proposal information
+    activate UI
+
+        UI -> CTRL : templates()
+        activate CTRL
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+
+            CTRL -> TMS : allTemplates()
+            activate TMS
+
+                TMS -> TR : findAll()
+                activate TR
+
+                    TR --> TMS : templates
+                deactivate TR
+
+                TMS --> CTRL : templates
+            deactivate TMS
+
+
+            CTRL --> UI : templates
+        deactivate CTRL
+
+        UI --> ACTOR : List show templates
+    deactivate UI
+
+    ACTOR -> UI : Select the template
+    activate UI
+
+        UI --> ACTOR : Show all data and request confirmation
+    deactivate UI
+
+    ACTOR -> UI : Confirms data
+    activate UI
+
+        UI -> CTRL : registerProposal(showRequest, address, height,\nduration, date, time, droneQtd, template)
+        activate CTRL
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+
+            CTRL -> SPMS : registerProposal(showRequest, address, height, duration, date, time, droneQtd, template)
+            activate SPMS
+
+                SPMS -> SPB : withShowRequest(showRequest)
+                SPMS -> SPB : withPlace(address, height)
+                SPMS -> SPB : withDuration(duration)
+                SPMS -> SPB : withDate(date, time)
+                SPMS -> SPB : withDroneQtd(droneQtd)
+                SPMS -> SPB : withTemplate(template)
+
+                SPMS -> SPB : build()
+                activate SPB
+
+                    SPB -> SP** : create(showRequest, address, height,\nduration, date, time, droneQtd, template)
+
+                    SPB --> SPMS : showProposal
+                deactivate SPB
+
+                SPMS -> SPR : save(showProposal)
+                activate SPR
+
+                    SPR --> SPMS : showProposal
+                deactivate SPR
+
+                SPMS --> CTRL : showProposal
+            deactivate SPMS
+
+            CTRL --> UI : true/false
+        deactivate CTRL
+
+
+        UI --> ACTOR : Display operation success
+    deactivate UI
+
+@enduml

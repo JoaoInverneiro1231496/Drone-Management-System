@@ -30,7 +30,7 @@ public class ShowRequestPrinter implements Visitor<ShowRequest> {
      */
     @Override
     public void visit(ShowRequest visitee) {
-        System.out.printf("%-30s%-25s%-12s%-25s",
+        System.out.printf("%-20s%-25s%-12s%-30s",
                 visitee.getStatus(),
                 visitee.getRequestDate(),
                 visitee.getDuration(),

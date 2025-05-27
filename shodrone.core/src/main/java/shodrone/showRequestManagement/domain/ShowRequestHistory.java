@@ -116,9 +116,7 @@ public class ShowRequestHistory implements AggregateRoot<Long> {
      */
     @Override
     public String toString() {
-        return "ShowRequestHistory{" + description + '\'' +
-                ", date=" + dateToString() +
-                '}';
+        return description + "updated at " + dateToString();
     }
 
     /**

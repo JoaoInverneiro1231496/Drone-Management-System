@@ -1,6 +1,5 @@
-package shodrone.showRequestManagement.domain;
+package shodrone.common.domain;
 
-import shodrone.common.domain.Address;
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.Column;
@@ -79,7 +78,7 @@ public class ShowPlace implements ValueObject {
      * @return a string in the format "ShowPlace(address, height)"
      */
     @Override
-    public String toString() {return "ShowPlace(" + address + ", " + height + ")";}
+    public String toString() {return address + ", Altitude of " + height + " meters";}
 
     /**
      * Checks equality between this {@code ShowPlace} and another object.
