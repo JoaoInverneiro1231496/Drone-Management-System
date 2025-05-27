@@ -15,7 +15,7 @@
 
         class ListShowRequestController{
             + ListShowRequestController()
-            + getListOfCustomers() : Iterable<Customer>
+            + getAllCustomers() : Iterable<Customer>
             + getShowRequests(Customer): Iterable<ShowRequest>
         }
 

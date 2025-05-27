@@ -1,6 +1,7 @@
 package shodrone.common.domain;
 
 import eapli.framework.domain.model.ValueObject;
+import eapli.framework.validations.Preconditions;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
@@ -29,12 +30,10 @@ public class ShowDroneQtd implements ValueObject {
      * Constructs a new {@code ShowDroneQtd} with the specified quantity.
      *
      * @param quantity the number of drones required (must not be null)
-     * @throws NullPointerException if the quantity is null
+     * @throws IllegalArgumentException if the quantity is lesser than 0
      */
     protected ShowDroneQtd(int quantity) {
-        if (quantity <= 0) {
-            throw new IllegalArgumentException("The quantity of drones must be greater than 0");
-        }
+        Preconditions.isPositive(quantity, "The quantity of drones must be greater than 0");
 
         this.quantity = quantity;
     }
@@ -53,13 +52,20 @@ public class ShowDroneQtd implements ValueObject {
     public static ShowDroneQtd valueOf(int quantity) {return  new ShowDroneQtd(quantity);}
 
     /**
+     * Retrieves the value of this drone quantity.
+     *
+     * @return the integer value of the quantity of drones
+     */
+    public int value() {return this.quantity;}
+
+    /**
      * Returns a string representation of this object.
      *
      * @return the string in the format "DroneQtd: X"
      */
     @Override
     public String toString() {
-        return "DroneQtd: " + quantity;
+        return quantity + " units";
     }
 
     /**

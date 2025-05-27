@@ -1,8 +1,10 @@
 package shodrone.common.domain;
 
 import eapli.framework.domain.model.ValueObject;
+import eapli.framework.validations.Preconditions;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import shodrone.customerManagement.domain.CustomerName;
 
 import java.util.Objects;
 
@@ -32,7 +34,7 @@ public class ShowDuration implements ValueObject {
      * @throws IllegalArgumentException if {@code minutes} is not between 1 and 59 (inclusive)
      */
     protected ShowDuration(int minutes) {
-        validateDuration(minutes);
+        Preconditions.isPositive(minutes, "The durations mus be greater than 0");
         this.minute = minutes;
     }
 
@@ -42,24 +44,19 @@ public class ShowDuration implements ValueObject {
     protected ShowDuration() {}
 
     /**
-     * Validates the duration value.
-     *
-     * @param minutes the number of minutes to validate
-     * @throws IllegalArgumentException if the value is less than or equal to 0 or greater than 59
-     */
-    public void validateDuration(int minutes) {
-        if (minutes <= 0 || minutes > 59) {
-            throw new IllegalArgumentException("The duration must be between 0 and 59 minutes");
-        }
-    }
-
-    /**
      * Factory method to create a new {@code ShowDuration} instance.
      *
      * @param minutes the number of minutes for the show duration
      * @return a new {@code ShowDuration} object
      */
     public static ShowDuration valueOf(final int minutes) {return new ShowDuration(minutes);}
+
+    /**
+     * Retrieves the value of this duration in minutes.
+     *
+     * @return the integer value of the minutes
+     */
+    public int value() {return this.minute;}
 
     /**
      * Returns a string representation of the show duration.
