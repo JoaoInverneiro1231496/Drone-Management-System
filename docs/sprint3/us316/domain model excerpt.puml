@@ -60,4 +60,16 @@ ShowProposalTemplate "1 " --> "1   " TemplateFormat
 
 ShowProposalTemplate "1" <- "*" ShowProposal : has <
 
+package "ProposalTemplatePluginAggregate" {
+
+    entity ProposalTemplatePlugin <<  root  >> {}
+    class PluginName << (V,#FFAAAA) >>{}
+    class PluginFileName << (V,#FFAAAA) >>{}
+}
+
+ProposalTemplatePlugin "1" -> "       1" ProposalTemplatePluginAggregate.PluginName
+ProposalTemplatePlugin  "1" --> "1   " ProposalTemplatePluginAggregate.PluginFileName
+
+ShowProposalTemplate "*" ---> "1  " ProposalTemplatePlugin : validated by >
+
 @enduml

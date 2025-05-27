@@ -35,7 +35,7 @@ package category{
             }
 
             class Category {
-              - id: int
+              - id: long
               - name: CategoryName
               - status: CategoryStatus
               - description: CategoryDescription
@@ -71,6 +71,7 @@ package application{
 
     class CategoryManagementService {
         + CategoryManagementService(CategoryRepository)
+        + categoryNameExists(String) : Boolean
         + addCategory(String, String) : Category
     }
 

@@ -1,0 +1,51 @@
+@startuml
+
+package "ShowProposalAggregate" {
+
+    entity ShowProposal <<  root  >> {}
+    class ShowProposalStatus << (V,#FFAAAA) >>{}
+    class ShowProposalVideo << (V,#FFAAAA) >>{}
+    class SimulationReport << (V,#FFAAAA) >>{}
+
+    class ShowDate << (V,#FFAAAA) >>{}
+    class ShowPlace << (V,#FFAAAA) >>{}
+    class ShowDuration << (V,#FFAAAA) >>{}
+    class ShowDroneQtd << (V,#FFAAAA) >>{}
+
+    class AcceptanceEmail << (V,#FFAAAA) >>{}
+
+    entity DroneModelEntry {}
+
+    entity FigureEntry {}
+    class FigurePosition << (V,#FFAAAA) >>{}
+
+    entity DroneTypeModel {}
+    class DroneType << (V,#FFAAAA) >>{}
+}
+
+ShowProposalAggregate.ShowDate "1" <-- "1" ShowProposal
+ShowProposalAggregate.ShowPlace "1" <-- "1" ShowProposal
+SimulationReport  "1" <-- "1" ShowProposal
+
+ShowProposal "1  " --> "1" ShowProposalAggregate.ShowDuration
+ShowProposal "1" --> "1" ShowProposalStatus
+ShowProposal "1" --> "1" ShowProposalVideo
+ShowProposal "1" --> "1" ShowProposalAggregate.ShowDroneQtd
+
+AcceptanceEmail "0..1" <-- "1" ShowProposal
+
+FigurePosition "1" <- "1" FigureEntry
+
+DroneModelEntry "1" -> "1" ShowProposalAggregate.ShowDroneQtd
+
+DroneType "1" <- "1" DroneTypeModel
+
+FigureEntry "*" <-- "1" ShowProposal : has <
+
+ShowProposal "1" --> "*" DroneModelEntry : has >
+
+FigureEntry "1" --> "1..*" DroneTypeModel : has >
+
+DroneTypeModel "*" --> "   1" DroneModelEntry : has >
+
+@enduml

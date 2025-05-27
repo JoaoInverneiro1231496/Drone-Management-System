@@ -1,0 +1,39 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as CRM
+participant ":System" as sys
+
+activate CRM
+
+    CRM -> sys: Asks to add figures to a proposal
+    activate sys
+
+        sys --> CRM: Shows list of proposals
+    deactivate sys
+
+    CRM -> sys: Chooses a proposal
+    activate sys
+
+        sys --> CRM: Shows list of figures
+    deactivate sys
+
+    CRM -> sys: Chooses a figure
+    activate sys
+
+        sys --> CRM: Asks for confirmation
+    deactivate sys
+
+    CRM -> sys: Confirms data
+    activate sys
+
+        sys --> CRM: Shows success message
+    deactivate sys
+deactivate CRM
+
+@enduml

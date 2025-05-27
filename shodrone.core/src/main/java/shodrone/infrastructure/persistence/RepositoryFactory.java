@@ -29,6 +29,7 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
 import shodrone.categoryManagement.repositories.CategoryRepository;
 import shodrone.customerManagement.repositories.CustomerRepository;
+import shodrone.droneModelManagement.repositories.DroneModelRepository;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
@@ -165,4 +166,18 @@ public interface RepositoryFactory {
 	 * @return
 	 */
 	ShowProposalRepository showProposals();
+
+	/**
+	 * @param autoTx the transactional context to enroll
+	 *
+	 * @return
+	 */
+	DroneModelRepository droneModels(TransactionalContext autoTx);
+
+	/**
+	 * repository will be created in auto transaction mode
+	 *
+	 * @return
+	 */
+	DroneModelRepository droneModels();
 }
