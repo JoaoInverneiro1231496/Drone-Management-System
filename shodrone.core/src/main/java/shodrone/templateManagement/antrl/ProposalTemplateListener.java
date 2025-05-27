@@ -68,36 +68,6 @@ public interface ProposalTemplateListener extends ParseTreeListener {
 	 */
 	void exitCompanyInfo(ProposalTemplateParser.CompanyInfoContext ctx);
 	/**
-	 * Enter a parse tree produced by {@link ProposalTemplateParser#companyName}.
-	 * @param ctx the parse tree
-	 */
-	void enterCompanyName(ProposalTemplateParser.CompanyNameContext ctx);
-	/**
-	 * Exit a parse tree produced by {@link ProposalTemplateParser#companyName}.
-	 * @param ctx the parse tree
-	 */
-	void exitCompanyName(ProposalTemplateParser.CompanyNameContext ctx);
-	/**
-	 * Enter a parse tree produced by {@link ProposalTemplateParser#companyAddress}.
-	 * @param ctx the parse tree
-	 */
-	void enterCompanyAddress(ProposalTemplateParser.CompanyAddressContext ctx);
-	/**
-	 * Exit a parse tree produced by {@link ProposalTemplateParser#companyAddress}.
-	 * @param ctx the parse tree
-	 */
-	void exitCompanyAddress(ProposalTemplateParser.CompanyAddressContext ctx);
-	/**
-	 * Enter a parse tree produced by {@link ProposalTemplateParser#companyCode}.
-	 * @param ctx the parse tree
-	 */
-	void enterCompanyCode(ProposalTemplateParser.CompanyCodeContext ctx);
-	/**
-	 * Exit a parse tree produced by {@link ProposalTemplateParser#companyCode}.
-	 * @param ctx the parse tree
-	 */
-	void exitCompanyCode(ProposalTemplateParser.CompanyCodeContext ctx);
-	/**
 	 * Enter a parse tree produced by {@link ProposalTemplateParser#introHeader}.
 	 * @param ctx the parse tree
 	 */

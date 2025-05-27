@@ -89,42 +89,6 @@ public class ProposalTemplateBaseListener implements ProposalTemplateListener {
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
-	@Override public void enterCompanyName(ProposalTemplateParser.CompanyNameContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
-	@Override public void exitCompanyName(ProposalTemplateParser.CompanyNameContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
-	@Override public void enterCompanyAddress(ProposalTemplateParser.CompanyAddressContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
-	@Override public void exitCompanyAddress(ProposalTemplateParser.CompanyAddressContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
-	@Override public void enterCompanyCode(ProposalTemplateParser.CompanyCodeContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
-	@Override public void exitCompanyCode(ProposalTemplateParser.CompanyCodeContext ctx) { }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation does nothing.</p>
-	 */
 	@Override public void enterIntroHeader(ProposalTemplateParser.IntroHeaderContext ctx) { }
 	/**
 	 * {@inheritDoc}

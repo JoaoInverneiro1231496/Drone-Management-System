@@ -21,64 +21,53 @@ public class ProposalTemplateParser extends Parser {
 	protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
 	public static final int
-		T__0=1, T__1=2, T__2=3, T__3=4, T__4=5, T__5=6, T__6=7, T__7=8, T__8=9, 
-		T__9=10, T__10=11, T__11=12, T__12=13, T__13=14, T__14=15, T__15=16, T__16=17, 
-		T__17=18, T__18=19, T__19=20, T__20=21, T__21=22, T__22=23, T__23=24, 
-		T__24=25, T__25=26, T__26=27, T__27=28, T__28=29, T__29=30, T__30=31, 
-		T__31=32, T__32=33, T__33=34, T__34=35, T__35=36, T__36=37, T__37=38, 
-		T__38=39, T__39=40, T__40=41, T__41=42, T__42=43, T__43=44, DRONEUNITS=45, 
-		DASH=46, COORDINATES=47, URL=48, NAME=49, LETTER=50, DIGIT=51, ENSURANCEPRICE=52, 
-		DURATION=53, STREET=54, CITY=55, REFINFO=56, PROPOSALNUMBER=57, COMPANYCODE=58, 
-		DATE=59, TIME=60, WS=61, NEWLINE=62;
+		GREETINGS=1, CUSTOMER_REPRESENTATIVE_NAME=2, COMPANY_NAME=3, ADDRESS=4, 
+		VAT_NUMBER=5, REFERENCE=6, PROPOSAL_NUMBER_DATE=7, SHOW_PROPOSAL=8, INTRO=9, 
+		BODY=10, LINK=11, VIDEO_TEXT=12, ENSURE=13, INSURANCE_AMOUNT=14, SHOW_DETAILS=15, 
+		ENDING=16, DISPOSAL=17, REGARDS=18, CRM_MANAGER_NAME=19, CRM_MANAGER=20, 
+		PAGE_BREAK=21, ATTACHMENT=22, SHOW_PROPOSAL_NUMBER=23, LOCATION=24, GPS_COORDINATES=25, 
+		DATE=26, EVENT_DATE=27, TIME=28, EVENT_TIME=29, DURATION=30, DURATION_VALUE=31, 
+		TIME_UNIT=32, DRONE_LIST=33, DRONE_MODEL=34, DASH=35, DRONE_QUANTITY=36, 
+		UNIT=37, ELLIPSIS=38, FIGURE_LIST=39, FIGURE_POSITION=40, FIGURE_NAME=41, 
+		NEWLINE=42, WS=43;
 	public static final int
 		RULE_template = 0, RULE_header = 1, RULE_body = 2, RULE_attachment = 3, 
-		RULE_greetings = 4, RULE_companyInfo = 5, RULE_companyName = 6, RULE_companyAddress = 7, 
-		RULE_companyCode = 8, RULE_introHeader = 9, RULE_proposal = 10, RULE_introBody = 11, 
-		RULE_ensurance = 12, RULE_ending = 13, RULE_managerName = 14, RULE_pageBreak = 15, 
-		RULE_introAttachment = 16, RULE_lists = 17;
+		RULE_greetings = 4, RULE_companyInfo = 5, RULE_introHeader = 6, RULE_proposal = 7, 
+		RULE_introBody = 8, RULE_ensurance = 9, RULE_ending = 10, RULE_managerName = 11, 
+		RULE_pageBreak = 12, RULE_introAttachment = 13, RULE_lists = 14;
 	private static String[] makeRuleNames() {
 		return new String[] {
 			"template", "header", "body", "attachment", "greetings", "companyInfo", 
-			"companyName", "companyAddress", "companyCode", "introHeader", "proposal", 
-			"introBody", "ensurance", "ending", "managerName", "pageBreak", "introAttachment", 
-			"lists"
+			"introHeader", "proposal", "introBody", "ensurance", "ending", "managerName", 
+			"pageBreak", "introAttachment", "lists"
 		};
 	}
 	public static final String[] ruleNames = makeRuleNames();
 
 	private static String[] makeLiteralNames() {
 		return new String[] {
-			null, "'Exmos. Senhores'", "'Dear,'", "'Dear Sirs,'", "'Refer\\u00EAncia '", 
-			"'Reference '", "'Proposta de Show'", "'Show Proposal'", "'A Shodrone tem o prazer de submeter \\u00E0 V/ aprecia\\u00E7\\u00E3o uma proposta para execu\\u00E7\\u00E3o de um show a\\u00E9reo com drones, conforme descri\\u00E7\\u00E3o abaixo. '", 
-			"'Shodrone is pleased to submit for your consideration a proposal for the execution of an aerial show with drones, as described below.'", 
-			"'Example Name is a VIP client and Shodrone is pleased to submit for your consideration a proposal for the execution of an aerial show with drones, as described below.'", 
-			"'A Shodrone \\u00E9 uma empresa que d\\u00E1 prioridade \\u00E0 seguran\\u00E7a, pelo que usa a mais avan\\u00E7ada tecnologia de IA para apoiar o desenvolvimento dos seus shows, sendo que todos os shows s\\u00E3o pr\\u00E9via e cuidadosamente testados/simulados com a tecnologia AI-Test\\u00A9 antes de serem apresentados ao cliente. No link '", 
-			"'Shodrone is a company that prioritizes safety, which is why it uses the most advanced AI technology to support the development of its shows, with all shows being previously and carefully tested/simulated with AI-Test\\u00A9 technology before being presented to the client. In the link '", 
-			"' encontra-se um v\\u00EDdeo com a simula\\u00E7\\u00E3o do show proposto.'", 
-			"' there is a video with a simulation of the proposed show.'", "'Com a aplica\\u00E7\\u00E3o do AI-Test\\u00A9, um exclusivo da Shodrone, temos a confian\\u00E7a de oferecer um seguro de responsabilidade civil no valor de '", 
-			"'With the application of AI-Test\\u00A9, a Shodrone exclusive, we are confident in offering liability insurance in the amount of '", 
-			"' para o show. Os dados detalhados do show s\\u00E3o apresentados em anexo.'", 
-			"' for the show. Detailed show data is presented in the attachment.'", 
-			"'Estando certos que seremos alvo da V/ prefer\\u00EAncia.'", "'Being certain that we will be the target of your preference.'", 
-			"'Looking forward to hearing from you soon.'", "'Subscrevemo-nos ao dispor.'", 
-			"'We subscribe at your disposal.'", "'Melhores cumprimentos,'", "'Best regards,'", 
-			"'CRM Manager'", "'[page break]'", "'Anexo '", "'Attachment '", "' Detalhes do Show '", 
-			"' Show Details '", "'Local de realiza\\u00E7\\u00E3o \\u2013 '", "'Location \\u2013 '", 
-			"'Data \\u2013 '", "'Date \\u2013 '", "'Hora '", "'Time '", "' '", "'Dura\\u00E7\\u00E3o '", 
-			"'Duration '", "'#Lista de drones utilizados'", "'#List of used drones'", 
-			"'#Lista de figuras'", "'#List of figures'"
+			null, null, "'[Customer Representative Name]'", null, "'[Address with postal code and country]'", 
+			"'[VAT Number]'", null, "'[proposal number] / [date]'", null, null, null, 
+			null, null, null, null, null, null, null, null, "'[CRM Manager Name]'", 
+			"'CRM Manager'", "'[page break]'", null, "'[show proposal number]'", 
+			null, "'[GPS coordinates of the location]'", null, "'[date of the event]'", 
+			null, "'[time of the event]'", null, "'[duration]'", null, null, "'[model]'", 
+			"' \\u2013 '", "'[quantity]'", null, "'...'", null, "'[position in show]'", 
+			"'[figure name]'"
 		};
 	}
 	private static final String[] _LITERAL_NAMES = makeLiteralNames();
 	private static String[] makeSymbolicNames() {
 		return new String[] {
-			null, null, null, null, null, null, null, null, null, null, null, null, 
-			null, null, null, null, null, null, null, null, null, null, null, null, 
-			null, null, null, null, null, null, null, null, null, null, null, null, 
-			null, null, null, null, null, null, null, null, null, "DRONEUNITS", "DASH", 
-			"COORDINATES", "URL", "NAME", "LETTER", "DIGIT", "ENSURANCEPRICE", "DURATION", 
-			"STREET", "CITY", "REFINFO", "PROPOSALNUMBER", "COMPANYCODE", "DATE", 
-			"TIME", "WS", "NEWLINE"
+			null, "GREETINGS", "CUSTOMER_REPRESENTATIVE_NAME", "COMPANY_NAME", "ADDRESS", 
+			"VAT_NUMBER", "REFERENCE", "PROPOSAL_NUMBER_DATE", "SHOW_PROPOSAL", "INTRO", 
+			"BODY", "LINK", "VIDEO_TEXT", "ENSURE", "INSURANCE_AMOUNT", "SHOW_DETAILS", 
+			"ENDING", "DISPOSAL", "REGARDS", "CRM_MANAGER_NAME", "CRM_MANAGER", "PAGE_BREAK", 
+			"ATTACHMENT", "SHOW_PROPOSAL_NUMBER", "LOCATION", "GPS_COORDINATES", 
+			"DATE", "EVENT_DATE", "TIME", "EVENT_TIME", "DURATION", "DURATION_VALUE", 
+			"TIME_UNIT", "DRONE_LIST", "DRONE_MODEL", "DASH", "DRONE_QUANTITY", "UNIT", 
+			"ELLIPSIS", "FIGURE_LIST", "FIGURE_POSITION", "FIGURE_NAME", "NEWLINE", 
+			"WS"
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
@@ -169,13 +158,13 @@ public class ProposalTemplateParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(36);
+			setState(30);
 			header();
-			setState(37);
+			setState(31);
 			body();
-			setState(38);
+			setState(32);
 			attachment();
-			setState(39);
+			setState(33);
 			match(EOF);
 			}
 		}
@@ -195,6 +184,10 @@ public class ProposalTemplateParser extends Parser {
 		public GreetingsContext greetings() {
 			return getRuleContext(GreetingsContext.class,0);
 		}
+		public List<TerminalNode> NEWLINE() { return getTokens(ProposalTemplateParser.NEWLINE); }
+		public TerminalNode NEWLINE(int i) {
+			return getToken(ProposalTemplateParser.NEWLINE, i);
+		}
 		public CompanyInfoContext companyInfo() {
 			return getRuleContext(CompanyInfoContext.class,0);
 		}
@@ -203,10 +196,6 @@ public class ProposalTemplateParser extends Parser {
 		}
 		public ProposalContext proposal() {
 			return getRuleContext(ProposalContext.class,0);
-		}
-		public List<TerminalNode> NEWLINE() { return getTokens(ProposalTemplateParser.NEWLINE); }
-		public TerminalNode NEWLINE(int i) {
-			return getToken(ProposalTemplateParser.NEWLINE, i);
 		}
 		public HeaderContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
@@ -234,39 +223,43 @@ public class ProposalTemplateParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(41);
+			setState(35);
 			greetings();
-			setState(42);
+			setState(36);
+			match(NEWLINE);
+			setState(37);
 			companyInfo();
-			setState(44); 
+			setState(39); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(43);
+				setState(38);
 				match(NEWLINE);
 				}
 				}
-				setState(46); 
+				setState(41); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			} while ( _la==NEWLINE );
-			setState(48);
+			setState(43);
 			introHeader();
-			setState(49);
+			setState(44);
+			match(NEWLINE);
+			setState(45);
 			proposal();
-			setState(51); 
+			setState(47); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(50);
+				setState(46);
 				match(NEWLINE);
 				}
 				}
-				setState(53); 
+				setState(49); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			} while ( _la==NEWLINE );
@@ -330,83 +323,83 @@ public class ProposalTemplateParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(55);
+			setState(51);
 			introBody();
-			setState(57); 
+			setState(53); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(56);
+				setState(52);
 				match(NEWLINE);
 				}
 				}
-				setState(59); 
+				setState(55); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			} while ( _la==NEWLINE );
-			setState(61);
+			setState(57);
 			ensurance();
-			setState(63); 
+			setState(59); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(62);
+				setState(58);
 				match(NEWLINE);
 				}
 				}
-				setState(65); 
+				setState(61); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			} while ( _la==NEWLINE );
-			setState(67);
+			setState(63);
 			ending();
-			setState(69); 
+			setState(65); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(68);
+				setState(64);
 				match(NEWLINE);
 				}
 				}
-				setState(71); 
+				setState(67); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			} while ( _la==NEWLINE );
-			setState(73);
+			setState(69);
 			managerName();
-			setState(75); 
+			setState(71); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(74);
+				setState(70);
 				match(NEWLINE);
 				}
 				}
-				setState(77); 
+				setState(73); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			} while ( _la==NEWLINE );
-			setState(79);
+			setState(75);
 			pageBreak();
-			setState(81); 
+			setState(77); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(80);
+				setState(76);
 				match(NEWLINE);
 				}
 				}
-				setState(83); 
+				setState(79); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			} while ( _la==NEWLINE );
@@ -461,23 +454,23 @@ public class ProposalTemplateParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(85);
+			setState(81);
 			introAttachment();
-			setState(87); 
+			setState(83); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(86);
+				setState(82);
 				match(NEWLINE);
 				}
 				}
-				setState(89); 
+				setState(85); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			} while ( _la==NEWLINE );
-			setState(91);
+			setState(87);
 			lists();
 			}
 		}
@@ -494,7 +487,7 @@ public class ProposalTemplateParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class GreetingsContext extends ParserRuleContext {
-		public TerminalNode NEWLINE() { return getToken(ProposalTemplateParser.NEWLINE, 0); }
+		public TerminalNode GREETINGS() { return getToken(ProposalTemplateParser.GREETINGS, 0); }
 		public GreetingsContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -517,22 +510,11 @@ public class ProposalTemplateParser extends Parser {
 	public final GreetingsContext greetings() throws RecognitionException {
 		GreetingsContext _localctx = new GreetingsContext(_ctx, getState());
 		enterRule(_localctx, 8, RULE_greetings);
-		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(93);
-			_la = _input.LA(1);
-			if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & 14L) != 0)) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(94);
-			match(NEWLINE);
+			setState(89);
+			match(GREETINGS);
 			}
 		}
 		catch (RecognitionException re) {
@@ -548,19 +530,14 @@ public class ProposalTemplateParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class CompanyInfoContext extends ParserRuleContext {
-		public CompanyNameContext companyName() {
-			return getRuleContext(CompanyNameContext.class,0);
-		}
+		public TerminalNode COMPANY_NAME() { return getToken(ProposalTemplateParser.COMPANY_NAME, 0); }
 		public List<TerminalNode> NEWLINE() { return getTokens(ProposalTemplateParser.NEWLINE); }
 		public TerminalNode NEWLINE(int i) {
 			return getToken(ProposalTemplateParser.NEWLINE, i);
 		}
-		public CompanyAddressContext companyAddress() {
-			return getRuleContext(CompanyAddressContext.class,0);
-		}
-		public CompanyCodeContext companyCode() {
-			return getRuleContext(CompanyCodeContext.class,0);
-		}
+		public TerminalNode ADDRESS() { return getToken(ProposalTemplateParser.ADDRESS, 0); }
+		public TerminalNode VAT_NUMBER() { return getToken(ProposalTemplateParser.VAT_NUMBER, 0); }
+		public TerminalNode CUSTOMER_REPRESENTATIVE_NAME() { return getToken(ProposalTemplateParser.CUSTOMER_REPRESENTATIVE_NAME, 0); }
 		public CompanyInfoContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -583,191 +560,40 @@ public class ProposalTemplateParser extends Parser {
 	public final CompanyInfoContext companyInfo() throws RecognitionException {
 		CompanyInfoContext _localctx = new CompanyInfoContext(_ctx, getState());
 		enterRule(_localctx, 10, RULE_companyInfo);
-		try {
-			enterOuterAlt(_localctx, 1);
-			{
-			setState(96);
-			companyName();
-			setState(97);
-			match(NEWLINE);
-			setState(98);
-			companyAddress();
-			setState(99);
-			match(NEWLINE);
-			setState(100);
-			companyCode();
-			setState(101);
-			match(NEWLINE);
-			}
-		}
-		catch (RecognitionException re) {
-			_localctx.exception = re;
-			_errHandler.reportError(this, re);
-			_errHandler.recover(this, re);
-		}
-		finally {
-			exitRule();
-		}
-		return _localctx;
-	}
-
-	@SuppressWarnings("CheckReturnValue")
-	public static class CompanyNameContext extends ParserRuleContext {
-		public List<TerminalNode> NAME() { return getTokens(ProposalTemplateParser.NAME); }
-		public TerminalNode NAME(int i) {
-			return getToken(ProposalTemplateParser.NAME, i);
-		}
-		public TerminalNode NEWLINE() { return getToken(ProposalTemplateParser.NEWLINE, 0); }
-		public CompanyNameContext(ParserRuleContext parent, int invokingState) {
-			super(parent, invokingState);
-		}
-		@Override public int getRuleIndex() { return RULE_companyName; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterCompanyName(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitCompanyName(this);
-		}
-		@Override
-		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitCompanyName(this);
-			else return visitor.visitChildren(this);
-		}
-	}
-
-	public final CompanyNameContext companyName() throws RecognitionException {
-		CompanyNameContext _localctx = new CompanyNameContext(_ctx, getState());
-		enterRule(_localctx, 12, RULE_companyName);
 		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(104); 
+			setState(92);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
-			do {
+			if (_la==CUSTOMER_REPRESENTATIVE_NAME) {
 				{
-				{
-				setState(103);
-				match(NAME);
+				setState(91);
+				match(CUSTOMER_REPRESENTATIVE_NAME);
 				}
-				}
-				setState(106); 
-				_errHandler.sync(this);
-				_la = _input.LA(1);
-			} while ( _la==NAME );
-			setState(114);
+			}
+
+			setState(95);
 			_errHandler.sync(this);
-			switch ( getInterpreter().adaptivePredict(_input,10,_ctx) ) {
-			case 1:
+			_la = _input.LA(1);
+			if (_la==NEWLINE) {
 				{
-				setState(108);
+				setState(94);
 				match(NEWLINE);
-				setState(110); 
-				_errHandler.sync(this);
-				_la = _input.LA(1);
-				do {
-					{
-					{
-					setState(109);
-					match(NAME);
-					}
-					}
-					setState(112); 
-					_errHandler.sync(this);
-					_la = _input.LA(1);
-				} while ( _la==NAME );
 				}
-				break;
 			}
-			}
-		}
-		catch (RecognitionException re) {
-			_localctx.exception = re;
-			_errHandler.reportError(this, re);
-			_errHandler.recover(this, re);
-		}
-		finally {
-			exitRule();
-		}
-		return _localctx;
-	}
 
-	@SuppressWarnings("CheckReturnValue")
-	public static class CompanyAddressContext extends ParserRuleContext {
-		public TerminalNode STREET() { return getToken(ProposalTemplateParser.STREET, 0); }
-		public CompanyAddressContext(ParserRuleContext parent, int invokingState) {
-			super(parent, invokingState);
-		}
-		@Override public int getRuleIndex() { return RULE_companyAddress; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterCompanyAddress(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitCompanyAddress(this);
-		}
-		@Override
-		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitCompanyAddress(this);
-			else return visitor.visitChildren(this);
-		}
-	}
-
-	public final CompanyAddressContext companyAddress() throws RecognitionException {
-		CompanyAddressContext _localctx = new CompanyAddressContext(_ctx, getState());
-		enterRule(_localctx, 14, RULE_companyAddress);
-		try {
-			enterOuterAlt(_localctx, 1);
-			{
-			setState(116);
-			match(STREET);
-			}
-		}
-		catch (RecognitionException re) {
-			_localctx.exception = re;
-			_errHandler.reportError(this, re);
-			_errHandler.recover(this, re);
-		}
-		finally {
-			exitRule();
-		}
-		return _localctx;
-	}
-
-	@SuppressWarnings("CheckReturnValue")
-	public static class CompanyCodeContext extends ParserRuleContext {
-		public TerminalNode COMPANYCODE() { return getToken(ProposalTemplateParser.COMPANYCODE, 0); }
-		public CompanyCodeContext(ParserRuleContext parent, int invokingState) {
-			super(parent, invokingState);
-		}
-		@Override public int getRuleIndex() { return RULE_companyCode; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterCompanyCode(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitCompanyCode(this);
-		}
-		@Override
-		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitCompanyCode(this);
-			else return visitor.visitChildren(this);
-		}
-	}
-
-	public final CompanyCodeContext companyCode() throws RecognitionException {
-		CompanyCodeContext _localctx = new CompanyCodeContext(_ctx, getState());
-		enterRule(_localctx, 16, RULE_companyCode);
-		try {
-			enterOuterAlt(_localctx, 1);
-			{
-			setState(118);
-			match(COMPANYCODE);
+			setState(97);
+			match(COMPANY_NAME);
+			setState(98);
+			match(NEWLINE);
+			setState(99);
+			match(ADDRESS);
+			setState(100);
+			match(NEWLINE);
+			setState(101);
+			match(VAT_NUMBER);
 			}
 		}
 		catch (RecognitionException re) {
@@ -783,8 +609,8 @@ public class ProposalTemplateParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class IntroHeaderContext extends ParserRuleContext {
-		public TerminalNode REFINFO() { return getToken(ProposalTemplateParser.REFINFO, 0); }
-		public TerminalNode NEWLINE() { return getToken(ProposalTemplateParser.NEWLINE, 0); }
+		public TerminalNode REFERENCE() { return getToken(ProposalTemplateParser.REFERENCE, 0); }
+		public TerminalNode PROPOSAL_NUMBER_DATE() { return getToken(ProposalTemplateParser.PROPOSAL_NUMBER_DATE, 0); }
 		public IntroHeaderContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -806,25 +632,14 @@ public class ProposalTemplateParser extends Parser {
 
 	public final IntroHeaderContext introHeader() throws RecognitionException {
 		IntroHeaderContext _localctx = new IntroHeaderContext(_ctx, getState());
-		enterRule(_localctx, 18, RULE_introHeader);
-		int _la;
+		enterRule(_localctx, 12, RULE_introHeader);
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(120);
-			_la = _input.LA(1);
-			if ( !(_la==T__3 || _la==T__4) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(121);
-			match(REFINFO);
-			setState(122);
-			match(NEWLINE);
+			setState(103);
+			match(REFERENCE);
+			setState(104);
+			match(PROPOSAL_NUMBER_DATE);
 			}
 		}
 		catch (RecognitionException re) {
@@ -840,7 +655,7 @@ public class ProposalTemplateParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class ProposalContext extends ParserRuleContext {
-		public TerminalNode NEWLINE() { return getToken(ProposalTemplateParser.NEWLINE, 0); }
+		public TerminalNode SHOW_PROPOSAL() { return getToken(ProposalTemplateParser.SHOW_PROPOSAL, 0); }
 		public ProposalContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -862,23 +677,12 @@ public class ProposalTemplateParser extends Parser {
 
 	public final ProposalContext proposal() throws RecognitionException {
 		ProposalContext _localctx = new ProposalContext(_ctx, getState());
-		enterRule(_localctx, 20, RULE_proposal);
-		int _la;
+		enterRule(_localctx, 14, RULE_proposal);
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(124);
-			_la = _input.LA(1);
-			if ( !(_la==T__5 || _la==T__6) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(125);
-			match(NEWLINE);
+			setState(106);
+			match(SHOW_PROPOSAL);
 			}
 		}
 		catch (RecognitionException re) {
@@ -894,12 +698,12 @@ public class ProposalTemplateParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class IntroBodyContext extends ParserRuleContext {
+		public TerminalNode INTRO() { return getToken(ProposalTemplateParser.INTRO, 0); }
 		public TerminalNode NEWLINE() { return getToken(ProposalTemplateParser.NEWLINE, 0); }
-		public TerminalNode URL() { return getToken(ProposalTemplateParser.URL, 0); }
-		public List<TerminalNode> NAME() { return getTokens(ProposalTemplateParser.NAME); }
-		public TerminalNode NAME(int i) {
-			return getToken(ProposalTemplateParser.NAME, i);
-		}
+		public TerminalNode BODY() { return getToken(ProposalTemplateParser.BODY, 0); }
+		public TerminalNode LINK() { return getToken(ProposalTemplateParser.LINK, 0); }
+		public TerminalNode VIDEO_TEXT() { return getToken(ProposalTemplateParser.VIDEO_TEXT, 0); }
+		public TerminalNode COMPANY_NAME() { return getToken(ProposalTemplateParser.COMPANY_NAME, 0); }
 		public IntroBodyContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -921,67 +725,31 @@ public class ProposalTemplateParser extends Parser {
 
 	public final IntroBodyContext introBody() throws RecognitionException {
 		IntroBodyContext _localctx = new IntroBodyContext(_ctx, getState());
-		enterRule(_localctx, 22, RULE_introBody);
+		enterRule(_localctx, 16, RULE_introBody);
 		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(132);
+			setState(109);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
-			if (_la==NAME) {
+			if (_la==COMPANY_NAME) {
 				{
-				setState(128); 
-				_errHandler.sync(this);
-				_la = _input.LA(1);
-				do {
-					{
-					{
-					setState(127);
-					match(NAME);
-					}
-					}
-					setState(130); 
-					_errHandler.sync(this);
-					_la = _input.LA(1);
-				} while ( _la==NAME );
+				setState(108);
+				match(COMPANY_NAME);
 				}
 			}
 
-			setState(134);
-			_la = _input.LA(1);
-			if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & 1792L) != 0)) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(135);
+			setState(111);
+			match(INTRO);
+			setState(112);
 			match(NEWLINE);
-			setState(136);
-			_la = _input.LA(1);
-			if ( !(_la==T__10 || _la==T__11) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(137);
-			match(URL);
-			setState(138);
-			_la = _input.LA(1);
-			if ( !(_la==T__12 || _la==T__13) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
+			setState(113);
+			match(BODY);
+			setState(114);
+			match(LINK);
+			setState(115);
+			match(VIDEO_TEXT);
 			}
 		}
 		catch (RecognitionException re) {
@@ -997,7 +765,9 @@ public class ProposalTemplateParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class EnsuranceContext extends ParserRuleContext {
-		public TerminalNode ENSURANCEPRICE() { return getToken(ProposalTemplateParser.ENSURANCEPRICE, 0); }
+		public TerminalNode ENSURE() { return getToken(ProposalTemplateParser.ENSURE, 0); }
+		public TerminalNode INSURANCE_AMOUNT() { return getToken(ProposalTemplateParser.INSURANCE_AMOUNT, 0); }
+		public TerminalNode SHOW_DETAILS() { return getToken(ProposalTemplateParser.SHOW_DETAILS, 0); }
 		public EnsuranceContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -1019,33 +789,16 @@ public class ProposalTemplateParser extends Parser {
 
 	public final EnsuranceContext ensurance() throws RecognitionException {
 		EnsuranceContext _localctx = new EnsuranceContext(_ctx, getState());
-		enterRule(_localctx, 24, RULE_ensurance);
-		int _la;
+		enterRule(_localctx, 18, RULE_ensurance);
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(140);
-			_la = _input.LA(1);
-			if ( !(_la==T__14 || _la==T__15) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(141);
-			match(ENSURANCEPRICE);
-			setState(142);
-			_la = _input.LA(1);
-			if ( !(_la==T__16 || _la==T__17) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
+			setState(117);
+			match(ENSURE);
+			setState(118);
+			match(INSURANCE_AMOUNT);
+			setState(119);
+			match(SHOW_DETAILS);
 			}
 		}
 		catch (RecognitionException re) {
@@ -1061,10 +814,13 @@ public class ProposalTemplateParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class EndingContext extends ParserRuleContext {
+		public TerminalNode ENDING() { return getToken(ProposalTemplateParser.ENDING, 0); }
+		public TerminalNode REGARDS() { return getToken(ProposalTemplateParser.REGARDS, 0); }
 		public List<TerminalNode> NEWLINE() { return getTokens(ProposalTemplateParser.NEWLINE); }
 		public TerminalNode NEWLINE(int i) {
 			return getToken(ProposalTemplateParser.NEWLINE, i);
 		}
+		public TerminalNode DISPOSAL() { return getToken(ProposalTemplateParser.DISPOSAL, 0); }
 		public EndingContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -1086,23 +842,15 @@ public class ProposalTemplateParser extends Parser {
 
 	public final EndingContext ending() throws RecognitionException {
 		EndingContext _localctx = new EndingContext(_ctx, getState());
-		enterRule(_localctx, 26, RULE_ending);
+		enterRule(_localctx, 20, RULE_ending);
 		int _la;
 		try {
 			int _alt;
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(144);
-			_la = _input.LA(1);
-			if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & 3670016L) != 0)) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(146); 
+			setState(121);
+			match(ENDING);
+			setState(123); 
 			_errHandler.sync(this);
 			_alt = 1;
 			do {
@@ -1110,7 +858,7 @@ public class ProposalTemplateParser extends Parser {
 				case 1:
 					{
 					{
-					setState(145);
+					setState(122);
 					match(NEWLINE);
 					}
 					}
@@ -1118,52 +866,36 @@ public class ProposalTemplateParser extends Parser {
 				default:
 					throw new NoViableAltException(this);
 				}
-				setState(148); 
+				setState(125); 
 				_errHandler.sync(this);
-				_alt = getInterpreter().adaptivePredict(_input,13,_ctx);
+				_alt = getInterpreter().adaptivePredict(_input,11,_ctx);
 			} while ( _alt!=2 && _alt!= ATN.INVALID_ALT_NUMBER );
-			setState(151);
+			setState(128);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
-			if (_la==T__21 || _la==T__22) {
+			if (_la==DISPOSAL) {
 				{
-				setState(150);
-				_la = _input.LA(1);
-				if ( !(_la==T__21 || _la==T__22) ) {
-				_errHandler.recoverInline(this);
-				}
-				else {
-					if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-					_errHandler.reportMatch(this);
-					consume();
-				}
+				setState(127);
+				match(DISPOSAL);
 				}
 			}
 
-			setState(154); 
+			setState(131); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(153);
+				setState(130);
 				match(NEWLINE);
 				}
 				}
-				setState(156); 
+				setState(133); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			} while ( _la==NEWLINE );
-			setState(158);
-			_la = _input.LA(1);
-			if ( !(_la==T__23 || _la==T__24) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
+			setState(135);
+			match(REGARDS);
 			}
 		}
 		catch (RecognitionException re) {
@@ -1179,8 +911,9 @@ public class ProposalTemplateParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class ManagerNameContext extends ParserRuleContext {
-		public TerminalNode NAME() { return getToken(ProposalTemplateParser.NAME, 0); }
+		public TerminalNode CRM_MANAGER_NAME() { return getToken(ProposalTemplateParser.CRM_MANAGER_NAME, 0); }
 		public TerminalNode NEWLINE() { return getToken(ProposalTemplateParser.NEWLINE, 0); }
+		public TerminalNode CRM_MANAGER() { return getToken(ProposalTemplateParser.CRM_MANAGER, 0); }
 		public ManagerNameContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -1202,16 +935,16 @@ public class ProposalTemplateParser extends Parser {
 
 	public final ManagerNameContext managerName() throws RecognitionException {
 		ManagerNameContext _localctx = new ManagerNameContext(_ctx, getState());
-		enterRule(_localctx, 28, RULE_managerName);
+		enterRule(_localctx, 22, RULE_managerName);
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(160);
-			match(NAME);
-			setState(161);
+			setState(137);
+			match(CRM_MANAGER_NAME);
+			setState(138);
 			match(NEWLINE);
-			setState(162);
-			match(T__25);
+			setState(139);
+			match(CRM_MANAGER);
 			}
 		}
 		catch (RecognitionException re) {
@@ -1227,6 +960,7 @@ public class ProposalTemplateParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class PageBreakContext extends ParserRuleContext {
+		public TerminalNode PAGE_BREAK() { return getToken(ProposalTemplateParser.PAGE_BREAK, 0); }
 		public PageBreakContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -1248,12 +982,12 @@ public class ProposalTemplateParser extends Parser {
 
 	public final PageBreakContext pageBreak() throws RecognitionException {
 		PageBreakContext _localctx = new PageBreakContext(_ctx, getState());
-		enterRule(_localctx, 30, RULE_pageBreak);
+		enterRule(_localctx, 24, RULE_pageBreak);
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(164);
-			match(T__26);
+			setState(141);
+			match(PAGE_BREAK);
 			}
 		}
 		catch (RecognitionException re) {
@@ -1269,19 +1003,21 @@ public class ProposalTemplateParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class IntroAttachmentContext extends ParserRuleContext {
-		public List<TerminalNode> DASH() { return getTokens(ProposalTemplateParser.DASH); }
-		public TerminalNode DASH(int i) {
-			return getToken(ProposalTemplateParser.DASH, i);
-		}
-		public TerminalNode PROPOSALNUMBER() { return getToken(ProposalTemplateParser.PROPOSALNUMBER, 0); }
-		public TerminalNode COORDINATES() { return getToken(ProposalTemplateParser.COORDINATES, 0); }
+		public TerminalNode ATTACHMENT() { return getToken(ProposalTemplateParser.ATTACHMENT, 0); }
+		public TerminalNode SHOW_PROPOSAL_NUMBER() { return getToken(ProposalTemplateParser.SHOW_PROPOSAL_NUMBER, 0); }
+		public TerminalNode LOCATION() { return getToken(ProposalTemplateParser.LOCATION, 0); }
+		public TerminalNode GPS_COORDINATES() { return getToken(ProposalTemplateParser.GPS_COORDINATES, 0); }
 		public List<TerminalNode> NEWLINE() { return getTokens(ProposalTemplateParser.NEWLINE); }
 		public TerminalNode NEWLINE(int i) {
 			return getToken(ProposalTemplateParser.NEWLINE, i);
 		}
 		public TerminalNode DATE() { return getToken(ProposalTemplateParser.DATE, 0); }
+		public TerminalNode EVENT_DATE() { return getToken(ProposalTemplateParser.EVENT_DATE, 0); }
 		public TerminalNode TIME() { return getToken(ProposalTemplateParser.TIME, 0); }
+		public TerminalNode EVENT_TIME() { return getToken(ProposalTemplateParser.EVENT_TIME, 0); }
 		public TerminalNode DURATION() { return getToken(ProposalTemplateParser.DURATION, 0); }
+		public TerminalNode DURATION_VALUE() { return getToken(ProposalTemplateParser.DURATION_VALUE, 0); }
+		public TerminalNode TIME_UNIT() { return getToken(ProposalTemplateParser.TIME_UNIT, 0); }
 		public IntroAttachmentContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -1303,113 +1039,53 @@ public class ProposalTemplateParser extends Parser {
 
 	public final IntroAttachmentContext introAttachment() throws RecognitionException {
 		IntroAttachmentContext _localctx = new IntroAttachmentContext(_ctx, getState());
-		enterRule(_localctx, 32, RULE_introAttachment);
+		enterRule(_localctx, 26, RULE_introAttachment);
 		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(166);
-			_la = _input.LA(1);
-			if ( !(_la==T__27 || _la==T__28) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(167);
-			match(DASH);
-			setState(168);
-			_la = _input.LA(1);
-			if ( !(_la==T__29 || _la==T__30) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(169);
-			match(PROPOSALNUMBER);
-			setState(171); 
+			setState(143);
+			match(ATTACHMENT);
+			setState(144);
+			match(SHOW_PROPOSAL_NUMBER);
+			setState(146); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(170);
+				setState(145);
 				match(NEWLINE);
 				}
 				}
-				setState(173); 
+				setState(148); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			} while ( _la==NEWLINE );
-			setState(175);
-			_la = _input.LA(1);
-			if ( !(_la==T__31 || _la==T__32) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(176);
-			match(COORDINATES);
-			setState(177);
+			setState(150);
+			match(LOCATION);
+			setState(151);
+			match(GPS_COORDINATES);
+			setState(152);
 			match(NEWLINE);
-			setState(178);
-			_la = _input.LA(1);
-			if ( !(_la==T__33 || _la==T__34) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(179);
+			setState(153);
 			match(DATE);
-			setState(180);
+			setState(154);
+			match(EVENT_DATE);
+			setState(155);
 			match(NEWLINE);
-			setState(181);
-			_la = _input.LA(1);
-			if ( !(_la==T__35 || _la==T__36) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(182);
-			match(DASH);
-			setState(183);
-			match(T__37);
-			setState(184);
+			setState(156);
 			match(TIME);
-			setState(185);
+			setState(157);
+			match(EVENT_TIME);
+			setState(158);
 			match(NEWLINE);
-			setState(186);
-			_la = _input.LA(1);
-			if ( !(_la==T__38 || _la==T__39) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(187);
-			match(DASH);
-			setState(188);
-			match(T__37);
-			setState(189);
+			setState(159);
 			match(DURATION);
-			setState(190);
-			match(NEWLINE);
+			setState(160);
+			match(DURATION_VALUE);
+			setState(161);
+			match(TIME_UNIT);
 			}
 		}
 		catch (RecognitionException re) {
@@ -1425,26 +1101,25 @@ public class ProposalTemplateParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class ListsContext extends ParserRuleContext {
+		public TerminalNode DRONE_LIST() { return getToken(ProposalTemplateParser.DRONE_LIST, 0); }
 		public List<TerminalNode> NEWLINE() { return getTokens(ProposalTemplateParser.NEWLINE); }
 		public TerminalNode NEWLINE(int i) {
 			return getToken(ProposalTemplateParser.NEWLINE, i);
 		}
-		public List<TerminalNode> NAME() { return getTokens(ProposalTemplateParser.NAME); }
-		public TerminalNode NAME(int i) {
-			return getToken(ProposalTemplateParser.NAME, i);
-		}
+		public TerminalNode DRONE_MODEL() { return getToken(ProposalTemplateParser.DRONE_MODEL, 0); }
 		public List<TerminalNode> DASH() { return getTokens(ProposalTemplateParser.DASH); }
 		public TerminalNode DASH(int i) {
 			return getToken(ProposalTemplateParser.DASH, i);
 		}
-		public List<TerminalNode> DRONEUNITS() { return getTokens(ProposalTemplateParser.DRONEUNITS); }
-		public TerminalNode DRONEUNITS(int i) {
-			return getToken(ProposalTemplateParser.DRONEUNITS, i);
+		public TerminalNode DRONE_QUANTITY() { return getToken(ProposalTemplateParser.DRONE_QUANTITY, 0); }
+		public TerminalNode UNIT() { return getToken(ProposalTemplateParser.UNIT, 0); }
+		public List<TerminalNode> ELLIPSIS() { return getTokens(ProposalTemplateParser.ELLIPSIS); }
+		public TerminalNode ELLIPSIS(int i) {
+			return getToken(ProposalTemplateParser.ELLIPSIS, i);
 		}
-		public List<TerminalNode> DIGIT() { return getTokens(ProposalTemplateParser.DIGIT); }
-		public TerminalNode DIGIT(int i) {
-			return getToken(ProposalTemplateParser.DIGIT, i);
-		}
+		public TerminalNode FIGURE_LIST() { return getToken(ProposalTemplateParser.FIGURE_LIST, 0); }
+		public TerminalNode FIGURE_POSITION() { return getToken(ProposalTemplateParser.FIGURE_POSITION, 0); }
+		public TerminalNode FIGURE_NAME() { return getToken(ProposalTemplateParser.FIGURE_NAME, 0); }
 		public ListsContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -1466,105 +1141,55 @@ public class ProposalTemplateParser extends Parser {
 
 	public final ListsContext lists() throws RecognitionException {
 		ListsContext _localctx = new ListsContext(_ctx, getState());
-		enterRule(_localctx, 34, RULE_lists);
+		enterRule(_localctx, 28, RULE_lists);
 		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(192);
-			_la = _input.LA(1);
-			if ( !(_la==T__40 || _la==T__41) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(193);
+			setState(163);
+			match(DRONE_LIST);
+			setState(164);
 			match(NEWLINE);
-			setState(200); 
+			setState(165);
+			match(DRONE_MODEL);
+			setState(166);
+			match(DASH);
+			setState(167);
+			match(DRONE_QUANTITY);
+			setState(168);
+			match(UNIT);
+			setState(169);
+			match(NEWLINE);
+			setState(170);
+			match(ELLIPSIS);
+			setState(172); 
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			do {
 				{
 				{
-				setState(194);
-				match(NAME);
-				setState(195);
-				match(T__37);
-				setState(196);
-				match(DASH);
-				setState(197);
-				match(T__37);
-				setState(198);
-				match(DRONEUNITS);
-				setState(199);
+				setState(171);
 				match(NEWLINE);
 				}
 				}
-				setState(202); 
-				_errHandler.sync(this);
-				_la = _input.LA(1);
-			} while ( _la==NAME );
-			setState(205); 
-			_errHandler.sync(this);
-			_la = _input.LA(1);
-			do {
-				{
-				{
-				setState(204);
-				match(NEWLINE);
-				}
-				}
-				setState(207); 
+				setState(174); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			} while ( _la==NEWLINE );
-			setState(209);
-			_la = _input.LA(1);
-			if ( !(_la==T__42 || _la==T__43) ) {
-			_errHandler.recoverInline(this);
-			}
-			else {
-				if ( _input.LA(1)==Token.EOF ) matchedEOF = true;
-				_errHandler.reportMatch(this);
-				consume();
-			}
-			setState(210);
+			setState(176);
+			match(FIGURE_LIST);
+			setState(177);
 			match(NEWLINE);
-			setState(219); 
-			_errHandler.sync(this);
-			_la = _input.LA(1);
-			do {
-				{
-				{
-				setState(211);
-				match(DIGIT);
-				setState(212);
-				match(T__37);
-				setState(213);
-				match(DASH);
-				setState(214);
-				match(T__37);
-				setState(215);
-				match(NAME);
-				setState(217);
-				_errHandler.sync(this);
-				_la = _input.LA(1);
-				if (_la==NEWLINE) {
-					{
-					setState(216);
-					match(NEWLINE);
-					}
-				}
-
-				}
-				}
-				setState(221); 
-				_errHandler.sync(this);
-				_la = _input.LA(1);
-			} while ( _la==DIGIT );
+			setState(178);
+			match(FIGURE_POSITION);
+			setState(179);
+			match(DASH);
+			setState(180);
+			match(FIGURE_NAME);
+			setState(181);
+			match(NEWLINE);
+			setState(182);
+			match(ELLIPSIS);
 			}
 		}
 		catch (RecognitionException re) {
@@ -1579,143 +1204,110 @@ public class ProposalTemplateParser extends Parser {
 	}
 
 	public static final String _serializedATN =
-		"\u0004\u0001>\u00e0\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001\u0002"+
+		"\u0004\u0001+\u00b9\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001\u0002"+
 		"\u0002\u0007\u0002\u0002\u0003\u0007\u0003\u0002\u0004\u0007\u0004\u0002"+
 		"\u0005\u0007\u0005\u0002\u0006\u0007\u0006\u0002\u0007\u0007\u0007\u0002"+
 		"\b\u0007\b\u0002\t\u0007\t\u0002\n\u0007\n\u0002\u000b\u0007\u000b\u0002"+
-		"\f\u0007\f\u0002\r\u0007\r\u0002\u000e\u0007\u000e\u0002\u000f\u0007\u000f"+
-		"\u0002\u0010\u0007\u0010\u0002\u0011\u0007\u0011\u0001\u0000\u0001\u0000"+
+		"\f\u0007\f\u0002\r\u0007\r\u0002\u000e\u0007\u000e\u0001\u0000\u0001\u0000"+
 		"\u0001\u0000\u0001\u0000\u0001\u0000\u0001\u0001\u0001\u0001\u0001\u0001"+
-		"\u0004\u0001-\b\u0001\u000b\u0001\f\u0001.\u0001\u0001\u0001\u0001\u0001"+
-		"\u0001\u0004\u00014\b\u0001\u000b\u0001\f\u00015\u0001\u0002\u0001\u0002"+
-		"\u0004\u0002:\b\u0002\u000b\u0002\f\u0002;\u0001\u0002\u0001\u0002\u0004"+
-		"\u0002@\b\u0002\u000b\u0002\f\u0002A\u0001\u0002\u0001\u0002\u0004\u0002"+
-		"F\b\u0002\u000b\u0002\f\u0002G\u0001\u0002\u0001\u0002\u0004\u0002L\b"+
-		"\u0002\u000b\u0002\f\u0002M\u0001\u0002\u0001\u0002\u0004\u0002R\b\u0002"+
-		"\u000b\u0002\f\u0002S\u0001\u0003\u0001\u0003\u0004\u0003X\b\u0003\u000b"+
-		"\u0003\f\u0003Y\u0001\u0003\u0001\u0003\u0001\u0004\u0001\u0004\u0001"+
-		"\u0004\u0001\u0005\u0001\u0005\u0001\u0005\u0001\u0005\u0001\u0005\u0001"+
-		"\u0005\u0001\u0005\u0001\u0006\u0004\u0006i\b\u0006\u000b\u0006\f\u0006"+
-		"j\u0001\u0006\u0001\u0006\u0004\u0006o\b\u0006\u000b\u0006\f\u0006p\u0003"+
-		"\u0006s\b\u0006\u0001\u0007\u0001\u0007\u0001\b\u0001\b\u0001\t\u0001"+
-		"\t\u0001\t\u0001\t\u0001\n\u0001\n\u0001\n\u0001\u000b\u0004\u000b\u0081"+
-		"\b\u000b\u000b\u000b\f\u000b\u0082\u0003\u000b\u0085\b\u000b\u0001\u000b"+
-		"\u0001\u000b\u0001\u000b\u0001\u000b\u0001\u000b\u0001\u000b\u0001\f\u0001"+
-		"\f\u0001\f\u0001\f\u0001\r\u0001\r\u0004\r\u0093\b\r\u000b\r\f\r\u0094"+
-		"\u0001\r\u0003\r\u0098\b\r\u0001\r\u0004\r\u009b\b\r\u000b\r\f\r\u009c"+
-		"\u0001\r\u0001\r\u0001\u000e\u0001\u000e\u0001\u000e\u0001\u000e\u0001"+
-		"\u000f\u0001\u000f\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001"+
-		"\u0010\u0004\u0010\u00ac\b\u0010\u000b\u0010\f\u0010\u00ad\u0001\u0010"+
-		"\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010"+
-		"\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010"+
-		"\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0011\u0001\u0011"+
-		"\u0001\u0011\u0001\u0011\u0001\u0011\u0001\u0011\u0001\u0011\u0001\u0011"+
-		"\u0004\u0011\u00c9\b\u0011\u000b\u0011\f\u0011\u00ca\u0001\u0011\u0004"+
-		"\u0011\u00ce\b\u0011\u000b\u0011\f\u0011\u00cf\u0001\u0011\u0001\u0011"+
-		"\u0001\u0011\u0001\u0011\u0001\u0011\u0001\u0011\u0001\u0011\u0001\u0011"+
-		"\u0003\u0011\u00da\b\u0011\u0004\u0011\u00dc\b\u0011\u000b\u0011\f\u0011"+
-		"\u00dd\u0001\u0011\u0000\u0000\u0012\u0000\u0002\u0004\u0006\b\n\f\u000e"+
-		"\u0010\u0012\u0014\u0016\u0018\u001a\u001c\u001e \"\u0000\u0013\u0001"+
-		"\u0000\u0001\u0003\u0001\u0000\u0004\u0005\u0001\u0000\u0006\u0007\u0001"+
-		"\u0000\b\n\u0001\u0000\u000b\f\u0001\u0000\r\u000e\u0001\u0000\u000f\u0010"+
-		"\u0001\u0000\u0011\u0012\u0001\u0000\u0013\u0015\u0001\u0000\u0016\u0017"+
-		"\u0001\u0000\u0018\u0019\u0001\u0000\u001c\u001d\u0001\u0000\u001e\u001f"+
-		"\u0001\u0000 !\u0001\u0000\"#\u0001\u0000$%\u0001\u0000\'(\u0001\u0000"+
-		")*\u0001\u0000+,\u00e2\u0000$\u0001\u0000\u0000\u0000\u0002)\u0001\u0000"+
-		"\u0000\u0000\u00047\u0001\u0000\u0000\u0000\u0006U\u0001\u0000\u0000\u0000"+
-		"\b]\u0001\u0000\u0000\u0000\n`\u0001\u0000\u0000\u0000\fh\u0001\u0000"+
-		"\u0000\u0000\u000et\u0001\u0000\u0000\u0000\u0010v\u0001\u0000\u0000\u0000"+
-		"\u0012x\u0001\u0000\u0000\u0000\u0014|\u0001\u0000\u0000\u0000\u0016\u0084"+
-		"\u0001\u0000\u0000\u0000\u0018\u008c\u0001\u0000\u0000\u0000\u001a\u0090"+
-		"\u0001\u0000\u0000\u0000\u001c\u00a0\u0001\u0000\u0000\u0000\u001e\u00a4"+
-		"\u0001\u0000\u0000\u0000 \u00a6\u0001\u0000\u0000\u0000\"\u00c0\u0001"+
-		"\u0000\u0000\u0000$%\u0003\u0002\u0001\u0000%&\u0003\u0004\u0002\u0000"+
-		"&\'\u0003\u0006\u0003\u0000\'(\u0005\u0000\u0000\u0001(\u0001\u0001\u0000"+
-		"\u0000\u0000)*\u0003\b\u0004\u0000*,\u0003\n\u0005\u0000+-\u0005>\u0000"+
-		"\u0000,+\u0001\u0000\u0000\u0000-.\u0001\u0000\u0000\u0000.,\u0001\u0000"+
-		"\u0000\u0000./\u0001\u0000\u0000\u0000/0\u0001\u0000\u0000\u000001\u0003"+
-		"\u0012\t\u000013\u0003\u0014\n\u000024\u0005>\u0000\u000032\u0001\u0000"+
-		"\u0000\u000045\u0001\u0000\u0000\u000053\u0001\u0000\u0000\u000056\u0001"+
-		"\u0000\u0000\u00006\u0003\u0001\u0000\u0000\u000079\u0003\u0016\u000b"+
-		"\u00008:\u0005>\u0000\u000098\u0001\u0000\u0000\u0000:;\u0001\u0000\u0000"+
-		"\u0000;9\u0001\u0000\u0000\u0000;<\u0001\u0000\u0000\u0000<=\u0001\u0000"+
-		"\u0000\u0000=?\u0003\u0018\f\u0000>@\u0005>\u0000\u0000?>\u0001\u0000"+
-		"\u0000\u0000@A\u0001\u0000\u0000\u0000A?\u0001\u0000\u0000\u0000AB\u0001"+
-		"\u0000\u0000\u0000BC\u0001\u0000\u0000\u0000CE\u0003\u001a\r\u0000DF\u0005"+
-		">\u0000\u0000ED\u0001\u0000\u0000\u0000FG\u0001\u0000\u0000\u0000GE\u0001"+
-		"\u0000\u0000\u0000GH\u0001\u0000\u0000\u0000HI\u0001\u0000\u0000\u0000"+
-		"IK\u0003\u001c\u000e\u0000JL\u0005>\u0000\u0000KJ\u0001\u0000\u0000\u0000"+
-		"LM\u0001\u0000\u0000\u0000MK\u0001\u0000\u0000\u0000MN\u0001\u0000\u0000"+
-		"\u0000NO\u0001\u0000\u0000\u0000OQ\u0003\u001e\u000f\u0000PR\u0005>\u0000"+
-		"\u0000QP\u0001\u0000\u0000\u0000RS\u0001\u0000\u0000\u0000SQ\u0001\u0000"+
-		"\u0000\u0000ST\u0001\u0000\u0000\u0000T\u0005\u0001\u0000\u0000\u0000"+
-		"UW\u0003 \u0010\u0000VX\u0005>\u0000\u0000WV\u0001\u0000\u0000\u0000X"+
-		"Y\u0001\u0000\u0000\u0000YW\u0001\u0000\u0000\u0000YZ\u0001\u0000\u0000"+
-		"\u0000Z[\u0001\u0000\u0000\u0000[\\\u0003\"\u0011\u0000\\\u0007\u0001"+
-		"\u0000\u0000\u0000]^\u0007\u0000\u0000\u0000^_\u0005>\u0000\u0000_\t\u0001"+
-		"\u0000\u0000\u0000`a\u0003\f\u0006\u0000ab\u0005>\u0000\u0000bc\u0003"+
-		"\u000e\u0007\u0000cd\u0005>\u0000\u0000de\u0003\u0010\b\u0000ef\u0005"+
-		">\u0000\u0000f\u000b\u0001\u0000\u0000\u0000gi\u00051\u0000\u0000hg\u0001"+
-		"\u0000\u0000\u0000ij\u0001\u0000\u0000\u0000jh\u0001\u0000\u0000\u0000"+
-		"jk\u0001\u0000\u0000\u0000kr\u0001\u0000\u0000\u0000ln\u0005>\u0000\u0000"+
-		"mo\u00051\u0000\u0000nm\u0001\u0000\u0000\u0000op\u0001\u0000\u0000\u0000"+
-		"pn\u0001\u0000\u0000\u0000pq\u0001\u0000\u0000\u0000qs\u0001\u0000\u0000"+
-		"\u0000rl\u0001\u0000\u0000\u0000rs\u0001\u0000\u0000\u0000s\r\u0001\u0000"+
-		"\u0000\u0000tu\u00056\u0000\u0000u\u000f\u0001\u0000\u0000\u0000vw\u0005"+
-		":\u0000\u0000w\u0011\u0001\u0000\u0000\u0000xy\u0007\u0001\u0000\u0000"+
-		"yz\u00058\u0000\u0000z{\u0005>\u0000\u0000{\u0013\u0001\u0000\u0000\u0000"+
-		"|}\u0007\u0002\u0000\u0000}~\u0005>\u0000\u0000~\u0015\u0001\u0000\u0000"+
-		"\u0000\u007f\u0081\u00051\u0000\u0000\u0080\u007f\u0001\u0000\u0000\u0000"+
-		"\u0081\u0082\u0001\u0000\u0000\u0000\u0082\u0080\u0001\u0000\u0000\u0000"+
-		"\u0082\u0083\u0001\u0000\u0000\u0000\u0083\u0085\u0001\u0000\u0000\u0000"+
-		"\u0084\u0080\u0001\u0000\u0000\u0000\u0084\u0085\u0001\u0000\u0000\u0000"+
-		"\u0085\u0086\u0001\u0000\u0000\u0000\u0086\u0087\u0007\u0003\u0000\u0000"+
-		"\u0087\u0088\u0005>\u0000\u0000\u0088\u0089\u0007\u0004\u0000\u0000\u0089"+
-		"\u008a\u00050\u0000\u0000\u008a\u008b\u0007\u0005\u0000\u0000\u008b\u0017"+
-		"\u0001\u0000\u0000\u0000\u008c\u008d\u0007\u0006\u0000\u0000\u008d\u008e"+
-		"\u00054\u0000\u0000\u008e\u008f\u0007\u0007\u0000\u0000\u008f\u0019\u0001"+
-		"\u0000\u0000\u0000\u0090\u0092\u0007\b\u0000\u0000\u0091\u0093\u0005>"+
-		"\u0000\u0000\u0092\u0091\u0001\u0000\u0000\u0000\u0093\u0094\u0001\u0000"+
-		"\u0000\u0000\u0094\u0092\u0001\u0000\u0000\u0000\u0094\u0095\u0001\u0000"+
-		"\u0000\u0000\u0095\u0097\u0001\u0000\u0000\u0000\u0096\u0098\u0007\t\u0000"+
-		"\u0000\u0097\u0096\u0001\u0000\u0000\u0000\u0097\u0098\u0001\u0000\u0000"+
-		"\u0000\u0098\u009a\u0001\u0000\u0000\u0000\u0099\u009b\u0005>\u0000\u0000"+
-		"\u009a\u0099\u0001\u0000\u0000\u0000\u009b\u009c\u0001\u0000\u0000\u0000"+
-		"\u009c\u009a\u0001\u0000\u0000\u0000\u009c\u009d\u0001\u0000\u0000\u0000"+
-		"\u009d\u009e\u0001\u0000\u0000\u0000\u009e\u009f\u0007\n\u0000\u0000\u009f"+
-		"\u001b\u0001\u0000\u0000\u0000\u00a0\u00a1\u00051\u0000\u0000\u00a1\u00a2"+
-		"\u0005>\u0000\u0000\u00a2\u00a3\u0005\u001a\u0000\u0000\u00a3\u001d\u0001"+
-		"\u0000\u0000\u0000\u00a4\u00a5\u0005\u001b\u0000\u0000\u00a5\u001f\u0001"+
-		"\u0000\u0000\u0000\u00a6\u00a7\u0007\u000b\u0000\u0000\u00a7\u00a8\u0005"+
-		".\u0000\u0000\u00a8\u00a9\u0007\f\u0000\u0000\u00a9\u00ab\u00059\u0000"+
-		"\u0000\u00aa\u00ac\u0005>\u0000\u0000\u00ab\u00aa\u0001\u0000\u0000\u0000"+
-		"\u00ac\u00ad\u0001\u0000\u0000\u0000\u00ad\u00ab\u0001\u0000\u0000\u0000"+
-		"\u00ad\u00ae\u0001\u0000\u0000\u0000\u00ae\u00af\u0001\u0000\u0000\u0000"+
-		"\u00af\u00b0\u0007\r\u0000\u0000\u00b0\u00b1\u0005/\u0000\u0000\u00b1"+
-		"\u00b2\u0005>\u0000\u0000\u00b2\u00b3\u0007\u000e\u0000\u0000\u00b3\u00b4"+
-		"\u0005;\u0000\u0000\u00b4\u00b5\u0005>\u0000\u0000\u00b5\u00b6\u0007\u000f"+
-		"\u0000\u0000\u00b6\u00b7\u0005.\u0000\u0000\u00b7\u00b8\u0005&\u0000\u0000"+
-		"\u00b8\u00b9\u0005<\u0000\u0000\u00b9\u00ba\u0005>\u0000\u0000\u00ba\u00bb"+
-		"\u0007\u0010\u0000\u0000\u00bb\u00bc\u0005.\u0000\u0000\u00bc\u00bd\u0005"+
-		"&\u0000\u0000\u00bd\u00be\u00055\u0000\u0000\u00be\u00bf\u0005>\u0000"+
-		"\u0000\u00bf!\u0001\u0000\u0000\u0000\u00c0\u00c1\u0007\u0011\u0000\u0000"+
-		"\u00c1\u00c8\u0005>\u0000\u0000\u00c2\u00c3\u00051\u0000\u0000\u00c3\u00c4"+
-		"\u0005&\u0000\u0000\u00c4\u00c5\u0005.\u0000\u0000\u00c5\u00c6\u0005&"+
-		"\u0000\u0000\u00c6\u00c7\u0005-\u0000\u0000\u00c7\u00c9\u0005>\u0000\u0000"+
-		"\u00c8\u00c2\u0001\u0000\u0000\u0000\u00c9\u00ca\u0001\u0000\u0000\u0000"+
-		"\u00ca\u00c8\u0001\u0000\u0000\u0000\u00ca\u00cb\u0001\u0000\u0000\u0000"+
-		"\u00cb\u00cd\u0001\u0000\u0000\u0000\u00cc\u00ce\u0005>\u0000\u0000\u00cd"+
-		"\u00cc\u0001\u0000\u0000\u0000\u00ce\u00cf\u0001\u0000\u0000\u0000\u00cf"+
-		"\u00cd\u0001\u0000\u0000\u0000\u00cf\u00d0\u0001\u0000\u0000\u0000\u00d0"+
-		"\u00d1\u0001\u0000\u0000\u0000\u00d1\u00d2\u0007\u0012\u0000\u0000\u00d2"+
-		"\u00db\u0005>\u0000\u0000\u00d3\u00d4\u00053\u0000\u0000\u00d4\u00d5\u0005"+
-		"&\u0000\u0000\u00d5\u00d6\u0005.\u0000\u0000\u00d6\u00d7\u0005&\u0000"+
-		"\u0000\u00d7\u00d9\u00051\u0000\u0000\u00d8\u00da\u0005>\u0000\u0000\u00d9"+
-		"\u00d8\u0001\u0000\u0000\u0000\u00d9\u00da\u0001\u0000\u0000\u0000\u00da"+
-		"\u00dc\u0001\u0000\u0000\u0000\u00db\u00d3\u0001\u0000\u0000\u0000\u00dc"+
-		"\u00dd\u0001\u0000\u0000\u0000\u00dd\u00db\u0001\u0000\u0000\u0000\u00dd"+
-		"\u00de\u0001\u0000\u0000\u0000\u00de#\u0001\u0000\u0000\u0000\u0015.5"+
-		";AGMSYjpr\u0082\u0084\u0094\u0097\u009c\u00ad\u00ca\u00cf\u00d9\u00dd";
+		"\u0001\u0001\u0004\u0001(\b\u0001\u000b\u0001\f\u0001)\u0001\u0001\u0001"+
+		"\u0001\u0001\u0001\u0001\u0001\u0004\u00010\b\u0001\u000b\u0001\f\u0001"+
+		"1\u0001\u0002\u0001\u0002\u0004\u00026\b\u0002\u000b\u0002\f\u00027\u0001"+
+		"\u0002\u0001\u0002\u0004\u0002<\b\u0002\u000b\u0002\f\u0002=\u0001\u0002"+
+		"\u0001\u0002\u0004\u0002B\b\u0002\u000b\u0002\f\u0002C\u0001\u0002\u0001"+
+		"\u0002\u0004\u0002H\b\u0002\u000b\u0002\f\u0002I\u0001\u0002\u0001\u0002"+
+		"\u0004\u0002N\b\u0002\u000b\u0002\f\u0002O\u0001\u0003\u0001\u0003\u0004"+
+		"\u0003T\b\u0003\u000b\u0003\f\u0003U\u0001\u0003\u0001\u0003\u0001\u0004"+
+		"\u0001\u0004\u0001\u0005\u0003\u0005]\b\u0005\u0001\u0005\u0003\u0005"+
+		"`\b\u0005\u0001\u0005\u0001\u0005\u0001\u0005\u0001\u0005\u0001\u0005"+
+		"\u0001\u0005\u0001\u0006\u0001\u0006\u0001\u0006\u0001\u0007\u0001\u0007"+
+		"\u0001\b\u0003\bn\b\b\u0001\b\u0001\b\u0001\b\u0001\b\u0001\b\u0001\b"+
+		"\u0001\t\u0001\t\u0001\t\u0001\t\u0001\n\u0001\n\u0004\n|\b\n\u000b\n"+
+		"\f\n}\u0001\n\u0003\n\u0081\b\n\u0001\n\u0004\n\u0084\b\n\u000b\n\f\n"+
+		"\u0085\u0001\n\u0001\n\u0001\u000b\u0001\u000b\u0001\u000b\u0001\u000b"+
+		"\u0001\f\u0001\f\u0001\r\u0001\r\u0001\r\u0004\r\u0093\b\r\u000b\r\f\r"+
+		"\u0094\u0001\r\u0001\r\u0001\r\u0001\r\u0001\r\u0001\r\u0001\r\u0001\r"+
+		"\u0001\r\u0001\r\u0001\r\u0001\r\u0001\r\u0001\u000e\u0001\u000e\u0001"+
+		"\u000e\u0001\u000e\u0001\u000e\u0001\u000e\u0001\u000e\u0001\u000e\u0001"+
+		"\u000e\u0004\u000e\u00ad\b\u000e\u000b\u000e\f\u000e\u00ae\u0001\u000e"+
+		"\u0001\u000e\u0001\u000e\u0001\u000e\u0001\u000e\u0001\u000e\u0001\u000e"+
+		"\u0001\u000e\u0001\u000e\u0000\u0000\u000f\u0000\u0002\u0004\u0006\b\n"+
+		"\f\u000e\u0010\u0012\u0014\u0016\u0018\u001a\u001c\u0000\u0000\u00b9\u0000"+
+		"\u001e\u0001\u0000\u0000\u0000\u0002#\u0001\u0000\u0000\u0000\u00043\u0001"+
+		"\u0000\u0000\u0000\u0006Q\u0001\u0000\u0000\u0000\bY\u0001\u0000\u0000"+
+		"\u0000\n\\\u0001\u0000\u0000\u0000\fg\u0001\u0000\u0000\u0000\u000ej\u0001"+
+		"\u0000\u0000\u0000\u0010m\u0001\u0000\u0000\u0000\u0012u\u0001\u0000\u0000"+
+		"\u0000\u0014y\u0001\u0000\u0000\u0000\u0016\u0089\u0001\u0000\u0000\u0000"+
+		"\u0018\u008d\u0001\u0000\u0000\u0000\u001a\u008f\u0001\u0000\u0000\u0000"+
+		"\u001c\u00a3\u0001\u0000\u0000\u0000\u001e\u001f\u0003\u0002\u0001\u0000"+
+		"\u001f \u0003\u0004\u0002\u0000 !\u0003\u0006\u0003\u0000!\"\u0005\u0000"+
+		"\u0000\u0001\"\u0001\u0001\u0000\u0000\u0000#$\u0003\b\u0004\u0000$%\u0005"+
+		"*\u0000\u0000%\'\u0003\n\u0005\u0000&(\u0005*\u0000\u0000\'&\u0001\u0000"+
+		"\u0000\u0000()\u0001\u0000\u0000\u0000)\'\u0001\u0000\u0000\u0000)*\u0001"+
+		"\u0000\u0000\u0000*+\u0001\u0000\u0000\u0000+,\u0003\f\u0006\u0000,-\u0005"+
+		"*\u0000\u0000-/\u0003\u000e\u0007\u0000.0\u0005*\u0000\u0000/.\u0001\u0000"+
+		"\u0000\u000001\u0001\u0000\u0000\u00001/\u0001\u0000\u0000\u000012\u0001"+
+		"\u0000\u0000\u00002\u0003\u0001\u0000\u0000\u000035\u0003\u0010\b\u0000"+
+		"46\u0005*\u0000\u000054\u0001\u0000\u0000\u000067\u0001\u0000\u0000\u0000"+
+		"75\u0001\u0000\u0000\u000078\u0001\u0000\u0000\u000089\u0001\u0000\u0000"+
+		"\u00009;\u0003\u0012\t\u0000:<\u0005*\u0000\u0000;:\u0001\u0000\u0000"+
+		"\u0000<=\u0001\u0000\u0000\u0000=;\u0001\u0000\u0000\u0000=>\u0001\u0000"+
+		"\u0000\u0000>?\u0001\u0000\u0000\u0000?A\u0003\u0014\n\u0000@B\u0005*"+
+		"\u0000\u0000A@\u0001\u0000\u0000\u0000BC\u0001\u0000\u0000\u0000CA\u0001"+
+		"\u0000\u0000\u0000CD\u0001\u0000\u0000\u0000DE\u0001\u0000\u0000\u0000"+
+		"EG\u0003\u0016\u000b\u0000FH\u0005*\u0000\u0000GF\u0001\u0000\u0000\u0000"+
+		"HI\u0001\u0000\u0000\u0000IG\u0001\u0000\u0000\u0000IJ\u0001\u0000\u0000"+
+		"\u0000JK\u0001\u0000\u0000\u0000KM\u0003\u0018\f\u0000LN\u0005*\u0000"+
+		"\u0000ML\u0001\u0000\u0000\u0000NO\u0001\u0000\u0000\u0000OM\u0001\u0000"+
+		"\u0000\u0000OP\u0001\u0000\u0000\u0000P\u0005\u0001\u0000\u0000\u0000"+
+		"QS\u0003\u001a\r\u0000RT\u0005*\u0000\u0000SR\u0001\u0000\u0000\u0000"+
+		"TU\u0001\u0000\u0000\u0000US\u0001\u0000\u0000\u0000UV\u0001\u0000\u0000"+
+		"\u0000VW\u0001\u0000\u0000\u0000WX\u0003\u001c\u000e\u0000X\u0007\u0001"+
+		"\u0000\u0000\u0000YZ\u0005\u0001\u0000\u0000Z\t\u0001\u0000\u0000\u0000"+
+		"[]\u0005\u0002\u0000\u0000\\[\u0001\u0000\u0000\u0000\\]\u0001\u0000\u0000"+
+		"\u0000]_\u0001\u0000\u0000\u0000^`\u0005*\u0000\u0000_^\u0001\u0000\u0000"+
+		"\u0000_`\u0001\u0000\u0000\u0000`a\u0001\u0000\u0000\u0000ab\u0005\u0003"+
+		"\u0000\u0000bc\u0005*\u0000\u0000cd\u0005\u0004\u0000\u0000de\u0005*\u0000"+
+		"\u0000ef\u0005\u0005\u0000\u0000f\u000b\u0001\u0000\u0000\u0000gh\u0005"+
+		"\u0006\u0000\u0000hi\u0005\u0007\u0000\u0000i\r\u0001\u0000\u0000\u0000"+
+		"jk\u0005\b\u0000\u0000k\u000f\u0001\u0000\u0000\u0000ln\u0005\u0003\u0000"+
+		"\u0000ml\u0001\u0000\u0000\u0000mn\u0001\u0000\u0000\u0000no\u0001\u0000"+
+		"\u0000\u0000op\u0005\t\u0000\u0000pq\u0005*\u0000\u0000qr\u0005\n\u0000"+
+		"\u0000rs\u0005\u000b\u0000\u0000st\u0005\f\u0000\u0000t\u0011\u0001\u0000"+
+		"\u0000\u0000uv\u0005\r\u0000\u0000vw\u0005\u000e\u0000\u0000wx\u0005\u000f"+
+		"\u0000\u0000x\u0013\u0001\u0000\u0000\u0000y{\u0005\u0010\u0000\u0000"+
+		"z|\u0005*\u0000\u0000{z\u0001\u0000\u0000\u0000|}\u0001\u0000\u0000\u0000"+
+		"}{\u0001\u0000\u0000\u0000}~\u0001\u0000\u0000\u0000~\u0080\u0001\u0000"+
+		"\u0000\u0000\u007f\u0081\u0005\u0011\u0000\u0000\u0080\u007f\u0001\u0000"+
+		"\u0000\u0000\u0080\u0081\u0001\u0000\u0000\u0000\u0081\u0083\u0001\u0000"+
+		"\u0000\u0000\u0082\u0084\u0005*\u0000\u0000\u0083\u0082\u0001\u0000\u0000"+
+		"\u0000\u0084\u0085\u0001\u0000\u0000\u0000\u0085\u0083\u0001\u0000\u0000"+
+		"\u0000\u0085\u0086\u0001\u0000\u0000\u0000\u0086\u0087\u0001\u0000\u0000"+
+		"\u0000\u0087\u0088\u0005\u0012\u0000\u0000\u0088\u0015\u0001\u0000\u0000"+
+		"\u0000\u0089\u008a\u0005\u0013\u0000\u0000\u008a\u008b\u0005*\u0000\u0000"+
+		"\u008b\u008c\u0005\u0014\u0000\u0000\u008c\u0017\u0001\u0000\u0000\u0000"+
+		"\u008d\u008e\u0005\u0015\u0000\u0000\u008e\u0019\u0001\u0000\u0000\u0000"+
+		"\u008f\u0090\u0005\u0016\u0000\u0000\u0090\u0092\u0005\u0017\u0000\u0000"+
+		"\u0091\u0093\u0005*\u0000\u0000\u0092\u0091\u0001\u0000\u0000\u0000\u0093"+
+		"\u0094\u0001\u0000\u0000\u0000\u0094\u0092\u0001\u0000\u0000\u0000\u0094"+
+		"\u0095\u0001\u0000\u0000\u0000\u0095\u0096\u0001\u0000\u0000\u0000\u0096"+
+		"\u0097\u0005\u0018\u0000\u0000\u0097\u0098\u0005\u0019\u0000\u0000\u0098"+
+		"\u0099\u0005*\u0000\u0000\u0099\u009a\u0005\u001a\u0000\u0000\u009a\u009b"+
+		"\u0005\u001b\u0000\u0000\u009b\u009c\u0005*\u0000\u0000\u009c\u009d\u0005"+
+		"\u001c\u0000\u0000\u009d\u009e\u0005\u001d\u0000\u0000\u009e\u009f\u0005"+
+		"*\u0000\u0000\u009f\u00a0\u0005\u001e\u0000\u0000\u00a0\u00a1\u0005\u001f"+
+		"\u0000\u0000\u00a1\u00a2\u0005 \u0000\u0000\u00a2\u001b\u0001\u0000\u0000"+
+		"\u0000\u00a3\u00a4\u0005!\u0000\u0000\u00a4\u00a5\u0005*\u0000\u0000\u00a5"+
+		"\u00a6\u0005\"\u0000\u0000\u00a6\u00a7\u0005#\u0000\u0000\u00a7\u00a8"+
+		"\u0005$\u0000\u0000\u00a8\u00a9\u0005%\u0000\u0000\u00a9\u00aa\u0005*"+
+		"\u0000\u0000\u00aa\u00ac\u0005&\u0000\u0000\u00ab\u00ad\u0005*\u0000\u0000"+
+		"\u00ac\u00ab\u0001\u0000\u0000\u0000\u00ad\u00ae\u0001\u0000\u0000\u0000"+
+		"\u00ae\u00ac\u0001\u0000\u0000\u0000\u00ae\u00af\u0001\u0000\u0000\u0000"+
+		"\u00af\u00b0\u0001\u0000\u0000\u0000\u00b0\u00b1\u0005\'\u0000\u0000\u00b1"+
+		"\u00b2\u0005*\u0000\u0000\u00b2\u00b3\u0005(\u0000\u0000\u00b3\u00b4\u0005"+
+		"#\u0000\u0000\u00b4\u00b5\u0005)\u0000\u0000\u00b5\u00b6\u0005*\u0000"+
+		"\u0000\u00b6\u00b7\u0005&\u0000\u0000\u00b7\u001d\u0001\u0000\u0000\u0000"+
+		"\u0010)17=CIOU\\_m}\u0080\u0085\u0094\u00ae";
 	public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
 	static {

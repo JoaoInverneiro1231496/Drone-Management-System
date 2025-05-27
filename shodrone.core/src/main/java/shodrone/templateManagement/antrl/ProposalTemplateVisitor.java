@@ -47,24 +47,6 @@ public interface ProposalTemplateVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitCompanyInfo(ProposalTemplateParser.CompanyInfoContext ctx);
 	/**
-	 * Visit a parse tree produced by {@link ProposalTemplateParser#companyName}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitCompanyName(ProposalTemplateParser.CompanyNameContext ctx);
-	/**
-	 * Visit a parse tree produced by {@link ProposalTemplateParser#companyAddress}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitCompanyAddress(ProposalTemplateParser.CompanyAddressContext ctx);
-	/**
-	 * Visit a parse tree produced by {@link ProposalTemplateParser#companyCode}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitCompanyCode(ProposalTemplateParser.CompanyCodeContext ctx);
-	/**
 	 * Visit a parse tree produced by {@link ProposalTemplateParser#introHeader}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
