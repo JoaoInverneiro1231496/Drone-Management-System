@@ -1,4 +1,4 @@
-package shodrone.droneManagement.domain;
+package shodrone.droneModelManagement.domain;
 
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
