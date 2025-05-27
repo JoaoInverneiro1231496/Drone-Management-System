@@ -27,6 +27,7 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
 import shodrone.categoryManagement.repositories.CategoryRepository;
 import shodrone.customerManagement.repositories.CustomerRepository;
+import shodrone.droneModelManagement.repositories.DroneModelRepository;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
 import shodrone.infrastructure.persistence.RepositoryFactory;
@@ -111,6 +112,14 @@ public class InMemoryRepositoryFactory implements RepositoryFactory {
 	public ShowProposalRepository showProposals() {
 		return showProposals(null);
 	}
+
+	@Override
+	public DroneModelRepository droneModels(TransactionalContext autoTx) {
+		return new InMemoryDroneModelRepository();
+	}
+
+	@Override
+	public DroneModelRepository droneModels() {return droneModels(null);}
 
 	@Override
 	public TransactionalContext newTransactionalContext() {

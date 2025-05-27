@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 public class ModelName implements ValueObject {
     private static final long serialVersionUID = 1L;
 
-    private static final Pattern MODEL_NAME_REGEX = Pattern.compile("^[A-Za-z][A-Za-z0-9 _-]{2,29}$") ;
+    private static final Pattern MODEL_NAME_REGEX = Pattern.compile("^[A-Za-z][A-Za-z0-9 _-]{2,29}$");
 
     @Column(nullable = false)
     private String name;
