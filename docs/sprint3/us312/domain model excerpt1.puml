@@ -1,0 +1,23 @@
+@startuml
+
+package "FigureAggregate" {
+
+    entity Figure <<  root  >>{}
+    class FigureName << (V,#FFAAAA) >>{}
+    class FigureStatus << (V,#FFAAAA) >>{}
+    class FigureKeyword << (V,#FFAAAA) >>{}
+    class FigureExclusivityStatus << (V,#FFAAAA) >>{}
+    class FigureTextDescription << (V,#FFAAAA) >>{}
+    class FigureCategory << (V,#FFAAAA) >>{}
+
+}
+
+Figure "1" --> "1" FigureName
+Figure "1" --> "    1..*" FigureKeyword
+Figure "1" --> "1" FigureStatus
+Figure "1" -> "       1" FigureExclusivityStatus
+Figure "1" --> "1" FigureTextDescription
+Figure "1" --> "1..*" FigureCategory
+
+
+@enduml
