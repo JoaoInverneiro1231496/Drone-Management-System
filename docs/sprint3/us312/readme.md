@@ -1,4 +1,4 @@
-# US 311 - Add drones to a proposal
+# US 312 - Add Figure to a Proposal
 
 ## 1. Context
 
