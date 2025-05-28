@@ -2,19 +2,15 @@ package shodrone.figureManagement.application;
 
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.application.UserManagementService;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import shodrone.categoryManagement.domain.Category;
-import shodrone.customerManagement.application.CustomerManagerService;
+import shodrone.customerManagement.application.CustomerManagementService;
 import shodrone.customerManagement.domain.Customer;
-import shodrone.customerManagement.domain.CustomerBuilder;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.figureManagement.domain.FigureBuilder;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.persistence.PersistenceContext;
-import shodrone.userManagement.application.ShodroneUserService;
 import shodrone.userManagement.domain.ShodroneRoles;
-import shodrone.userManagement.domain.ShodroneUser;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
 import java.util.Set;
@@ -23,7 +19,7 @@ public class RegisterFigureController {
 
     private final AuthorizationService authz;
     private final FigureManagerService figureSvc;
-    private final CustomerManagerService customerSvc;
+    private final CustomerManagementService customerSvc;
 
     /**
      * Constructs a new {@code RegisterFigureController}, initializing required services.
@@ -35,7 +31,7 @@ public class RegisterFigureController {
 
         this.authz = AuthzRegistry.authorizationService();
         this.figureSvc = new FigureManagerService(new FigureBuilder(), figureRepository, shodroneUserRepository);
-        this.customerSvc = new CustomerManagerService(null, customerRepository);
+        this.customerSvc = new CustomerManagementService(null, customerRepository);
     }
 
     public Iterable<Customer> getListOfCustomers(){
