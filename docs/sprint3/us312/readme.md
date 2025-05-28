@@ -32,6 +32,7 @@ This user story will be fully documented and implemented within the duration of 
 
 **Dependencies/References:**
 
+- This user story depends on **US 210 - Authentication and authorization**, as the CRM collaborator must be authenticated and authorized to add figures to show proposals.
 - This user story depends on **US 310 - Create a Show Proposal**, as there needs to exist a Show Proposal in the system in order to add figures to it.
 
 ## 3. Analysis
@@ -63,9 +64,16 @@ This user story will be fully documented and implemented within the duration of 
 
 ### 4.2. Class Diagram
 
-![a class diagram](class diagram.svg "A Class Diagram")
+![a class diagram](class%20diagram.svg "A Class Diagram")
 
 ### 4.3. Applied Patterns
+
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
 
 ### 4.4. Acceptance Tests
 
