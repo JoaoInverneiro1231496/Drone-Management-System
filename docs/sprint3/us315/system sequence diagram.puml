@@ -1,0 +1,43 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as ACTOR
+participant "System" as UI
+
+activate ACTOR
+
+    ACTOR -> UI : Ask to add a video of the simulation\nto the show proposal
+    activate UI
+
+        UI --> ACTOR : Present a list of customers
+    deactivate UI
+
+    ACTOR -> UI : Select the customer
+    activate UI
+
+        UI --> ACTOR : List show proposals of the customer
+    deactivate UI
+
+    ACTOR -> UI : Select show proposal to add the video
+    activate UI
+
+        UI --> ACTOR : Ask for simulation video link
+    deactivate UI
+
+    ACTOR -> UI : Insert the video link
+    activate UI
+
+        UI --> ACTOR : Show all data and request confirmation
+    deactivate UI
+
+    ACTOR -> UI : Confirms data
+    activate UI
+
+        UI --> ACTOR : Display operation success
+    deactivate UI
+
+@enduml
