@@ -1,0 +1,139 @@
+@startuml
+
+    package presentation
+    {
+        class ShowInfoUI{}
+    }
+
+    package application
+    {
+        class ShowInfoController{
+            + ShowInfoController()
+            + getProposals() : Iterable<ShowProposal>
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+            + session() : UserSession
+        }
+
+        class UserSession {
+            + authenticatedUser() : SystemUser
+        }
+
+        class ShowProposalManagementService {
+            + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
+            + shows(Customer) : Iterable<ShowProposal>
+        }
+
+        class CustomerManagementService {
+            + CustomerManagementService(CustomerBuilder, CustomerRepository)
+            + customerByUser(SystemUser) : Customer
+        }
+    }
+
+    package domain
+    {
+        package repositories {
+            interface CustomerRepository {
+                + findByUser(String) : Customer
+            }
+
+            interface ShowProposalRepository {
+                + findShowByCustomer(String) : Iterable<ShowProposal>
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaCustomerRepository {
+                    + findByUser(String) : Customer
+                }
+
+                class JpaShowProposalRepository {
+                    + findShowByCustomer(String) : Iterable<ShowProposal>
+                }
+
+                class JpaRepositoryFactory {
+                    + showProposals() : ShowProposalRepository
+                    + customers() : CustomerRepository
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryCustomerRepository {
+                    + findByUser(String) : Customer
+                }
+
+                class InMemoryShowProposalRepository {
+                    + findShowByCustomer(String) : Iterable<ShowProposal>
+                }
+
+                class InMemoryRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                    + customers() : CustomerRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + showProposals() : ShowProposalRepository
+            + customers() : CustomerRepository
+        }
+    }
+
+    ShowInfoUI .> ShowInfoController
+
+    ShowInfoController ..> AuthzRegistry
+
+    ShowInfoController --> "1" AuthorizationService : authz
+
+    ShowInfoController ..> PersistenceContext
+    ShowInfoController ..> RepositoryFactory
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    RepositoryFactory <|.. InMemoryRepositoryFactory
+    RepositoryFactory <|.. JpaRepositoryFactory
+
+    JpaRepositoryFactory ..> JpaShowProposalRepository
+    JpaRepositoryFactory ..> JpaCustomerRepository
+
+    InMemoryRepositoryFactory ..> InMemoryShowProposalRepository
+    InMemoryRepositoryFactory ..> InMemoryCustomerRepository
+
+
+    ShowInfoController --> "1" CustomerManagementService : customerService
+    ShowInfoController --> "1" ShowProposalManagementService : showService
+
+    ShowProposalManagementService --> "1" ShowProposalRepository : proposalRepository
+
+    CustomerManagementService --> "1" CustomerRepository : customerRepository
+    ShowProposalRepository -[hidden]-> CustomerRepository
+
+    JpaCustomerRepository ..|> CustomerRepository
+    InMemoryCustomerRepository ..|> CustomerRepository
+
+    ShowProposalRepository <|. JpaShowProposalRepository
+    ShowProposalRepository <|. InMemoryShowProposalRepository
+
+    AuthorizationService -> "1" UserSession : theSession
+    ShowInfoController ..> UserSession
+
+@enduml

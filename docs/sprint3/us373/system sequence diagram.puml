@@ -1,0 +1,25 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Customer" as ACTOR
+participant "System" as UI
+
+activate ACTOR
+
+    ACTOR -> UI : Ask to get info of a show
+    activate UI
+
+        UI --> ACTOR : List shows of the customer
+    deactivate UI
+
+    ACTOR -> UI : Select show
+    activate UI
+
+        UI --> ACTOR : Display show info
+    deactivate UI
+
+@enduml

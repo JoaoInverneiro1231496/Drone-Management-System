@@ -1,0 +1,118 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Customer" as ACTOR
+participant "ShowInfoUI" as UI <<presentation>>
+participant "ShowInfoController" as CTRL <<application>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AUS <<service>>
+participant "UserSession" as US <<application>>
+
+participant "CustomerManagementService" as CMS <<service>>
+participant "ShowProposalManagementService" as SPMS <<service>>
+
+database "CustomerRepository" as CR <<repository>>
+database "ShowProposalRepository" as SPR <<repository>>
+
+activate ACTOR
+
+    ACTOR -> UI : Ask to get info of a show
+    activate UI
+
+        UI -> CTRL** : create
+        activate CTRL
+
+            CTRL -> AR : authorizationService()
+            activate AR
+
+                AR --> CTRL : authorizationService
+            deactivate AR
+
+            CTRL -> PC : repositories()
+            activate PC
+
+                PC -> RF** : create
+
+                PC --> CTRL :factory
+            deactivate PC
+
+            CTRL -> RF : showProposals()
+            activate RF
+
+                RF --> CTRL : showProposalRepository
+            deactivate RF
+
+            CTRL -> RF : customers()
+            activate RF
+
+                RF --> CTRL : customerRepository
+            deactivate RF
+
+            CTRL -> CMS** : create(CustomerBuilder, customerRepository)
+
+            CTRL -> SPMS** : create(ShowProposalBuilder, showProposalRepository)
+
+        deactivate CTRL
+
+        UI -> CTRL : getProposals()
+        activate CTRL
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(Customer)
+
+            CTRL -> AUS : session()
+            activate AUS
+
+                AUS --> CTRL : userSession
+            deactivate AUS
+
+            CTRL -> US : authenticatedUser()
+            activate US
+
+                US --> CTRL : systemUser
+            deactivate US
+
+            CTRL -> CMS : customerByUser(systemUser)
+            activate CMS
+
+                CMS -> CR : findByUser(email)
+                activate CR
+
+                    CR --> CMS : customer
+                deactivate CR
+
+                CMS -> CTRL : customer
+            deactivate CMS
+
+            CTRL -> SPMS : shows(customer)
+            activate SPMS
+
+                SPMS -> SPR : findShowByCustomer(vatNumber)
+                activate SPR
+
+                    SPR --> SPMS : shows
+                deactivate SPR
+
+                SPMS --> CTRL : shows
+            deactivate SPMS
+
+            CTRL --> UI : shows
+        deactivate CTRL
+
+        UI --> ACTOR : List shows of the customer
+    deactivate UI
+
+    ACTOR -> UI : Select show
+    activate UI
+
+        UI --> ACTOR : Display show info
+    deactivate UI
+
+@enduml

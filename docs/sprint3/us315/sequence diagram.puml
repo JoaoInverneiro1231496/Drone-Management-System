@@ -101,7 +101,7 @@ activate ACTOR
                 SPMS -> SPR : findByCustomer(vatNumber)
                 activate SPR
 
-                    SPR --> SPMS : shshowProposals
+                    SPR --> SPMS : showProposals
                 deactivate SPR
 
                 SPMS --> CTRL : showProposals
