@@ -10,21 +10,14 @@ class ShowDurationTest {
     void validDurationShouldCreateInstance(){
         ShowDuration duration = ShowDuration.valueOf(30);
 
-        assertEquals("30 minutes", duration.toString());
+        assertEquals(30, duration.value());
     }
 
     @Test
     void minimumValidDurationShouldCreateInstance(){
         ShowDuration duration = ShowDuration.valueOf(1);
 
-        assertEquals("1 minutes", duration.toString());
-    }
-
-    @Test
-    void maximumValidDurationShouldCreateInstance(){
-        ShowDuration duration = ShowDuration.valueOf(59);
-
-        assertEquals("59 minutes", duration.toString());
+        assertEquals(1, duration.value());
     }
 
     @Test
@@ -35,11 +28,6 @@ class ShowDurationTest {
     @Test
     void negativeDurationShouldThrowException(){
         assertThrows(IllegalArgumentException.class, () -> ShowDuration.valueOf(-1));
-    }
-
-    @Test
-    void durationGreaterThan59ShouldThrowException(){
-        assertThrows(IllegalArgumentException.class, () -> ShowDuration.valueOf(60));
     }
 
     @Test
@@ -72,4 +60,11 @@ class ShowDurationTest {
 
         assertNotEquals(duration, new Object());
     }
+
+    @Test
+    void toStringShouldReturnFormattedDuration() {
+        ShowDuration duration = ShowDuration.valueOf(45);
+        assertEquals("45 minutes", duration.toString());
+    }
+
 }

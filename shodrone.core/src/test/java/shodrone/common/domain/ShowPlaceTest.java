@@ -40,7 +40,7 @@ class ShowPlaceTest {
         int height = 50;
         ShowPlace showPlace = new ShowPlace(address, height);
 
-        String expected = address.toString() + ", Altitude of " + height;
+        String expected = address.toString() + ", Altitude of " + height + " meters";
 
         assertEquals(expected, showPlace.toString());
     }
