@@ -74,6 +74,12 @@ public class ShowProposal implements AggregateRoot<Long> {
     @JoinColumn(name = "request_id", nullable = false)
     private ShowRequest showRequest;
 
+    /**
+     * The link to the simulation video of the drone show.
+     */
+    @Embedded
+    private ShowProposalVideo video;
+
     // TODO: Add remaining columns here
 
     /**
@@ -177,6 +183,15 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Retrieves the simulation video of the show.
+     *
+     * @return the {@link ShowProposalVideo} instance
+     */
+    public ShowProposalVideo video() {
+        return this.video;
+    }
+
+    /**
      * Marks the proposal as being tested.
      *
      * @throws IllegalStateException if the proposal is not in the OPEN state
@@ -224,6 +239,21 @@ public class ShowProposal implements AggregateRoot<Long> {
     public void close() {
         if (status.isSent()) throw new IllegalStateException("Cannot close a sent proposal.");
         this.status = ShowProposalStatus.CLOSED;
+    }
+
+    /**
+     * Adds a simulation video link to the show proposal.
+     *
+     * @param video the {@code ShowProposalVideo} object representing the simulation video link
+     * @throws IllegalArgumentException if the video is {@code null},
+     *         if a video has already been added,
+     *         or if the proposal status is not {@code OPEN} or {@code TESTED}
+     */
+    public void addVideo(ShowProposalVideo video) {
+        Preconditions.nonNull(video, "Link to simulation video cannot be null");
+        Preconditions.ensure(this.video != null, "Link to simulation video already exists");
+        Preconditions.ensure(status.isOpen() || status.isTested(), "Only open or tested proposal can add a video");
+        this.video = video;
     }
 
     /**
