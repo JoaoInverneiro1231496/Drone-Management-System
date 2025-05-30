@@ -19,6 +19,7 @@ The client has requested the addition of a feature that allows a simulation vide
 **Acceptance Criteria:**
 
 - **US315.1** The simulation video link can only be added to show proposals with the status "Open" or "Tested".
+- **US315.2** The simulation video link can only be added once.
 
 **Dependencies/References:**
 
@@ -28,6 +29,7 @@ The client has requested the addition of a feature that allows a simulation vide
 ## 3. Analysis
 
 The team decided to locate show proposals by first selecting the customer, which will narrow down the list of proposals.
+It was also decided to only display the show proposals without a video link.
 
 ### Relevant Domain Model Excerpt
 

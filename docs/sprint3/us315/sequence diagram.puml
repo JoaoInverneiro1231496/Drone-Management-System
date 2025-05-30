@@ -95,10 +95,10 @@ activate ACTOR
 
             CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
 
-            CTRL -> SPMS : showProposals(customer)
+            CTRL -> SPMS : showProposalsWithoutVideo(customer)
             activate SPMS
 
-                SPMS -> SPR : findByCustomer(vatNumber)
+                SPMS -> SPR : findWithoutVideoByCustomer(vatNumber)
                 activate SPR
 
                     SPR --> SPMS : showProposals

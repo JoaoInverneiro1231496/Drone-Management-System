@@ -24,7 +24,7 @@
 
         class ShowProposalManagementService {
             + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
-            + showProposals(Customer) : Iterable<ShowProposal>
+            + showProposalsWithoutVideo(Customer) : Iterable<ShowProposal>
             + addVideo(ShowProposal, String) : ShowProposal
         }
 
@@ -52,7 +52,7 @@
 
             interface ShowProposalRepository {
                 + save(ShowProposal) : ShowProposal
-                + findByCustomer(String) : Iterable<ShowProposal>
+                + findWithoutVideoByCustomer(String) : Iterable<ShowProposal>
             }
         }
     }
@@ -69,7 +69,7 @@
 
                 class JpaShowProposalRepository {
                     + save(ShowProposal) : ShowProposal
-                    + findByCustomer(String) : Iterable<ShowProposal>
+                    + findWithoutVideoByCustomer(String) : Iterable<ShowProposal>
                 }
 
                 class JpaRepositoryFactory {
@@ -86,7 +86,7 @@
 
                 class InMemoryShowProposalRepository {
                     + save(ShowProposal) : ShowProposal
-                    + findByCustomer(String) : Iterable<ShowProposal>
+                    + findWithoutVideoByCustomer(String) : Iterable<ShowProposal>
                 }
 
                 class InMemoryRepositoryFactory{
