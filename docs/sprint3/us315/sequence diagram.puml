@@ -1,0 +1,156 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as ACTOR
+participant "AddVideoUI" as UI <<presentation>>
+participant "AddVideoController" as CTRL <<application>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AUS <<service>>
+
+participant "CustomerManagementService" as CMS <<service>>
+participant "ShowProposalManagementService" as SPMS <<service>>
+
+participant "showProposal\n:ShowProposal" as SP <<domain>>
+
+database "CustomerRepository" as CR <<repository>>
+database "ShowProposalRepository" as SPR <<repository>>
+
+activate ACTOR
+
+    ACTOR -> UI : Ask to add a video of the simulation\nto the show proposal
+    activate UI
+
+        UI -> CTRL** : create
+        activate CTRL
+
+            CTRL -> AR : authorizationService()
+            activate AR
+
+                AR --> CTRL : authorizationService
+            deactivate AR
+
+            CTRL -> PC : repositories()
+            activate PC
+
+                PC -> RF** : create
+
+                PC --> CTRL :factory
+            deactivate PC
+
+            CTRL -> RF : showProposals()
+            activate RF
+
+                RF --> CTRL : showProposalRepository
+            deactivate RF
+
+            CTRL -> RF : customers()
+            activate RF
+
+                RF --> CTRL : customerRepository
+            deactivate RF
+
+            CTRL -> CMS** : create(CustomerBuilder, customerRepository)
+
+            CTRL -> SPMS** : create(ShowProposalBuilder, showProposalRepository)
+
+        deactivate CTRL
+
+        UI -> CTRL : getAllCustomers()
+        activate CTRL
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+
+            CTRL -> CMS : allCustomers()
+            activate CMS
+
+                CMS -> CR : findAll()
+                activate CR
+
+                    CR --> CMS : customers
+                deactivate CR
+
+                CMS --> CTRL : customers
+            deactivate CMS
+
+            CTRL --> UI : customers
+        deactivate CTRL
+
+
+        UI --> ACTOR : Present a list of customers
+    deactivate UI
+
+    ACTOR -> UI : Select the customer
+    activate UI
+
+        UI -> CTRL : getProposals(customer)
+        activate CTRL
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+
+            CTRL -> SPMS : showProposalsWithoutVideo(customer)
+            activate SPMS
+
+                SPMS -> SPR : findWithoutVideoByCustomer(vatNumber)
+                activate SPR
+
+                    SPR --> SPMS : showProposals
+                deactivate SPR
+
+                SPMS --> CTRL : showProposals
+            deactivate SPMS
+
+            CTRL --> UI : showProposals
+        deactivate CTRL
+
+        UI --> ACTOR : List show proposals of the customer
+    deactivate UI
+
+    ACTOR -> UI : Select show proposal to add the video
+    activate UI
+
+        UI --> ACTOR : Ask for simulation video link
+    deactivate UI
+
+    ACTOR -> UI : Insert the video link
+    activate UI
+
+        UI --> ACTOR : Show all data and request confirmation
+    deactivate UI
+
+    ACTOR -> UI : Confirms data
+    activate UI
+
+        UI -> CTRL : addVideo(showProposal, video)
+        activate CTRL
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+
+            CTRL -> SPMS : addVideo(showProposal, video)
+            activate SPMS
+
+                SPMS -> SP : addVideo(video)
+
+                SPMS -> SPR : save(showProposal)
+                activate SPR
+
+                    SPR --> SPMS : showProposal
+                deactivate SPR
+
+                SPMS --> CTRL : showProposal
+            deactivate SPMS
+
+            CTRL --> UI : true/false
+        deactivate CTRL
+
+        UI --> ACTOR : Display operation success
+    deactivate UI
+
+@enduml

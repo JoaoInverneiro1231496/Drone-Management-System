@@ -19,6 +19,7 @@ The client has requested the addition of a feature that allows a simulation vide
 **Acceptance Criteria:**
 
 - **US315.1** The simulation video link can only be added to show proposals with the status "Open" or "Tested".
+- **US315.2** The simulation video link can only be added once.
 
 **Dependencies/References:**
 
@@ -27,6 +28,9 @@ The client has requested the addition of a feature that allows a simulation vide
 
 ## 3. Analysis
 
+The team decided to locate show proposals by first selecting the customer, which will narrow down the list of proposals.
+It was also decided to only display the show proposals without a video link.
+
 ### Relevant Domain Model Excerpt
 
 ![Domain Model Excerpt](domain%20model%20excerpt.svg)
@@ -34,15 +38,25 @@ The client has requested the addition of a feature that allows a simulation vide
 ### System Sequence Diagram
 
 ![System Sequence Diagram](system%20sequence%20diagram.svg)
-## 4. Design
 
-*In this sections, the team should present the solution design that was adopted to solve the requirement. This should include, at least, a diagram of the realization of the functionality (e.g., sequence diagram), a class diagram (presenting the classes that support the functionality), the identification and rational behind the applied design patterns and the specification of the main tests used to validade the functionality.*
+## 4. Design
 
 ### 4.1. Realization
 
-![a class diagram](class-diagram-01.svg "A Class Diagram")
+![Sequence Diagram](sequence%20diagram.svg)
+
+### 4.2. Class Diagram
+
+![Class Diagram](class%20diagram.svg)
 
 ### 4.3. Applied Patterns
+
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
 
 ### 4.4. Acceptance Tests
 

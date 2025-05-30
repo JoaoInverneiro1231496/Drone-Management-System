@@ -1,5 +1,4 @@
-// Generated from F:/Ambiente Trabalho/LAPR4/Projeto/sem4pi-2024-2025-sem4pi_2024_2025_g37/antlr4/ProposalTemplate.g4 by ANTLR 4.13.2
-package shodrone.templateManagement.antrl;
+// Generated from F:\Ambiente Trabalho\LAPR4\Projeto\sem4pi-2024-2025-sem4pi_2024_2025_g37\shodrone.app.backoffice.console\src\main\resources\plugin\proposalTemplatePlugin\ProposalTemplate.g4 by ANTLR 4.13.0
 import org.antlr.v4.runtime.tree.AbstractParseTreeVisitor;
 
 /**
@@ -54,27 +53,6 @@ public class ProposalTemplateBaseVisitor<T> extends AbstractParseTreeVisitor<T> 
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
 	@Override public T visitCompanyInfo(ProposalTemplateParser.CompanyInfoContext ctx) { return visitChildren(ctx); }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation returns the result of calling
-	 * {@link #visitChildren} on {@code ctx}.</p>
-	 */
-	@Override public T visitCompanyName(ProposalTemplateParser.CompanyNameContext ctx) { return visitChildren(ctx); }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation returns the result of calling
-	 * {@link #visitChildren} on {@code ctx}.</p>
-	 */
-	@Override public T visitCompanyAddress(ProposalTemplateParser.CompanyAddressContext ctx) { return visitChildren(ctx); }
-	/**
-	 * {@inheritDoc}
-	 *
-	 * <p>The default implementation returns the result of calling
-	 * {@link #visitChildren} on {@code ctx}.</p>
-	 */
-	@Override public T visitCompanyCode(ProposalTemplateParser.CompanyCodeContext ctx) { return visitChildren(ctx); }
 	/**
 	 * {@inheritDoc}
 	 *

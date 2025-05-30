@@ -1,4 +1,6 @@
-grammar ProposalTemplate;
+//Not used in the system
+
+grammar Proposal;
 
 template: header body attachment EOF;
 
@@ -75,3 +77,68 @@ TIME: ([0-1][0-9]|'2'[0-3]) ':' ([0-5][0-9]);
 
 WS: [ \t]+ -> skip;
 NEWLINE: '\r'? '\n';
+
+
+
+grammar Proposal;
+
+template: header body attachment EOF;
+
+header: greetings NEWLINE companyInfo NEWLINE+ introHeader NEWLINE proposal NEWLINE+;
+body: introBody NEWLINE+ ensurance NEWLINE+ ending NEWLINE+ managerName NEWLINE+ pageBreak NEWLINE+;
+attachment: introAttachment NEWLINE+ lists;
+
+// Header structure
+greetings: GREETINGS;
+
+companyInfo: CUSTOMER_REPRESENTATIVE_NAME?
+                NEWLINE?
+             COMPANY_NAME
+                NEWLINE
+             ADDRESS
+                NEWLINE
+             VAT_NUMBER;
+
+introHeader: REFERENCE PROPOSAL_NUMBER_DATE;
+
+proposal: SHOW_PROPOSAL;
+
+introBody: COMPANY_NAME? INTRO
+            NEWLINE
+           BODY LINK VIDEO_TEXT;
+
+ensurance: ENSURE INSURANCE_AMOUNT SHOW_DETAILS;
+
+ending: ENDING
+            NEWLINE+
+        DISPOSAL?
+            NEWLINE+
+        REGARDS;
+
+managerName: CRM_MANAGER_NAME
+                NEWLINE
+             CRM_MANAGER;
+
+pageBreak: PAGE_BREAK;
+
+introAttachment: ATTACHMENT SHOW_PROPOSAL_NUMBER
+                     NEWLINE+
+                 LOCATION GPS_COORDINATES
+                     NEWLINE
+                 DATE EVENT_DATE
+                     NEWLINE
+                 TIME EVENT_TIME
+                     NEWLINE
+                 DURATION DURATION_VALUE TIME_UNIT;
+
+lists: DRONE_LIST
+         NEWLINE
+       DRONE_MODEL DASH DRONE_QUANTITY UNIT
+         NEWLINE
+       ELLIPSIS
+         NEWLINE+
+       FIGURE_LIST
+         NEWLINE
+       FIGURE_POSITION DASH FIGURE_NAME
+         NEWLINE
+       ELLIPSIS;

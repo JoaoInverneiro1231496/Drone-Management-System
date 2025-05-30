@@ -1,5 +1,4 @@
-// Generated from F:/Ambiente Trabalho/LAPR4/Projeto/sem4pi-2024-2025-sem4pi_2024_2025_g37/antlr4/ProposalTemplate.g4 by ANTLR 4.13.2
-package shodrone.templateManagement.antrl;
+// Generated from F:\Ambiente Trabalho\LAPR4\Projeto\sem4pi-2024-2025-sem4pi_2024_2025_g37\shodrone.app.backoffice.console\src\main\resources\plugin\proposalTemplatePlugin\ProposalTemplate.g4 by ANTLR 4.13.0
 import org.antlr.v4.runtime.tree.ParseTreeListener;
 
 /**
@@ -67,36 +66,6 @@ public interface ProposalTemplateListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void exitCompanyInfo(ProposalTemplateParser.CompanyInfoContext ctx);
-	/**
-	 * Enter a parse tree produced by {@link ProposalTemplateParser#companyName}.
-	 * @param ctx the parse tree
-	 */
-	void enterCompanyName(ProposalTemplateParser.CompanyNameContext ctx);
-	/**
-	 * Exit a parse tree produced by {@link ProposalTemplateParser#companyName}.
-	 * @param ctx the parse tree
-	 */
-	void exitCompanyName(ProposalTemplateParser.CompanyNameContext ctx);
-	/**
-	 * Enter a parse tree produced by {@link ProposalTemplateParser#companyAddress}.
-	 * @param ctx the parse tree
-	 */
-	void enterCompanyAddress(ProposalTemplateParser.CompanyAddressContext ctx);
-	/**
-	 * Exit a parse tree produced by {@link ProposalTemplateParser#companyAddress}.
-	 * @param ctx the parse tree
-	 */
-	void exitCompanyAddress(ProposalTemplateParser.CompanyAddressContext ctx);
-	/**
-	 * Enter a parse tree produced by {@link ProposalTemplateParser#companyCode}.
-	 * @param ctx the parse tree
-	 */
-	void enterCompanyCode(ProposalTemplateParser.CompanyCodeContext ctx);
-	/**
-	 * Exit a parse tree produced by {@link ProposalTemplateParser#companyCode}.
-	 * @param ctx the parse tree
-	 */
-	void exitCompanyCode(ProposalTemplateParser.CompanyCodeContext ctx);
 	/**
 	 * Enter a parse tree produced by {@link ProposalTemplateParser#introHeader}.
 	 * @param ctx the parse tree

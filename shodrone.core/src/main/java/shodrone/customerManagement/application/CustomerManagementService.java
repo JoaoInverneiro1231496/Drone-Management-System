@@ -12,17 +12,17 @@ import shodrone.userManagement.domain.ShodroneUser;
  * This service uses a {@link CustomerBuilder} to construct customers and persists them using
  * the provided {@link CustomerRepository}.
  */
-public class CustomerManagerService {
+public class CustomerManagementService {
     private final CustomerBuilder customerBuilder;
     private final CustomerRepository customerRepository;
 
     /**
-     * Constructs a new {@code CustomerManagerService}.
+     * Constructs a new {@code CustomerManagementService}.
      *
      * @param customerBuilder    the builder used to assemble customer data
      * @param customerRepository the repository used to persist customers
      */
-    public CustomerManagerService(CustomerBuilder customerBuilder, CustomerRepository customerRepository) {
+    public CustomerManagementService(CustomerBuilder customerBuilder, CustomerRepository customerRepository) {
         this.customerBuilder = customerBuilder;
         this.customerRepository = customerRepository;
     }

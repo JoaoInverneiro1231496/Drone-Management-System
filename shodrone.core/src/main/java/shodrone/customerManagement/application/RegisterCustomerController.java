@@ -20,12 +20,12 @@ import java.util.Set;
  * Controller responsible for handling customer registration and representative creation.
  * <p>
  * It enforces role-based authorization and delegates user creation to {@link ShodroneUserService}
- * and customer construction/persistence to {@link CustomerManagerService}.
+ * and customer construction/persistence to {@link CustomerManagementService}.
  */
 public class RegisterCustomerController {
     private final AuthorizationService authz;
     private final ShodroneUserService shodroneUserSvc;
-    private final CustomerManagerService customerSvc;
+    private final CustomerManagementService customerSvc;
 
     /**
      * Constructs a new {@code RegisterCustomerController}, initializing required services.
@@ -36,7 +36,7 @@ public class RegisterCustomerController {
         CustomerRepository customerRepository = PersistenceContext.repositories().customers();
         this.authz = AuthzRegistry.authorizationService();
         this.shodroneUserSvc = new ShodroneUserService(userSvc, userRepository);
-        this.customerSvc = new CustomerManagerService(new CustomerBuilder(), customerRepository);
+        this.customerSvc = new CustomerManagementService(new CustomerBuilder(), customerRepository);
     }
 
     /**

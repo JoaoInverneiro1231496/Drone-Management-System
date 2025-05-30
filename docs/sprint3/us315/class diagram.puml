@@ -1,0 +1,150 @@
+@startuml
+
+    package presentation
+    {
+        class AddVideoUI{}
+    }
+
+    package application
+    {
+        class AddVideoController{
+            + AddVideoController()
+            + getAllCustomers() : Iterable<Customer>
+            + getProposals(Customer) : Iterable<ShowProposal>
+            + addVideo(ShowProposal, String) : boolean
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class ShowProposalManagementService {
+            + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
+            + showProposalsWithoutVideo(Customer) : Iterable<ShowProposal>
+            + addVideo(ShowProposal, String) : ShowProposal
+        }
+
+        class CustomerManagementService {
+            + CustomerManagementService(CustomerBuilder, CustomerRepository)
+            + allCustomers() : Iterable<Customer>
+        }
+    }
+
+    package domain
+    {
+        package model
+        {
+            class ShowProposal {
+                - video : ShowProposalVideo
+
+                + addVideo(ShowProposalVideo) : void
+            }
+        }
+
+        package repositories {
+            interface CustomerRepository {
+                + findAll() : Iterable<Customer>
+            }
+
+            interface ShowProposalRepository {
+                + save(ShowProposal) : ShowProposal
+                + findWithoutVideoByCustomer(String) : Iterable<ShowProposal>
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaCustomerRepository {
+                    + findAll() : Iterable<Customer>
+                }
+
+                class JpaShowProposalRepository {
+                    + save(ShowProposal) : ShowProposal
+                    + findWithoutVideoByCustomer(String) : Iterable<ShowProposal>
+                }
+
+                class JpaRepositoryFactory {
+                    + showProposals() : ShowProposalRepository
+                    + customers() : CustomerRepository
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryCustomerRepository {
+                    + findAll() : Iterable<Customer>
+                }
+
+                class InMemoryShowProposalRepository {
+                    + save(ShowProposal) : ShowProposal
+                    + findWithoutVideoByCustomer(String) : Iterable<ShowProposal>
+                }
+
+                class InMemoryRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                    + customers() : CustomerRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + showProposals() : ShowProposalRepository
+            + customers() : CustomerRepository
+        }
+    }
+
+    AddVideoUI .> AddVideoController
+
+    AddVideoController ..> AuthzRegistry
+
+    AddVideoController --> "1" AuthorizationService : authz
+
+    AddVideoController ..> PersistenceContext
+    AddVideoController ..> RepositoryFactory
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    RepositoryFactory <|.. InMemoryRepositoryFactory
+    RepositoryFactory <|.. JpaRepositoryFactory
+
+    JpaRepositoryFactory ..> JpaShowProposalRepository
+    JpaRepositoryFactory ..> JpaCustomerRepository
+
+    InMemoryRepositoryFactory ..> InMemoryShowProposalRepository
+    InMemoryRepositoryFactory ..> InMemoryCustomerRepository
+
+
+
+    AddVideoController ---> "1" CustomerManagementService : customerService
+    AddVideoController ---> "1" ShowProposalManagementService : showService
+
+    ShowProposalManagementService ..> ShowProposal
+    ShowProposalManagementService --> "1" ShowProposalRepository : proposalRepository
+
+    CustomerManagementService --> "1" CustomerRepository : customerRepository
+    ShowProposalRepository -[hidden]-> CustomerRepository
+
+    ShowProposal -[hidden]> ShowProposalRepository
+
+    JpaCustomerRepository ..|> CustomerRepository
+    InMemoryCustomerRepository ..|> CustomerRepository
+
+    ShowProposalRepository <|. JpaShowProposalRepository
+    ShowProposalRepository <|. InMemoryShowProposalRepository
+
+@enduml

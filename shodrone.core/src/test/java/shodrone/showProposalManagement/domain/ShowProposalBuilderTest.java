@@ -1,0 +1,233 @@
+package shodrone.showProposalManagement.domain;
+
+import eapli.framework.infrastructure.authz.domain.model.NilPasswordPolicy;
+import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
+import eapli.framework.infrastructure.authz.domain.model.SystemUserBuilder;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import shodrone.common.domain.Address;
+import shodrone.common.domain.ShowDroneQtd;
+import shodrone.common.domain.ShowDuration;
+import shodrone.common.domain.ShowPlace;
+import shodrone.customerManagement.domain.Customer;
+import shodrone.customerManagement.domain.CustomerMembership;
+import shodrone.customerManagement.domain.CustomerName;
+import shodrone.customerManagement.domain.VATNumber;
+import shodrone.showRequestManagement.domain.ShowDate;
+import shodrone.showRequestManagement.domain.ShowRequest;
+import shodrone.showRequestManagement.domain.ShowRequestBuilder;
+import shodrone.showRequestManagement.domain.ShowRequestDescriptionFile;
+import shodrone.templateManagement.domain.ShowProposalTemplate;
+import shodrone.templateManagement.domain.TemplateFactory;
+import shodrone.userManagement.domain.ShodroneRoles;
+import shodrone.userManagement.domain.ShodroneUser;
+import shodrone.userManagement.domain.ShodroneUserFactory;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ShowProposalBuilderTest {
+    private ShowRequest request;
+    private String address;
+    private int height;
+    private int duration;
+    private String date;
+    private String time;
+    private int droneQtd;
+    private ShowProposalTemplate template;
+
+    @BeforeEach
+    void setup() {
+        address = "123 Drone Street";
+        height = 15;
+        duration = 10;
+        date = "10/10/2030";
+        time = "10:10";
+        droneQtd = 10;
+
+        Customer customer = new Customer(CustomerName.valueOf("Test"),
+                Address.valueOf("Address"),
+                VATNumber.valueOf("PT123456789"),
+                CustomerMembership.REGULAR
+        );
+
+        final SystemUserBuilder userBuilder = new SystemUserBuilder(new NilPasswordPolicy(), new PlainTextEncoder());
+        final SystemUser systemUser = userBuilder.withEmailAsUsername("email@example.com").withName("FirstName", "LastName")
+                .withPassword("Password1").withRoles(ShodroneRoles.CUSTOMER).build();
+        final ShodroneUser user = ShodroneUserFactory.makeUser(systemUser, "+351912345678");
+
+        request = new ShowRequestBuilder().withCustomer(customer).withPlace(address, height).withDuration(duration)
+                .withDate(date, time).withDroneQtd(droneQtd).withDescriptionFile(ShowRequestDescriptionFile.valueOf("description.txt"))
+                .withCustomerMembership(CustomerMembership.REGULAR).withShodroneUser(user).build();
+
+        template = TemplateFactory.makeTemplate("Template name", "template.txt");
+    }
+
+    private ShowProposalBuilder validBuilder() {
+        return new ShowProposalBuilder()
+                .withShowRequest(request)
+                .withPlace(address, height)
+                .withDuration(duration)
+                .withDate(date, time)
+                .withDroneQtd(droneQtd)
+                .withTemplate(template);
+    }
+
+    @Test
+    void buildProposalWithCorrectRequest() {
+        ShowProposal proposal = validBuilder().build();
+        assertEquals(request, proposal.showRequest());
+    }
+
+    @Test
+    void buildProposalWithCorrectPlace() {
+        ShowProposal proposal = validBuilder().build();
+        assertEquals(ShowPlace.valueOf(Address.valueOf(address), height), proposal.place());
+    }
+
+    @Test
+    void buildProposalWithCorrectDuration() {
+        ShowProposal proposal = validBuilder().build();
+        assertEquals(ShowDuration.valueOf(duration), proposal.duration());
+    }
+
+    @Test
+    void buildProposalWithCorrectDate() {
+        ShowProposal proposal = validBuilder().build();
+        assertEquals(ShowDate.valueOf(date, time), proposal.date());
+    }
+
+    @Test
+    void buildProposalWithCorrectDroneQtd() {
+        ShowProposal proposal = validBuilder().build();
+        assertEquals(ShowDroneQtd.valueOf(droneQtd), proposal.droneQtd());
+    }
+
+    @Test
+    void buildProposalWithCorrectTemplate() {
+        ShowProposal proposal = validBuilder().build();
+        assertEquals(template, proposal.template());
+    }
+
+    @Test
+    void withPlaceObject() {
+        ShowPlace place = ShowPlace.valueOf(Address.valueOf(address), height);
+
+        ShowProposal proposal = new ShowProposalBuilder()
+                .withShowRequest(request)
+                .withPlace(place)
+                .withDuration(duration)
+                .withDate(date, time)
+                .withDroneQtd(droneQtd)
+                .withTemplate(template)
+                .build();
+
+        assertEquals(place, proposal.place());
+    }
+
+    @Test
+    void withPlaceObjectNullShouldThrow() {
+        ShowProposalBuilder builder = new ShowProposalBuilder();
+        assertThrows(IllegalArgumentException.class, () -> builder.withPlace((ShowPlace) null));
+    }
+
+    @Test
+    void withAddressObject() {
+        Address addressObj = Address.valueOf(address);
+
+        ShowProposal proposal = new ShowProposalBuilder()
+                .withShowRequest(request)
+                .withPlace(addressObj, height)
+                .withDuration(duration)
+                .withDate(date, time)
+                .withDroneQtd(droneQtd)
+                .withTemplate(template)
+                .build();
+
+        assertEquals(ShowPlace.valueOf(addressObj, height), proposal.place());
+    }
+
+    @Test
+    void withAddressObjectNullShouldThrow() {
+        ShowProposalBuilder builder = new ShowProposalBuilder();
+        assertThrows(IllegalArgumentException.class, () -> builder.withPlace((Address) null, height));
+    }
+
+    @Test
+    void withDurationObject() {
+        ShowDuration durationObj = ShowDuration.valueOf(duration);
+
+        ShowProposal proposal = new ShowProposalBuilder()
+                .withShowRequest(request)
+                .withPlace(address, height)
+                .withDuration(durationObj)
+                .withDate(date, time)
+                .withDroneQtd(droneQtd)
+                .withTemplate(template)
+                .build();
+
+        assertEquals(durationObj, proposal.duration());
+    }
+
+    @Test
+    void withDurationObjectNullShouldThrow() {
+        ShowProposalBuilder builder = new ShowProposalBuilder();
+        assertThrows(IllegalArgumentException.class, () -> builder.withDuration((ShowDuration) null));
+    }
+
+    @Test
+    void withDateObject() {
+        ShowDate dateObj = ShowDate.valueOf(date, time);
+
+        ShowProposal proposal = new ShowProposalBuilder()
+                .withShowRequest(request)
+                .withPlace(address, height)
+                .withDuration(duration)
+                .withDate(dateObj)
+                .withDroneQtd(droneQtd)
+                .withTemplate(template)
+                .build();
+
+        assertEquals(dateObj, proposal.date());
+    }
+
+    @Test
+    void withDateObjectNullShouldThrow() {
+        ShowProposalBuilder builder = new ShowProposalBuilder();
+        assertThrows(IllegalArgumentException.class, () -> builder.withDate((ShowDate) null));
+    }
+
+    @Test
+    void withDroneQtdObject() {
+        ShowDroneQtd droneQtdObj = ShowDroneQtd.valueOf(droneQtd);
+
+        ShowProposal proposal = new ShowProposalBuilder()
+                .withShowRequest(request)
+                .withPlace(address, height)
+                .withDuration(duration)
+                .withDate(date, time)
+                .withDroneQtd(droneQtdObj)
+                .withTemplate(template)
+                .build();
+
+        assertEquals(droneQtdObj, proposal.droneQtd());
+    }
+
+    @Test
+    void withDroneQtdObjectNullShouldThrow() {
+        ShowProposalBuilder builder = new ShowProposalBuilder();
+        assertThrows(IllegalArgumentException.class, () -> builder.withDroneQtd((ShowDroneQtd) null));
+    }
+
+    @Test
+    void withTemplateObjectNullShouldThrow() {
+        ShowProposalBuilder builder = new ShowProposalBuilder();
+        assertThrows(IllegalArgumentException.class, () -> builder.withTemplate((ShowProposalTemplate) null));
+    }
+
+    @Test
+    void withRequestObjectNullShouldThrow() {
+        ShowProposalBuilder builder = new ShowProposalBuilder();
+        assertThrows(IllegalArgumentException.class, () -> builder.withShowRequest((ShowRequest) null));
+    }
+}

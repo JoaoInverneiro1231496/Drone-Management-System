@@ -2,7 +2,7 @@ package shodrone.showRequestManagement.application;
 
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import shodrone.customerManagement.application.CustomerManagerService;
+import shodrone.customerManagement.application.CustomerManagementService;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerBuilder;
 import shodrone.customerManagement.repositories.CustomerRepository;
@@ -25,7 +25,7 @@ import shodrone.userManagement.domain.ShodroneRoles;
 public class ListShowRequestController {
     private final AuthorizationService authz;
     private final FilterShowRequestService filterShowRequestService;
-    private final CustomerManagerService customerManagerService;
+    private final CustomerManagementService customerManagementService;
 
     /**
      * Constructs a new {@code ListShowRequestController}, initializing required services
@@ -37,7 +37,7 @@ public class ListShowRequestController {
 
         this.authz = AuthzRegistry.authorizationService();
         this.filterShowRequestService = new FilterShowRequestService(showRequestRepository);
-        this.customerManagerService = new CustomerManagerService(new CustomerBuilder(),customerRepository);
+        this.customerManagementService = new CustomerManagementService(new CustomerBuilder(),customerRepository);
     }
 
     /**
@@ -46,7 +46,7 @@ public class ListShowRequestController {
      * @return an iterable collection of {@link Customer} entities
      */
     public Iterable<Customer> getAllCustomers() {
-        return customerManagerService.allCustomers();
+        return customerManagementService.allCustomers();
     }
 
     /**
