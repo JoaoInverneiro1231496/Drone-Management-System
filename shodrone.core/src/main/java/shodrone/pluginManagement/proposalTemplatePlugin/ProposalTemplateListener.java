@@ -1,5 +1,4 @@
-// Generated from F:/Ambiente Trabalho/LAPR4/Projeto/sem4pi-2024-2025-sem4pi_2024_2025_g37/antlr4/ProposalTemplate.g4 by ANTLR 4.13.2
-package shodrone.templateManagement.antrl;
+// Generated from F:\Ambiente Trabalho\LAPR4\Projeto\sem4pi-2024-2025-sem4pi_2024_2025_g37\shodrone.app.backoffice.console\src\main\resources\plugin\proposalTemplatePlugin\ProposalTemplate.g4 by ANTLR 4.13.0
 import org.antlr.v4.runtime.tree.ParseTreeListener;
 
 /**
