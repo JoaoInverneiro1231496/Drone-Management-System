@@ -21,7 +21,7 @@ public class ShowProposalVideo implements ValueObject {
     /**
      * Regular expression to validate a basic URL or domain-based video link.
      */
-    private static final Pattern VALID_LINK_REGEX = Pattern.compile("^[\\w.-]+(?:\\.[\\w.-]+)+(?:[/?][\\w\\-._~:?#@!$&'()*+,;=/]*)?$");
+    private static final Pattern VALID_LINK_REGEX = Pattern.compile("^(https?://)?[\\w.-]+(?:\\.[\\w.-]+)+(?:[/?][\\w\\-._~:?#@!$&'()*+,;=/]*)?$");
 
     @Column
     private String link;

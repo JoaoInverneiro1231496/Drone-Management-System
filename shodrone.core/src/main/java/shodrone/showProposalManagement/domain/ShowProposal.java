@@ -251,7 +251,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     public void addVideo(ShowProposalVideo video) {
         Preconditions.nonNull(video, "Link to simulation video cannot be null");
-        Preconditions.ensure(this.video != null, "Link to simulation video already exists");
+        Preconditions.ensure(this.video == null, "Link to simulation video already exists");
         Preconditions.ensure(status.isOpen() || status.isTested(), "Only open or tested proposal can add a video");
         this.video = video;
     }

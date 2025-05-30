@@ -31,6 +31,7 @@ class ShowProposalTest {
     private ShowDroneQtd droneQtd;
     private ShowProposalTemplate template;
     private Customer customer;
+    private ShowProposalVideo video;
 
     @BeforeEach
     void setup() {
@@ -55,6 +56,7 @@ class ShowProposalTest {
                 .withCustomerMembership(CustomerMembership.REGULAR).withShodroneUser(user).build();
 
         template = TemplateFactory.makeTemplate("Template name", "template.txt");
+        video = ShowProposalVideo.valueOf("example.com/video");
     }
 
     private ShowProposal createOpenProposal() {
@@ -229,4 +231,32 @@ class ShowProposalTest {
         ShowProposal proposal = createOpenProposal();
         assertNull(proposal.identity());
     }
+
+    @Test
+    void addVideoShouldSetVideoWhenValid() {
+        ShowProposal proposal = createOpenProposal();
+        proposal.addVideo(video);
+        assertEquals(video, proposal.video());
+    }
+
+    @Test
+    void addVideoShouldThrowIfVideoIsNull() {
+        ShowProposal proposal = createOpenProposal();
+        assertThrows(IllegalArgumentException.class, () -> proposal.addVideo(null));
+    }
+
+    @Test
+    void addVideoShouldThrowIfVideoAlreadyExists() {
+        ShowProposal proposal = createOpenProposal();
+        proposal.addVideo(video);
+        assertThrows(IllegalArgumentException.class, () -> proposal.addVideo(video));
+    }
+
+    @Test
+    void addVideoShouldThrowIfStatusNotOpenOrTested() {
+        ShowProposal proposal = createOpenProposal();
+        proposal.close();
+        assertThrows(IllegalArgumentException.class, () -> proposal.addVideo(video));
+    }
+
 }
