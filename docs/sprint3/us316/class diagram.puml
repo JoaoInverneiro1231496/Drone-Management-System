@@ -1,0 +1,121 @@
+@startuml
+
+    package presentation
+    {
+        class SendShowProposalUI{}
+    }
+
+    package application
+    {
+        class SendShowProposalController{
+            + getTestedShowProposal(): Iterable<ShowProposal>
+            + send(ShowProposal): boolean
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class ShowProposalManagementService {
+            + getTestedShowProposal(): Iterable<ShowProposal>
+            + send(ShowProposal): boolean
+        }
+
+
+    }
+
+    package domain
+    {
+        package model
+        {
+            class ShowProposal {
+                - showRequest : ShowRequest
+                - place : ShowPlace
+                - duration : ShowDuration
+                - date : ShowDate
+                - droneQtd : ShowDroneQtd
+                - template : ShowProposalTemplate
+
+                + send(): void
+            }
+        }
+
+        package repositories {
+
+            interface ShowProposalRepository {
+                + getTestedShowProposal(): Iterable<ShowProposal>
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+
+                class JpaShowProposalRepository {
+                    + getTestedShowProposal(): Iterable<ShowProposal>
+                }
+
+                class JpaRepositoryFactory {
+                    + showProposals() : ShowProposalRepository
+                }
+            }
+
+            package inmemory
+            {
+
+                class InMemoryShowProposalRepository {
+                    + getTestedShowProposal(): Iterable<ShowProposal>
+                }
+
+                class InMemoryRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + showProposals() : ShowProposalRepository
+        }
+    }
+
+    SendShowProposalUI ..> SendShowProposalController
+
+    SendShowProposalController ..> AuthzRegistry
+
+    SendShowProposalController --> "1" AuthorizationService : authz
+
+    SendShowProposalController ..> PersistenceContext
+    SendShowProposalController ..> RepositoryFactory
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    RepositoryFactory <|.. InMemoryRepositoryFactory
+    RepositoryFactory <|.. JpaRepositoryFactory
+
+    JpaRepositoryFactory ..> JpaShowProposalRepository
+
+    InMemoryRepositoryFactory ..> InMemoryShowProposalRepository
+
+    SendShowProposalController --> "1" ShowProposalManagementService : showService
+
+    ShowProposalManagementService --> "1" ShowProposalRepository : proposalRepository
+
+    ShowProposalRepository <|. JpaShowProposalRepository
+    ShowProposalRepository <|. InMemoryShowProposalRepository
+
+    ShowProposalRepository -> ShowProposal
+@enduml

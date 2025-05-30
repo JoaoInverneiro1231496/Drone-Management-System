@@ -1,0 +1,107 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM \nCollaborator" as CRMCol
+participant "SendShowProposalUI" as UI <<presentation>>
+participant "SendShowProposalController" as CTRL <<application>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AS <<service>>
+
+participant "ShowProposalService" as SPS <<service>>
+
+database ShowProposalRepository as SPR <<repository>>
+
+participant ShowProposal as SP <<domain>>
+
+activate CRMCol
+
+    CRMCol -> UI: Ask to list the show proposals registered\nin the system
+    activate UI
+
+    UI -> CTRL** : create
+    activate CTRL
+
+        CTRL -> AR : authorizationService()
+        activate AR
+
+            AR --> CTRL : authorizationService
+        deactivate AR
+
+        CTRL -> PC : repositories()
+        activate PC
+
+            PC -> RF** : create
+
+            PC --> CTRL :factory
+        deactivate PC
+
+        CTRL -> RF : showProposals()
+        activate RF
+
+            RF --> CTRL : showProposalRepository
+        deactivate RF
+        deactivate CTRL
+
+
+     UI -> CTRL : getShowProposalList()
+        activate CTRL
+
+        CTRL -> AS: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+
+        CTRL -> SPS: getTestedShowProposalList()
+        activate SPS
+
+        SPS -> SPR: getTestedShowProposalList()
+        activate SPR
+
+        SPR --> SPS: testedShowProposalList
+        deactivate SPR
+
+        SPS --> CTRL: testedShowProposalList
+        deactivate SPS
+
+        CTRL --> UI: testedShowProposalList
+        deactivate CTRL
+
+        UI --> CRMCol: Shows a list of Proposals (with TESTED status)
+    deactivate UI
+
+    CRMCol -> UI: Selects a Show Proposal to send to the\ncustomer (representative)
+    activate UI
+
+    UI-> UI: keep selectedShowProposal
+
+        UI --> CRMCol: Shows the selected Show Proposal\ninformation and asks for confirmation
+    deactivate UI
+
+
+    CRMCol -> UI: Confirms the chosen Show Proposal to send
+    activate UI
+
+    UI -> CTRL: send(selectedShowProposal)
+    activate CTRL
+
+    CTRL -> SPS: send(selectedShowProposal)
+    activate SPS
+
+    SPS -> SP: send()
+
+    SPS --> CTRL: true
+    deactivate SPS
+
+    CTRL --> UI: true
+    deactivate CTRL
+
+        UI --> CRMCol: Shows success message
+    deactivate UI
+
+deactivate CRMCol
+@enduml
