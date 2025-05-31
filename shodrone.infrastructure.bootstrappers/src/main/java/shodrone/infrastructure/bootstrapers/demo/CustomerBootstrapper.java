@@ -18,7 +18,23 @@ public class CustomerBootstrapper implements Action {
                 "PT54830354393672", CustomerMembership.REGULAR
                 );
 
-        // Add more customers in the future if needed
+        register("Emma", "Stone", "emmastone@greenkitchen.org",
+                "Green123", "+351912345678",
+                "Manager", "Green Kitchen", "Rua Verde 10, 1000-001 Lisboa",
+                "PT50987654321098", CustomerMembership.VIP
+        );
+
+        register("Liam", "Nguyen", "liamn@freshroots.com",
+                "Root4Life!", "+351933221199",
+                "Head of Procurement", "Fresh Roots", "Avenida Central 55, 1200-500 Porto",
+                "PT50765432109876", CustomerMembership.REGULAR
+        );
+
+        register("Carlos", "Silva", "carlossilva@nutriplus.com",
+                "Nutriplus2025", "+351965432198",
+                "Operations Lead", "NutriPlus", "Travessa Boa Esperança 18, 1400-444 Lisboa",
+                "PT50223344556677", CustomerMembership.REGULAR
+        );
 
         return true;
     }
