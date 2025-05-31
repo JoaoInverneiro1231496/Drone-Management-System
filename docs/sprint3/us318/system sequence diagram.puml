@@ -1,0 +1,34 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM \nManager" as CRMMan
+participant ":System" as SYS
+
+activate CRMMan
+
+    CRMMan -> SYS: Requests to register a proposal template \nin the system
+    activate SYS
+
+        SYS --> CRMMan: Asks for the name and the template file
+    deactivate SYS
+
+    CRMMan -> SYS: Provides the requested data
+    activate SYS
+
+        SYS --> CRMMan: Displays the provided information for \nconfirmation
+    deactivate SYS
+
+    CRMMan -> SYS: Confirms the data
+    activate SYS
+
+        SYS --> CRMMan: Show success message based \non the plugin validation
+    deactivate SYS
+
+deactivate CRMMan
+
+
+@enduml

@@ -2,6 +2,8 @@
 
 ## 1. Context
 
+*This User Story should be developed and completed in Sprint 3.*
+
 *The task aims to allow the CRM Collaborator to send a finalized show proposal to the customer, including all relevant details and a video preview, using a pre-defined template and system-supported format.*
 
 ## 2. Requirements
