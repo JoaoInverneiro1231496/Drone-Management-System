@@ -9,46 +9,37 @@ public enum ShowProposalStatus {
     /**
      * Show proposal is created and awaiting treatment.
      */
-    OPEN("Show proposal is open and to be treated"),
+    OPEN("Open"),
 
     /**
      * Show proposal has been sent to the customer.
      */
-    SENT("Show proposal is sent to the customer"),
+    SENT("Sent"),
 
     /**
      * Show proposal is undergoing internal testing or validation.
      */
-    TESTED("Show proposal is tested"),
+    TESTED("Tested"),
 
     /**
      * Show proposal has been accepted by the customer.
      */
-    ACCEPTED("Show proposal is accepted"),
+    ACCEPTED("Accepted"),
 
     /**
      * Show proposal has been rejected by the customer.
      */
-    DECLINED("Show proposal is declined"),
+    DECLINED("Declined"),
 
     /**
      * Show proposal is closed or cancelled and is no longer active.
      */
-    CLOSED("Show proposal is closed or cancelled");
+    CLOSED("Closed");
 
     private final String description;
 
     ShowProposalStatus(String description) {
         this.description = description;
-    }
-
-    /**
-     * Returns the human-readable description of the status.
-     *
-     * @return a description of the status
-     */
-    public String getDescription() {
-        return description;
     }
 
     /**
@@ -103,5 +94,19 @@ public enum ShowProposalStatus {
      */
     public boolean isDeclined() {
         return this == DECLINED;
+    }
+
+    /**
+     * Returns the human-readable description of the status.
+     *
+     * @return a description of the status
+     */
+    public String getDescription() {
+        return description;
+    }
+
+    @Override
+    public String toString() {
+        return this.getDescription();
     }
 }

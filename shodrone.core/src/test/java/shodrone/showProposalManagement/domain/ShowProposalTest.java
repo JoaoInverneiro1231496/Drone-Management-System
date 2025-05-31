@@ -64,45 +64,51 @@ class ShowProposalTest {
     }
 
     @Test
-    void proposalShouldContainProvidedRequest() {
+    void proposalShouldContainProvidedAddress() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(request, proposal.showRequest());
+        assertEquals(place.getAddress().toString(), proposal.address());
     }
 
     @Test
-    void proposalShouldContainProvidedPlace() {
+    void proposalShouldContainProvidedHeight() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(place, proposal.place());
+        assertEquals(place.getHeight(), proposal.height());
     }
 
     @Test
     void proposalShouldContainProvidedDuration() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(duration, proposal.duration());
+        assertEquals(duration.value(), proposal.duration());
     }
 
     @Test
     void proposalShouldContainProvidedDate() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(date, proposal.date());
+        assertEquals(date.dateToString(), proposal.date());
+    }
+
+    @Test
+    void proposalShouldContainProvidedTime() {
+        ShowProposal proposal = createOpenProposal();
+        assertEquals(date.timeToString(), proposal.time());
     }
 
     @Test
     void proposalShouldContainProvidedDroneQuantity() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(droneQtd, proposal.droneQtd());
+        assertEquals(droneQtd.value(), proposal.droneQtd());
     }
 
     @Test
     void proposalShouldContainProvidedTemplate() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(template, proposal.template());
+        assertEquals(template.name().toString(), proposal.templateName());
     }
 
     @Test
     void proposalStatusShouldBeOpenOnCreation() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(ShowProposalStatus.OPEN, proposal.status());
+        assertEquals(ShowProposalStatus.OPEN.toString(), proposal.status());
     }
 
     @Test
@@ -151,7 +157,7 @@ class ShowProposalTest {
     void testShouldSetStatusToTested() {
         ShowProposal proposal = createOpenProposal();
         proposal.test();
-        assertEquals(ShowProposalStatus.TESTED, proposal.status());
+        assertEquals(ShowProposalStatus.TESTED.toString(), proposal.status());
     }
 
     @Test
@@ -166,7 +172,7 @@ class ShowProposalTest {
         ShowProposal proposal = createOpenProposal();
         proposal.test();
         proposal.send();
-        assertEquals(ShowProposalStatus.SENT, proposal.status());
+        assertEquals(ShowProposalStatus.SENT.toString(), proposal.status());
     }
 
     @Test
@@ -181,7 +187,7 @@ class ShowProposalTest {
         proposal.test();
         proposal.send();
         proposal.accept();
-        assertEquals(ShowProposalStatus.ACCEPTED, proposal.status());
+        assertEquals(ShowProposalStatus.ACCEPTED.toString(), proposal.status());
     }
 
     @Test
@@ -196,7 +202,7 @@ class ShowProposalTest {
         proposal.test();
         proposal.send();
         proposal.decline();
-        assertEquals(ShowProposalStatus.DECLINED, proposal.status());
+        assertEquals(ShowProposalStatus.DECLINED.toString(), proposal.status());
     }
 
     @Test
@@ -209,7 +215,7 @@ class ShowProposalTest {
     void closeShouldSetStatusToClosed() {
         ShowProposal proposal = createOpenProposal();
         proposal.close();
-        assertEquals(ShowProposalStatus.CLOSED, proposal.status());
+        assertEquals(ShowProposalStatus.CLOSED.toString(), proposal.status());
     }
 
     @Test
@@ -236,7 +242,7 @@ class ShowProposalTest {
     void addVideoShouldSetVideoWhenValid() {
         ShowProposal proposal = createOpenProposal();
         proposal.addVideo(video);
-        assertEquals(video, proposal.video());
+        assertEquals(video.toString(), proposal.video());
     }
 
     @Test

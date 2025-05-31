@@ -74,39 +74,45 @@ class ShowProposalBuilderTest {
     }
 
     @Test
-    void buildProposalWithCorrectRequest() {
+    void buildProposalWithCorrectAddress() {
         ShowProposal proposal = validBuilder().build();
-        assertEquals(request, proposal.showRequest());
+        assertEquals(address, proposal.address());
     }
 
     @Test
-    void buildProposalWithCorrectPlace() {
+    void buildProposalWithCorrectHeight() {
         ShowProposal proposal = validBuilder().build();
-        assertEquals(ShowPlace.valueOf(Address.valueOf(address), height), proposal.place());
+        assertEquals(height, proposal.height());
     }
 
     @Test
     void buildProposalWithCorrectDuration() {
         ShowProposal proposal = validBuilder().build();
-        assertEquals(ShowDuration.valueOf(duration), proposal.duration());
+        assertEquals(duration, proposal.duration());
     }
 
     @Test
     void buildProposalWithCorrectDate() {
         ShowProposal proposal = validBuilder().build();
-        assertEquals(ShowDate.valueOf(date, time), proposal.date());
+        assertEquals(date, proposal.date());
+    }
+
+    @Test
+    void buildProposalWithCorrectTime() {
+        ShowProposal proposal = validBuilder().build();
+        assertEquals(time, proposal.time());
     }
 
     @Test
     void buildProposalWithCorrectDroneQtd() {
         ShowProposal proposal = validBuilder().build();
-        assertEquals(ShowDroneQtd.valueOf(droneQtd), proposal.droneQtd());
+        assertEquals(droneQtd, proposal.droneQtd());
     }
 
     @Test
     void buildProposalWithCorrectTemplate() {
         ShowProposal proposal = validBuilder().build();
-        assertEquals(template, proposal.template());
+        assertEquals(template.name().toString(), proposal.templateName());
     }
 
     @Test
@@ -122,7 +128,7 @@ class ShowProposalBuilderTest {
                 .withTemplate(template)
                 .build();
 
-        assertEquals(place, proposal.place());
+        assertEquals(place.getAddress().toString(), proposal.address());
     }
 
     @Test
@@ -144,7 +150,7 @@ class ShowProposalBuilderTest {
                 .withTemplate(template)
                 .build();
 
-        assertEquals(ShowPlace.valueOf(addressObj, height), proposal.place());
+        assertEquals(addressObj.toString(), proposal.address());
     }
 
     @Test
@@ -166,7 +172,7 @@ class ShowProposalBuilderTest {
                 .withTemplate(template)
                 .build();
 
-        assertEquals(durationObj, proposal.duration());
+        assertEquals(durationObj.value(), proposal.duration());
     }
 
     @Test
@@ -188,7 +194,7 @@ class ShowProposalBuilderTest {
                 .withTemplate(template)
                 .build();
 
-        assertEquals(dateObj, proposal.date());
+        assertEquals(dateObj.dateToString(), proposal.date());
     }
 
     @Test
@@ -210,7 +216,7 @@ class ShowProposalBuilderTest {
                 .withTemplate(template)
                 .build();
 
-        assertEquals(droneQtdObj, proposal.droneQtd());
+        assertEquals(droneQtdObj.value(), proposal.droneQtd());
     }
 
     @Test
