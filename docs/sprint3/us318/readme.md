@@ -47,7 +47,7 @@ The plugin (already registered in the system) will validate the template before 
 
 ### 4.1. Realization
 
-![a class diagram](class-diagram-01.svg "A Class Diagram")
+![a class diagram](class%20diagram.svg "A Class Diagram")
 
 ### 4.3. Applied Patterns
 
