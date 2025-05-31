@@ -25,7 +25,7 @@ activate CRMMan
     CRMMan -> SYS: Confirms the data
     activate SYS
 
-        SYS --> CRMMan: Show success message based \non the plugin validation
+        SYS --> CRMMan: Show success message (based \non the plugin validation)
     deactivate SYS
 
 deactivate CRMMan
