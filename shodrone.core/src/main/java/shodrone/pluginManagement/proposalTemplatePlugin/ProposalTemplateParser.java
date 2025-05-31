@@ -1,21 +1,16 @@
-// Generated from F:/Ambiente Trabalho/LAPR4/Projeto/sem4pi-2024-2025-sem4pi_2024_2025_g37/antlr4/ProposalTemplate.g4 by ANTLR 4.13.2
-package shodrone.templateManagement.antrl;
-
-import org.antlr.v4.runtime.*;
-import org.antlr.v4.runtime.atn.ATN;
-import org.antlr.v4.runtime.atn.ATNDeserializer;
-import org.antlr.v4.runtime.atn.ParserATNSimulator;
-import org.antlr.v4.runtime.atn.PredictionContextCache;
+// Generated from F:\Ambiente Trabalho\LAPR4\Projeto\sem4pi-2024-2025-sem4pi_2024_2025_g37\shodrone.app.backoffice.console\src\main\resources\plugin\proposalTemplatePlugin\ProposalTemplate.g4 by ANTLR 4.13.0
+import org.antlr.v4.runtime.atn.*;
 import org.antlr.v4.runtime.dfa.DFA;
-import org.antlr.v4.runtime.tree.ParseTreeListener;
-import org.antlr.v4.runtime.tree.ParseTreeVisitor;
-import org.antlr.v4.runtime.tree.TerminalNode;
-
+import org.antlr.v4.runtime.*;
+import org.antlr.v4.runtime.misc.*;
+import org.antlr.v4.runtime.tree.*;
 import java.util.List;
+import java.util.Iterator;
+import java.util.ArrayList;
 
-@SuppressWarnings({"all", "warnings", "unchecked", "unused", "cast", "CheckReturnValue", "this-escape"})
+@SuppressWarnings({"all", "warnings", "unchecked", "unused", "cast", "CheckReturnValue"})
 public class ProposalTemplateParser extends Parser {
-	static { RuntimeMetaData.checkVersion("4.13.2", RuntimeMetaData.VERSION); }
+	static { RuntimeMetaData.checkVersion("4.13.0", RuntimeMetaData.VERSION); }
 
 	protected static final DFA[] _decisionToDFA;
 	protected static final PredictionContextCache _sharedContextCache =
@@ -139,15 +134,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_template; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterTemplate(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterTemplate(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitTemplate(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitTemplate(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitTemplate(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitTemplate(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -203,15 +198,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_header; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterHeader(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterHeader(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitHeader(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitHeader(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitHeader(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitHeader(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -303,15 +298,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_body; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterBody(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterBody(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitBody(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitBody(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitBody(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitBody(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -434,15 +429,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_attachment; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterAttachment(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterAttachment(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitAttachment(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitAttachment(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitAttachment(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitAttachment(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -494,15 +489,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_greetings; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterGreetings(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterGreetings(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitGreetings(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitGreetings(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitGreetings(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitGreetings(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -544,15 +539,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_companyInfo; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterCompanyInfo(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterCompanyInfo(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitCompanyInfo(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitCompanyInfo(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitCompanyInfo(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitCompanyInfo(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -617,15 +612,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_introHeader; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterIntroHeader(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterIntroHeader(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitIntroHeader(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitIntroHeader(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitIntroHeader(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitIntroHeader(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -662,15 +657,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_proposal; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterProposal(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterProposal(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitProposal(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitProposal(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitProposal(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitProposal(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -710,15 +705,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_introBody; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterIntroBody(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterIntroBody(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitIntroBody(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitIntroBody(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitIntroBody(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitIntroBody(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -774,15 +769,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_ensurance; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterEnsurance(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterEnsurance(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitEnsurance(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitEnsurance(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitEnsurance(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitEnsurance(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -827,15 +822,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_ending; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterEnding(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterEnding(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitEnding(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitEnding(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitEnding(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitEnding(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -869,7 +864,7 @@ public class ProposalTemplateParser extends Parser {
 				setState(125); 
 				_errHandler.sync(this);
 				_alt = getInterpreter().adaptivePredict(_input,11,_ctx);
-			} while ( _alt!=2 && _alt!= ATN.INVALID_ALT_NUMBER );
+			} while ( _alt!=2 && _alt!=org.antlr.v4.runtime.atn.ATN.INVALID_ALT_NUMBER );
 			setState(128);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
@@ -920,15 +915,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_managerName; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterManagerName(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterManagerName(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitManagerName(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitManagerName(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitManagerName(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitManagerName(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -967,15 +962,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_pageBreak; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterPageBreak(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterPageBreak(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitPageBreak(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitPageBreak(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitPageBreak(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitPageBreak(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -1024,15 +1019,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_introAttachment; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterIntroAttachment(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterIntroAttachment(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitIntroAttachment(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitIntroAttachment(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitIntroAttachment(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitIntroAttachment(this);
 			else return visitor.visitChildren(this);
 		}
 	}
@@ -1126,15 +1121,15 @@ public class ProposalTemplateParser extends Parser {
 		@Override public int getRuleIndex() { return RULE_lists; }
 		@Override
 		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).enterLists(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).enterLists(this);
 		}
 		@Override
 		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof ProposalTemplateListener) ((ProposalTemplateListener)listener).exitLists(this);
+			if ( listener instanceof ProposalTemplateListener ) ((ProposalTemplateListener)listener).exitLists(this);
 		}
 		@Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
-			if ( visitor instanceof ProposalTemplateVisitor) return ((ProposalTemplateVisitor<? extends T>)visitor).visitLists(this);
+			if ( visitor instanceof ProposalTemplateVisitor ) return ((ProposalTemplateVisitor<? extends T>)visitor).visitLists(this);
 			else return visitor.visitChildren(this);
 		}
 	}
