@@ -10,10 +10,10 @@ participant ":System" as SYS
 
 activate CRMCol
 
-    CRMCol -> SYS: Ask to list the show proposals registered\nin the system
+    CRMCol -> SYS: Ask to list the show proposals to be sent \nregistered in the system
     activate SYS
 
-        SYS --> CRMCol: Shows a list of Proposals (with TESTED status)
+        SYS --> CRMCol: Shows a list of Proposals (with TESTED \nstatus)
     deactivate SYS
 
     CRMCol -> SYS: Selects a Show Proposal to send to the\ncustomer (representative)
