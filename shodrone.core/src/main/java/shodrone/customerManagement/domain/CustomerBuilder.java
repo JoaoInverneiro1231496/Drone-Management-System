@@ -138,6 +138,20 @@ public class CustomerBuilder implements DomainFactory<Customer> {
     }
 
     /**
+     * Resets the builder's internal state, clearing all previously set fields.
+     *
+     * @return this {@code CustomerBuilder} instance for method chaining
+     */
+    public CustomerBuilder reset() {
+        this.name = null;
+        this.address = null;
+        this.vat = null;
+        this.membership = null;
+        this.representatives.clear();
+        return this;
+    }
+
+    /**
      * Builds a {@link Customer} instance using the provided builder fields.
      * <p>
      * If no representatives are specified, a Customer is created without them.

@@ -278,6 +278,27 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Checks if this show proposal is associated with a customer identified by the given VAT number.
+     *
+     * @param customerVAT the VAT number to check
+     * @return {@code true} if the associated customer has the given VAT number, {@code false} otherwise
+     * @throws IllegalArgumentException if {@code vatNumber} is {@code null} or empty
+     */
+    public boolean isForCustomer(String customerVAT) {
+        Preconditions.nonEmpty(customerVAT, "VAT number cannot be null or empty");
+        return this.showRequest.getCustomer().identity().toString().equals(customerVAT);
+    }
+
+    /**
+     * Checks if the show proposal has simulation video.
+     *
+     * @return {@code true} if a video is set, {@code false} otherwise
+     */
+    public boolean hasVideo() {
+        return this.video != null;
+    }
+
+    /**
      * Compares this proposal to another domain object by identity.
      *
      * @param other the object to compare

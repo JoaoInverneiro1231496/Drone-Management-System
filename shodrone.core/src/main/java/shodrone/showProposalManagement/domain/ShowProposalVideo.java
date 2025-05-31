@@ -23,7 +23,7 @@ public class ShowProposalVideo implements ValueObject {
      */
     private static final Pattern VALID_LINK_REGEX = Pattern.compile("^(https?://)?[\\w.-]+(?:\\.[\\w.-]+)+(?:[/?][\\w\\-._~:?#@!$&'()*+,;=/]*)?$");
 
-    @Column
+    @Column(name = "video")
     private String link;
 
     /**
