@@ -1,7 +1,9 @@
 package shodrone.infrastructure.persistence.jpa;
 
 import eapli.framework.domain.repositories.TransactionalContext;
+import eapli.framework.general.domain.model.EmailAddress;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
+import jakarta.persistence.TypedQuery;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.VATNumber;
 import shodrone.customerManagement.repositories.CustomerRepository;
@@ -16,5 +18,19 @@ public class JpaCustomerRepository extends JpaAutoTxRepository<Customer, VATNumb
 
     public JpaCustomerRepository(final String puName) {
         super(puName, Application.settings().extendedPersistenceProperties(), "vat_number");
+    }
+
+    @Override
+    public Customer findByUser(String email) {
+        final TypedQuery<Customer> query = createQuery(
+                "SELECT c FROM Customer c " +
+                        "JOIN c.representatives r " +
+                        "JOIN r.shodroneUser su " +
+                        "JOIN su.systemUser sys " +
+                        "WHERE sys.username = :email",
+                Customer.class
+        );
+        query.setParameter("email", EmailAddress.valueOf(email));
+        return query.getSingleResult();
     }
 }
