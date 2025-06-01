@@ -24,6 +24,7 @@
 		<class>shodrone.templateManagement.domain.ShowProposalTemplate</class>
 		<class>shodrone.showProposalManagement.domain.ShowProposal</class>
 		<class>shodrone.droneModelManagement.domain.DroneModel</class>
+		<class>shodrone.droneManagement.domain.Drone</class>
 
 		<properties>
 			<property name="jakarta.persistence.jdbc.url" value="jdbc:h2:tcp://localhost/~/shodrone" />

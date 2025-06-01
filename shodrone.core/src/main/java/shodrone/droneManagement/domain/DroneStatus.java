@@ -65,16 +65,15 @@ public class DroneStatus implements ValueObject {
      * Sets the status to {@code ACTIVE} representing the drone creation.
      * Sets the current date as the start date.
      *
-     * @return the same reason object
+     * @return the DroneStatus object
      */
-    public DroneStatusReason createdStatus() {
-        Preconditions.nonNull(reason);
+    public DroneStatus createdStatus() {
 
         this.date = new DroneStatusDate(Calendar.getInstance(), null);
         this.reason = DroneStatusReason.createdDrone();
         this.status = DroneStatusEnum.ACTIVE;
 
-        return reason;
+        return this;
     }
 
     /**
@@ -83,10 +82,10 @@ public class DroneStatus implements ValueObject {
      * @param reason    the reason for maintenance
      * @param endDate   the end date as a string in dd/MM/yyyy format
      * @param startDate the start date as a string in dd/MM/yyyy format
-     * @return the same reason object
+     * @return the DroneStatus object
      * @throws ParseException if the date strings are invalid
      */
-    public DroneStatusReason inMaintenanceStatus(DroneStatusReason reason, String endDate, String startDate) throws ParseException {
+    public DroneStatus inMaintenanceStatus(DroneStatusReason reason, String endDate, String startDate) throws ParseException {
         Preconditions.nonNull(reason);
         Preconditions.nonEmpty(endDate);
         Preconditions.nonEmpty(startDate);
@@ -95,7 +94,7 @@ public class DroneStatus implements ValueObject {
         this.reason = reason;
         this.status = DroneStatusEnum.IN_MAINTENANCE;
 
-        return reason;
+        return this;
     }
 
     /**
@@ -103,10 +102,10 @@ public class DroneStatus implements ValueObject {
      *
      * @param reason    the reason for the failure
      * @param startDate the start date as a string in dd/MM/yyyy format
-     * @return the same reason object
+     * @return the DroneStatus object
      * @throws ParseException if the date string is invalid
      */
-    public DroneStatusReason NotWorkingStatus(DroneStatusReason reason, String startDate) throws ParseException {
+    public DroneStatus NotWorkingStatus(DroneStatusReason reason, String startDate) throws ParseException {
         Preconditions.nonNull(reason);
         Preconditions.nonEmpty(startDate);
 
@@ -114,7 +113,7 @@ public class DroneStatus implements ValueObject {
         this.reason = reason;
         this.status = DroneStatusEnum.NOT_WORKING;
 
-        return reason;
+        return this;
     }
 
     /**
