@@ -56,6 +56,7 @@ public class ModelName implements ValueObject {
      *
      * @return the model name string
      */
+    @Override
     public String toString() {return name;}
 
     /**

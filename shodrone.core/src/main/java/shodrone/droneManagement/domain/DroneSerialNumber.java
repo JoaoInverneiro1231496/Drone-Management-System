@@ -57,6 +57,7 @@ public class DroneSerialNumber implements ValueObject, Comparable<DroneSerialNum
      *
      * @return the serial number as a string
      */
+    @Override
     public String toString() {return serialNumber;}
 
     /**
@@ -78,6 +79,7 @@ public class DroneSerialNumber implements ValueObject, Comparable<DroneSerialNum
      *
      * @return hash code of the serial number
      */
+    @Override
     public int hashCode() {return serialNumber.hashCode();}
 
     /**
