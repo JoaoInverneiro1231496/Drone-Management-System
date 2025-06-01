@@ -1,7 +1,9 @@
 package shodrone.showProposalManagement.application;
 
+import shodrone.customerManagement.domain.Customer;
 import shodrone.showProposalManagement.domain.ShowProposal;
 import shodrone.showProposalManagement.domain.ShowProposalBuilder;
+import shodrone.showProposalManagement.domain.ShowProposalVideo;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
@@ -44,6 +46,29 @@ public class ShowProposalManagementService {
         this.proposalBuilder.withShowRequest(showRequest).withPlace(address, height).withDuration(duration)
                             .withDate(date, time).withDroneQtd(droneQtd).withTemplate(template);
         ShowProposal proposal = this.proposalBuilder.build();
+        return this.proposalRepository.save(proposal);
+    }
+
+    /**
+     * Retrieves all proposals made by the given customer that do not have an associated simulation video.
+     *
+     * @param customer the customer whose proposals are queried
+     * @return an iterable of {@link ShowProposal} instances without video links
+     */
+    public Iterable<ShowProposal> showProposalsWithoutVideo(Customer customer) {
+        return proposalRepository.findWithoutVideoByCustomer(customer.identity().toString());
+    }
+
+    /**
+     * Adds a simulation video link to the specified show proposal.
+     *
+     * @param proposal the proposal to which the video will be attached
+     * @param video    the URL string representing the simulation video
+     * @return the updated {@link ShowProposal} with the video added
+     * @throws IllegalArgumentException if the video is {@code null}, invalid, already set, or the proposal is in an invalid state
+     */
+    public ShowProposal addVideo(ShowProposal proposal, String video) {
+        proposal.addVideo(ShowProposalVideo.valueOf(video));
         return this.proposalRepository.save(proposal);
     }
 }

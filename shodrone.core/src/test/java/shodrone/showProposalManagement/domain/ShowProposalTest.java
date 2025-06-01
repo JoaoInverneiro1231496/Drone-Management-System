@@ -31,6 +31,7 @@ class ShowProposalTest {
     private ShowDroneQtd droneQtd;
     private ShowProposalTemplate template;
     private Customer customer;
+    private String customerVAT;
     private ShowProposalVideo video;
 
     @BeforeEach
@@ -40,9 +41,10 @@ class ShowProposalTest {
         date = ShowDate.valueOf("10/10/2030", "10:20");
         droneQtd = ShowDroneQtd.valueOf(10);
 
+        customerVAT = "PT123456789";
         customer = new Customer(CustomerName.valueOf("Test"),
                 Address.valueOf("Address"),
-                VATNumber.valueOf("PT123456789"),
+                VATNumber.valueOf(customerVAT),
                 CustomerMembership.REGULAR
         );
 
@@ -64,45 +66,57 @@ class ShowProposalTest {
     }
 
     @Test
-    void proposalShouldContainProvidedRequest() {
+    void proposalShouldContainProvidedAddress() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(request, proposal.showRequest());
+        assertEquals(place.getAddress().toString(), proposal.address());
     }
 
     @Test
-    void proposalShouldContainProvidedPlace() {
+    void proposalShouldContainProvidedHeight() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(place, proposal.place());
+        assertEquals(place.getHeight(), proposal.height());
     }
 
     @Test
     void proposalShouldContainProvidedDuration() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(duration, proposal.duration());
+        assertEquals(duration.value(), proposal.duration());
     }
 
     @Test
     void proposalShouldContainProvidedDate() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(date, proposal.date());
+        assertEquals(date.dateToString(), proposal.date());
+    }
+
+    @Test
+    void proposalShouldContainProvidedTime() {
+        ShowProposal proposal = createOpenProposal();
+        assertEquals(date.timeToString(), proposal.time());
     }
 
     @Test
     void proposalShouldContainProvidedDroneQuantity() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(droneQtd, proposal.droneQtd());
+        assertEquals(droneQtd.value(), proposal.droneQtd());
     }
 
     @Test
-    void proposalShouldContainProvidedTemplate() {
+    void proposalShouldContainProvidedTemplateName() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(template, proposal.template());
+        assertEquals(template.name().toString(), proposal.templateName());
+    }
+
+    @Test
+    void proposalShouldContainProvidedTemplateFile() {
+        ShowProposal proposal = createOpenProposal();
+        assertEquals(template.format().toString(), proposal.templateFileName());
     }
 
     @Test
     void proposalStatusShouldBeOpenOnCreation() {
         ShowProposal proposal = createOpenProposal();
-        assertEquals(ShowProposalStatus.OPEN, proposal.status());
+        assertEquals(ShowProposalStatus.OPEN.toString(), proposal.status());
     }
 
     @Test
@@ -148,10 +162,16 @@ class ShowProposalTest {
     }
 
     @Test
+    void retrievingVideoWithoutVideoShouldThrowException() {
+        ShowProposal proposal = createOpenProposal();
+        assertThrows(IllegalArgumentException.class, proposal::video);
+    }
+
+    @Test
     void testShouldSetStatusToTested() {
         ShowProposal proposal = createOpenProposal();
         proposal.test();
-        assertEquals(ShowProposalStatus.TESTED, proposal.status());
+        assertEquals(ShowProposalStatus.TESTED.toString(), proposal.status());
     }
 
     @Test
@@ -166,7 +186,7 @@ class ShowProposalTest {
         ShowProposal proposal = createOpenProposal();
         proposal.test();
         proposal.send();
-        assertEquals(ShowProposalStatus.SENT, proposal.status());
+        assertEquals(ShowProposalStatus.SENT.toString(), proposal.status());
     }
 
     @Test
@@ -181,7 +201,7 @@ class ShowProposalTest {
         proposal.test();
         proposal.send();
         proposal.accept();
-        assertEquals(ShowProposalStatus.ACCEPTED, proposal.status());
+        assertEquals(ShowProposalStatus.ACCEPTED.toString(), proposal.status());
     }
 
     @Test
@@ -196,7 +216,7 @@ class ShowProposalTest {
         proposal.test();
         proposal.send();
         proposal.decline();
-        assertEquals(ShowProposalStatus.DECLINED, proposal.status());
+        assertEquals(ShowProposalStatus.DECLINED.toString(), proposal.status());
     }
 
     @Test
@@ -209,7 +229,7 @@ class ShowProposalTest {
     void closeShouldSetStatusToClosed() {
         ShowProposal proposal = createOpenProposal();
         proposal.close();
-        assertEquals(ShowProposalStatus.CLOSED, proposal.status());
+        assertEquals(ShowProposalStatus.CLOSED.toString(), proposal.status());
     }
 
     @Test
@@ -233,10 +253,18 @@ class ShowProposalTest {
     }
 
     @Test
-    void addVideoShouldSetVideoWhenValid() {
+    void addVideoShouldSetVideoWhenOpen() {
         ShowProposal proposal = createOpenProposal();
         proposal.addVideo(video);
-        assertEquals(video, proposal.video());
+        assertEquals(video.toString(), proposal.video());
+    }
+
+    @Test
+    void addVideoShouldSetVideoWhenTested() {
+        ShowProposal proposal = createOpenProposal();
+        proposal.test();
+        proposal.addVideo(video);
+        assertEquals(video.toString(), proposal.video());
     }
 
     @Test
@@ -259,4 +287,40 @@ class ShowProposalTest {
         assertThrows(IllegalArgumentException.class, () -> proposal.addVideo(video));
     }
 
+    @Test
+    void isForCustomerReturnsTrueWhenVatMatches() {
+        ShowProposal proposal = createOpenProposal();
+        assertTrue(proposal.isForCustomer(customerVAT));
+    }
+
+    @Test
+    void isForCustomerReturnsFalseWhenVatDoesNotMatch() {
+        ShowProposal proposal = createOpenProposal();
+        assertFalse(proposal.isForCustomer("NON MATCHING VAT"));
+    }
+
+    @Test
+    void isForCustomerThrowsWhenVatIsNull() {
+        ShowProposal proposal = createOpenProposal();
+        assertThrows(IllegalArgumentException.class, () -> proposal.isForCustomer(null));
+    }
+
+    @Test
+    void isForCustomerThrowsWhenVatIsEmpty() {
+        ShowProposal proposal = createOpenProposal();
+        assertThrows(IllegalArgumentException.class, () -> proposal.isForCustomer(""));
+    }
+
+    @Test
+    void hasVideoReturnsFalseWhenNoVideoIsSet() {
+        ShowProposal proposal = createOpenProposal();
+        assertFalse(proposal.hasVideo());
+    }
+
+    @Test
+    void hasVideoReturnsTrueWhenVideoIsSet() {
+        ShowProposal proposal = createOpenProposal();
+        proposal.addVideo(ShowProposalVideo.valueOf("example.com/video"));
+        assertTrue(proposal.hasVideo());
+    }
 }

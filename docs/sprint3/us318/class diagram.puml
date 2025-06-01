@@ -1,0 +1,114 @@
+@startuml
+
+    package presentation
+    {
+        class RegisterProposalTemplateUI{}
+    }
+
+    package application
+    {
+        class RegisterProposalTemplateController{
+            + registerProposalTemplate(String name, String fileName): boolean
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class ProposalTemplateService {
+            + save(proposalTemplate): ProposalTemplate
+            + send(ProposalTemplate): boolean
+        }
+
+
+    }
+
+    package domain
+    {
+        package model
+        {
+            class ProposalTemplate {
+                - name : ProposalTemplateName
+                - filename : PluginFileName
+            }
+        }
+
+        package repositories {
+
+            interface ProposalTemplateRepository {
+                + save(proposalTemplate): ProposalTemplate
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+
+                class JpaProposalTemplateRepository {
+                    + save(proposalTemplate): ProposalTemplate
+                }
+
+                class JpaRepositoryFactory {
+                    + proposalTemplates() : ProposalTemplateRepository
+                }
+            }
+
+            package inmemory
+            {
+
+                class InMemoryProposalTemplateRepository {
+                    + getTestedShowProposal(): Iterable<ShowProposal>
+                }
+
+                class InMemoryRepositoryFactory{
+                    + proposalTemplates() : ProposalTemplateRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + proposalTemplates() : ProposalTemplateRepository
+        }
+    }
+
+    RegisterProposalTemplateUI ..> RegisterProposalTemplateController
+
+    RegisterProposalTemplateController ..> AuthzRegistry
+
+    RegisterProposalTemplateController --> "1" AuthorizationService : authz
+
+    RegisterProposalTemplateController ..> PersistenceContext
+    RegisterProposalTemplateController ..> RepositoryFactory
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    RepositoryFactory <|.. InMemoryRepositoryFactory
+    RepositoryFactory <|.. JpaRepositoryFactory
+
+    JpaRepositoryFactory ..> JpaProposalTemplateRepository
+
+    InMemoryRepositoryFactory ..> InMemoryProposalTemplateRepository
+
+    RegisterProposalTemplateController --> "1" ProposalTemplateService : proposalTemplateService
+
+    ProposalTemplateService --> "1" ProposalTemplateRepository : proposalTemplateRepository
+
+    ProposalTemplateRepository <|. JpaProposalTemplateRepository
+    ProposalTemplateRepository <|. InMemoryProposalTemplateRepository
+
+    ProposalTemplateRepository -> ProposalTemplate
+@enduml

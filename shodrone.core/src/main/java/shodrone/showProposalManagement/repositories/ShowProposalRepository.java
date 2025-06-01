@@ -5,4 +5,5 @@ import shodrone.showProposalManagement.domain.ShowProposal;
 
 public interface ShowProposalRepository extends DomainRepository<Long, ShowProposal> {
 
+    Iterable<ShowProposal> findWithoutVideoByCustomer(String customerVAT);
 }

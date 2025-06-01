@@ -10,6 +10,7 @@ import shodrone.common.domain.ShowPlace;
 import shodrone.showRequestManagement.domain.ShowDate;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
+import shodrone.templateManagement.domain.TemplateName;
 
 /**
  * Represents a show proposal in the system.
@@ -120,75 +121,95 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
-     * Retrieves the place where the show is proposed.
+     * Retrieves the string representation of the proposal's address.
      *
-     * @return the {@link ShowPlace} instance
+     * @return the address
      */
-    public ShowPlace place() {
-        return this.place;
+    public String address() {
+        return this.place.getAddress().toString();
     }
 
     /**
-     * Retrieves the proposed duration of the show.
+     * Retrieves the height in meters at which the show will take place.
      *
-     * @return the {@link ShowDuration} instance
+     * @return the height
      */
-    public ShowDuration duration() {
-        return this.duration;
+    public int height() {
+        return this.place.getHeight();
     }
 
     /**
-     * Retrieves the proposed date of the show.
+     * Retrieves the duration of the show in minutes.
      *
-     * @return the {@link ShowDate} instance
+     * @return the duration
      */
-    public ShowDate date() {
-        return this.date;
+    public int duration() {
+        return this.duration.value();
     }
 
     /**
-     * Retrieves the number of drones proposed for the show.
+     * Retrieves the proposed date as a string.
      *
-     * @return the {@link ShowDroneQtd} instance
+     * @return the date string
      */
-    public ShowDroneQtd droneQtd() {
-        return this.droneQtd;
+    public String date() {
+        return this.date.dateToString();
     }
 
     /**
-     * Retrieves the current status of the proposal.
+     * Retrieves the proposed time of day as a string.
      *
-     * @return the {@link ShowProposalStatus} instance
+     * @return the time string
      */
-    public ShowProposalStatus status() {
-        return this.status;
+    public String time() {
+        return this.date.timeToString();
     }
 
     /**
-     * Retrieves the template used in this show proposal.
+     * Retrieves the number of drones proposed.
      *
-     * @return the {@link ShowProposalTemplate} instance
+     * @return the drone quantity
      */
-    public ShowProposalTemplate template() {
-        return this.template;
+    public int droneQtd() {
+        return this.droneQtd.value();
     }
 
     /**
-     * Retrieves the request associated with this proposal.
+     * Retrieves the string representation of the proposal status.
      *
-     * @return the {@link ShowRequest} instance
+     * @return the status string
      */
-    public ShowRequest showRequest() {
-        return this.showRequest;
+    public String status() {
+        return this.status.toString();
     }
 
     /**
-     * Retrieves the simulation video of the show.
+     * Retrieves the name of the proposal template.
      *
-     * @return the {@link ShowProposalVideo} instance
+     * @return the template name
      */
-    public ShowProposalVideo video() {
-        return this.video;
+    public String templateName() {
+        return this.template.name().toString();
+    }
+
+    /**
+     * Retrieves the file name of the template format.
+     *
+     * @return the file name
+     */
+    public String templateFileName() {
+        return this.template.format().toString();
+    }
+
+    /**
+     * Returns the simulation video link, if present.
+     *
+     * @return the video link
+     * @throws IllegalArgumentException if the video is {@code null}
+     */
+    public String video() {
+        Preconditions.ensure(this.video != null, "Link to simulation video is not present");
+        return this.video.toString();
     }
 
     /**
@@ -245,7 +266,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      * Adds a simulation video link to the show proposal.
      *
      * @param video the {@code ShowProposalVideo} object representing the simulation video link
-     * @throws IllegalArgumentException if the video is {@code null},
+     * @throws IllegalArgumentException if the video isn't {@code null},
      *         if a video has already been added,
      *         or if the proposal status is not {@code OPEN} or {@code TESTED}
      */
@@ -254,6 +275,27 @@ public class ShowProposal implements AggregateRoot<Long> {
         Preconditions.ensure(this.video == null, "Link to simulation video already exists");
         Preconditions.ensure(status.isOpen() || status.isTested(), "Only open or tested proposal can add a video");
         this.video = video;
+    }
+
+    /**
+     * Checks if this show proposal is associated with a customer identified by the given VAT number.
+     *
+     * @param customerVAT the VAT number to check
+     * @return {@code true} if the associated customer has the given VAT number, {@code false} otherwise
+     * @throws IllegalArgumentException if {@code vatNumber} is {@code null} or empty
+     */
+    public boolean isForCustomer(String customerVAT) {
+        Preconditions.nonEmpty(customerVAT, "VAT number cannot be null or empty");
+        return this.showRequest.getCustomer().identity().toString().equals(customerVAT);
+    }
+
+    /**
+     * Checks if the show proposal has simulation video.
+     *
+     * @return {@code true} if a video is set, {@code false} otherwise
+     */
+    public boolean hasVideo() {
+        return this.video != null;
     }
 
     /**

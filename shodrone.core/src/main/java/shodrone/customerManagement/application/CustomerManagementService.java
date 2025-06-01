@@ -55,6 +55,7 @@ public class CustomerManagementService {
     public Customer registerCustomer(String customerName, String address, String vat, CustomerMembership membership) {
         this.customerBuilder.withName(customerName).withAddress(address).withVAT(vat).withMembership(membership);
         Customer customer = customerBuilder.build();
+        customerBuilder.reset();
         return this.customerRepository.save(customer);
     }
 

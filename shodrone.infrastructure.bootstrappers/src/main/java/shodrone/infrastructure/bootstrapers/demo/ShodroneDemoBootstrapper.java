@@ -19,7 +19,7 @@ public class ShodroneDemoBootstrapper implements Action {
     public boolean execute() {
         // declare bootstrap actions
         final Action[] actions = {
-                new CustomerBootstrapper()
+                new CustomerBootstrapper(), new ShowBootstrapper()
         };
 
         authenticateForBootstrapping();
