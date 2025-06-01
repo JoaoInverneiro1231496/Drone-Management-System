@@ -33,6 +33,7 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import shodrone.categoryManagement.repositories.CategoryRepository;
 import shodrone.customerManagement.repositories.CustomerRepository;
+import shodrone.droneManagement.repositories.DroneRepository;
 import shodrone.droneModelManagement.repositories.DroneModelRepository;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.Application;
@@ -137,6 +138,14 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	@Override
 	public DroneModelRepository droneModels() {
 		return new JpaDroneModelRepository(Application.settings().persistenceUnitName());
+	}
+
+	@Override
+	public DroneRepository drones(TransactionalContext autoTx) {return new JpaDroneRepository(autoTx);}
+
+	@Override
+	public DroneRepository drones() {
+		return new JpaDroneRepository(Application.settings().persistenceUnitName());
 	}
 
 	@Override
