@@ -23,7 +23,7 @@ public class ShowProposalPrinter implements Visitor<ShowProposal> {
      */
     @Override
     public void visit(ShowProposal visitee) {
-        System.out.printf("%-8s%-11s%-6s%-13s",
+        System.out.printf("%-10s%-12s%-7s%-14s",
                 visitee.status(),
                 visitee.date(),
                 visitee.time(),

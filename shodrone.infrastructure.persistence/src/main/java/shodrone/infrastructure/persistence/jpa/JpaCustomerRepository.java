@@ -2,6 +2,7 @@ package shodrone.infrastructure.persistence.jpa;
 
 import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.general.domain.model.EmailAddress;
+import eapli.framework.infrastructure.authz.domain.model.Username;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import jakarta.persistence.TypedQuery;
 import shodrone.customerManagement.domain.Customer;
@@ -30,7 +31,7 @@ public class JpaCustomerRepository extends JpaAutoTxRepository<Customer, VATNumb
                         "WHERE sys.username = :email",
                 Customer.class
         );
-        query.setParameter("email", EmailAddress.valueOf(email));
+        query.setParameter("email", Username.valueOf(email));
         return query.getSingleResult();
     }
 }
