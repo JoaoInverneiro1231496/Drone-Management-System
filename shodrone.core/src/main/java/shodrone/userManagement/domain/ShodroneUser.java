@@ -82,6 +82,15 @@ public class ShodroneUser implements AggregateRoot<Long> {
     }
 
     /**
+     * Retrieves the email of this Shodrone user.
+     *
+     * @return the email
+     */
+    public String email() {
+        return this.systemUser.email().toString();
+    }
+
+    /**
      * Compares this Shodrone user to another for equality based on the system user.
      *
      * @param other the other object to compare

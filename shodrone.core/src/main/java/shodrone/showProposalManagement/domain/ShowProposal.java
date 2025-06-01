@@ -299,6 +299,15 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Checks if the show proposal is accepted.
+     *
+     * @return {@code true} if the proposal was accepted, {@code false} otherwise
+     */
+    public boolean isAccepted() {
+        return this.status.isAccepted();
+    }
+
+    /**
      * Compares this proposal to another domain object by identity.
      *
      * @param other the object to compare
