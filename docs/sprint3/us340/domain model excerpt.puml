@@ -6,7 +6,7 @@ package "DSLVersionAggregate" {
     class Version << (V,#FFAAAA) >>{}
 }
 
-DSLVersion "1" -> "1" Version
+DSLVersion "1" --> "1" Version
 
 package "DSLPluginAggregate" {
 
@@ -14,8 +14,8 @@ package "DSLPluginAggregate" {
     class PluginFileName << (V,#FFAAAA) >>{}
 }
 
-DSLPlugin "1" --> "1   " DSLPluginAggregate.PluginFileName
+DSLPlugin "1" --> "1" DSLPluginAggregate.PluginFileName
 
-DSLVersion "1" <-- "1" DSLPlugin : analysis <
+DSLVersion "1" <- "0..1" DSLPlugin : analysis <
 
 @enduml

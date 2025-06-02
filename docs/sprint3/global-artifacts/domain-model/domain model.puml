@@ -255,7 +255,7 @@ ShowProposalTemplate "1" <-- "*" ShowProposal : has <
 
 Figure "*" -> "1" DSLVersion : has >
 
-DSLVersion "1" <-- "1" DSLPlugin : analysis <
+DSLVersion "1" <-- "0..1" DSLPlugin : analysis <
 ShowProposalTemplate "*" ---> "1  " ProposalTemplatePlugin : validated by >
 
 Figure "1" <- "*" FigureEntry : \n\n\nhas <
