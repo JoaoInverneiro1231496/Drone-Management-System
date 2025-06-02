@@ -3,6 +3,7 @@ package shodrone.droneManagement.application;
 import shodrone.droneManagement.domain.Drone;
 import shodrone.droneManagement.domain.DroneBuilder;
 import shodrone.droneManagement.repositories.DroneRepository;
+import shodrone.droneModelManagement.domain.DroneModel;
 
 /**
  * Application service class responsible for managing drone-related operations.
@@ -38,7 +39,7 @@ public class DroneManagementService {
      * @return the newly created and persisted {@link Drone} instance
      * @throws IllegalArgumentException if any of the input parameters are invalid
      */
-    public Drone registerDrone(String serialNumber, String droneModel) {
+    public Drone registerDrone(String serialNumber, DroneModel droneModel) {
         this.droneBuilder.withSerialNumber(serialNumber).withModel(droneModel).withStatus();
 
         Drone drone = this.droneBuilder.build();

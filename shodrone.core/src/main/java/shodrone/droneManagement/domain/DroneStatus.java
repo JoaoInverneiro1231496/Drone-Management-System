@@ -2,9 +2,7 @@ package shodrone.droneManagement.domain;
 
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
-import jakarta.persistence.Embedded;
+import jakarta.persistence.*;
 
 import java.text.ParseException;
 import java.util.Calendar;
@@ -32,7 +30,7 @@ enum DroneStatusEnum{
 public class DroneStatus implements ValueObject {
     private static final long serialVersionUID = 1L;
 
-    @Embedded
+    @Enumerated(EnumType.STRING)
     private DroneStatusEnum status;
 
     @Embedded
