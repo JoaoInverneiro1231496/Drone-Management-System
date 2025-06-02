@@ -103,4 +103,13 @@ public class ShodroneUserTest {
         assertNull(userEntity.identity());
     }
 
+    @Test
+    void emailReturnsValidEmail() {
+        SystemUser user = getDummyUser("email@example.com");
+        PhoneNumber phone = getDummyPhoneNumber();
+        ShodroneUser shodroneUser = new ShodroneUser(user, phone);
+
+        assertEquals("email@example.com", shodroneUser.email());
+    }
+
 }

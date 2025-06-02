@@ -1,5 +1,6 @@
 package shodrone.customerManagement.application;
 
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerBuilder;
 import shodrone.customerManagement.domain.CustomerMembership;
@@ -66,5 +67,14 @@ public class CustomerManagementService {
      */
     public Iterable<Customer> allCustomers() {
         return customerRepository.findAll();
+    }
+
+    /**
+     * Retrieves the customer that a system user is associated with.
+     *
+     * @return the customer that the user is associated with
+     */
+    public Customer customerByUser(SystemUser systemUser) {
+        return customerRepository.findByUser(systemUser.email().toString());
     }
 }

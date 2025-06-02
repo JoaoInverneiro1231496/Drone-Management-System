@@ -1,4 +1,5 @@
 // Generated from F:\Ambiente Trabalho\LAPR4\Projeto\sem4pi-2024-2025-sem4pi_2024_2025_g37\shodrone.app.backoffice.console\src\main\resources\plugin\proposalTemplatePlugin\ProposalTemplate.g4 by ANTLR 4.13.0
+package shodrone.pluginManagement.proposalTemplatePlugin;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ErrorNode;

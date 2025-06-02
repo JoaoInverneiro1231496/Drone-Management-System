@@ -323,4 +323,20 @@ class ShowProposalTest {
         proposal.addVideo(ShowProposalVideo.valueOf("example.com/video"));
         assertTrue(proposal.hasVideo());
     }
+
+    @Test
+    void isAcceptedReturnsTrueWhenAcceptedIsSet() {
+        ShowProposal proposal = createOpenProposal();
+        proposal.test();
+        proposal.send();
+        proposal.accept();
+        assertTrue(proposal.isAccepted());
+    }
+
+    @Test
+    void isAcceptedReturnsFalseWhenAcceptedIsNotSet() {
+        ShowProposal proposal = createOpenProposal();
+        assertFalse(proposal.isAccepted());
+    }
+
 }

@@ -19,6 +19,7 @@ class CustomerTest {
     private Address address;
     private VATNumber vat;
     private CustomerMembership membership;
+    private String email;
     private Representative representative;
 
     @BeforeEach
@@ -28,8 +29,9 @@ class CustomerTest {
         vat = VATNumber.valueOf("PT123456789");
         membership = CustomerMembership.REGULAR;
 
+        email = "email@example.com";
         final SystemUserBuilder userBuilder = new SystemUserBuilder(new NilPasswordPolicy(), new PlainTextEncoder());
-        final SystemUser systemUser = userBuilder.withEmailAsUsername("email@example.com").withName("FirstName", "LastName")
+        final SystemUser systemUser = userBuilder.withEmailAsUsername(email).withName("FirstName", "LastName")
                 .withPassword("Password1").withRoles(ShodroneRoles.CUSTOMER).build();
 
         representative = RepresentativeFactory.makeRepresentative(
@@ -110,6 +112,52 @@ class CustomerTest {
         Customer customer1 = new Customer(name, address, vat, membership);
         Customer customer2 = new Customer(name, address, vat2, membership);
         assertFalse(customer1.sameAs(customer2));
+    }
+
+    @Test
+    void hasRepresentativeReturnsTrueWhenRepresentativeIsSet() {
+        Customer customer = new Customer(name, address, vat, membership);
+        customer.addRepresentative(representative);
+        assertTrue(customer.hasRepresentative(email));
+    }
+
+    @Test
+    void hasRepresentativeReturnsTrueWhenMultipleRepresentativeIsSet() {
+        final SystemUserBuilder userBuilder = new SystemUserBuilder(new NilPasswordPolicy(), new PlainTextEncoder());
+        final SystemUser systemUser = userBuilder.withEmailAsUsername("different@email.com").withName("FirstName", "LastName")
+                .withPassword("Password1").withRoles(ShodroneRoles.CUSTOMER).build();
+
+        Representative newRepresentative = RepresentativeFactory.makeRepresentative(
+                ShodroneUserFactory.makeUser(systemUser, "+351912345678"),
+                "Manager"
+        );
+
+        Customer customer = new Customer(name, address, vat, membership);
+        customer.addRepresentative(representative);
+        customer.addRepresentative(newRepresentative);
+        assertTrue(customer.hasRepresentative(email));
+    }
+
+    @Test
+    void hasRepresentativeReturnsFalseWhenRepresentativeIsNotSet() {
+        Customer customer = new Customer(name, address, vat, membership);
+        assertFalse(customer.hasRepresentative(email));
+    }
+
+    @Test
+    void hasRepresentativeReturnsFalseWhenNoValidRepresentativeIsSet() {
+        final SystemUserBuilder userBuilder = new SystemUserBuilder(new NilPasswordPolicy(), new PlainTextEncoder());
+        final SystemUser systemUser = userBuilder.withEmailAsUsername("different@email.com").withName("FirstName", "LastName")
+                .withPassword("Password1").withRoles(ShodroneRoles.CUSTOMER).build();
+
+        Representative newRepresentative = RepresentativeFactory.makeRepresentative(
+                ShodroneUserFactory.makeUser(systemUser, "+351912345678"),
+                "Manager"
+        );
+
+        Customer customer = new Customer(name, address, vat, membership);
+        customer.addRepresentative(newRepresentative);
+        assertFalse(customer.hasRepresentative(email));
     }
 
 }

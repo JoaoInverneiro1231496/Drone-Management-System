@@ -71,4 +71,14 @@ public class ShowProposalManagementService {
         proposal.addVideo(ShowProposalVideo.valueOf(video));
         return this.proposalRepository.save(proposal);
     }
+
+    /**
+     * Retrieves all shows made by the given customer.
+     *
+     * @param customer the customer whose shows are queried
+     * @return an iterable of {@link ShowProposal} instances of shows
+     */
+    public Iterable<ShowProposal> shows(Customer customer) {
+        return proposalRepository.findShowByCustomer(customer.identity().toString());
+    }
 }

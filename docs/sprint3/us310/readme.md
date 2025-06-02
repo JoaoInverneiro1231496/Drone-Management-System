@@ -26,7 +26,7 @@ The client has requested the development of a feature that enables the initiatio
 
 - **US310.1** The creation of a show proposal must be initiated from an existing show request.
 - **US310.2** Each show proposal must be linked to a specific template.
-- **US310.2** A newly created proposal must be assigned the status "Open" by default.
+- **US310.3** A newly created proposal must be assigned the status "Open" by default.
 
 **Dependencies/References:**
 
@@ -70,17 +70,121 @@ The team also decided that the search for show requests should follow **US235** 
 
 ### 4.4. Acceptance Tests
 
-Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
+**Test 1:** Verifies that it is not possible to create a `ShowProposal` without a `ShowRequest`.
 
-**Test 1:** *Verifies that it is not possible to ...*
+**Refers to Acceptance Criteria:** US310.1
 
-**Refers to Acceptance Criteria:** US101.1
+````java
+@Test
+void creatingProposalWithoutRequestShouldThrowException() {
+    assertThrows(IllegalArgumentException.class, () ->
+            new ShowProposal(null, place, duration, date, droneQtd, template)
+    );
+}
+````
 
+**Test 2 to 9:** Ensures that the `ShowProposal` contains the provided data.
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+````java
+private ShowProposal createOpenProposal() {
+    return new ShowProposal(request, place, duration, date, droneQtd, template);
+}
+
+@Test
+void proposalShouldContainProvidedAddress() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(place.getAddress().toString(), proposal.address());
+}
+
+@Test
+void proposalShouldContainProvidedHeight() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(place.getHeight(), proposal.height());
+}
+
+@Test
+void proposalShouldContainProvidedDuration() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(duration.value(), proposal.duration());
+}
+
+@Test
+void proposalShouldContainProvidedDate() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(date.dateToString(), proposal.date());
+}
+
+@Test
+void proposalShouldContainProvidedTime() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(date.timeToString(), proposal.time());
+}
+
+@Test
+void proposalShouldContainProvidedDroneQuantity() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(droneQtd.value(), proposal.droneQtd());
+}
+
+@Test
+void proposalShouldContainProvidedTemplateName() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(template.name().toString(), proposal.templateName());
+}
+
+@Test
+void proposalShouldContainProvidedTemplateFile() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(template.format().toString(), proposal.templateFileName());
+}
+````
+
+**Test 10:** Verifies that it is not possible to create a `ShowProposal` without a `ShowProposalTemplate`.
+
+**Refers to Acceptance Criteria:** US310.2
+
+````java
+@Test
+void creatingProposalWithoutTemplateShouldThrowException() {
+    assertThrows(IllegalArgumentException.class, () ->
+            new ShowProposal(request, place, duration, date, droneQtd, null)
+    );
+}
+````
+
+**Test 11:** Validates that a `ShowProposal` is created with the `OPEN` status by default.
+
+**Refers to Acceptance Criteria:** US310.3
+
+````java
+@Test
+void proposalStatusShouldBeOpenOnCreation() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(ShowProposalStatus.OPEN.toString(), proposal.status());
+}
+````
+
+**Test 12:** Checks that a `ShowProposal` built with `ShowProposalBuilder` cannot be created without a `ShowRequest`.
+
+**Refers to Acceptance Criteria:** US310.1
+
+````java
+@Test
+void withRequestObjectNullShouldThrow() {
+    ShowProposalBuilder builder = new ShowProposalBuilder();
+    assertThrows(IllegalArgumentException.class, () -> builder.withShowRequest((ShowRequest) null));
+}
+````
+
+**Test 13:** Checks that a `ShowProposal` built with `ShowProposalBuilder` cannot be created without a `ShowProposalTemplate`.
+
+**Refers to Acceptance Criteria:** US310.2
+
+````java
+@Test
+void withTemplateObjectNullShouldThrow() {
+    ShowProposalBuilder builder = new ShowProposalBuilder();
+    assertThrows(IllegalArgumentException.class, () -> builder.withTemplate((ShowProposalTemplate) null));
 }
 ````
 
@@ -313,8 +417,4 @@ public class ShowProposal implements AggregateRoot<Long> {
 
 ## 7. Observations
 
-*This section should be used to include any content that does not fit any of the previous sections.*
-
-*The team should present here, for instance, a critical prespective on the developed work including the analysis of alternative solutioons or related works*
-
-*The team should include in this section statements/references regarding third party works that were used in the development this work.*
+None.

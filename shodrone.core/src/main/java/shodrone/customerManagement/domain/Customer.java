@@ -167,6 +167,20 @@ public class Customer implements AggregateRoot<VATNumber> {
     }
 
     /**
+     * Checks if a customer as a representative through the representative's email.
+     *
+     * @param email the representative's email to check
+     * @return {@code true} if it has the representative, {@code false} otherwise
+     */
+    public boolean hasRepresentative(String email) {
+        // Go through all the representatives
+        for(Representative representative : representatives) {
+            if(representative.hasEmail(email)) return true;
+        }
+        return false;
+    }
+
+    /**
      * Compares this customer to another domain object by identity.
      *
      * @param other the object to compare

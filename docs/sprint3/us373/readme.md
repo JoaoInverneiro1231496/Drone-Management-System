@@ -55,36 +55,176 @@ The client has requested the implementation of a feature that allows customers t
 
 ### 4.4. Acceptance Tests
 
-Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
+**Test 1:** Verifies that retrieves the provided address.
 
-**Test 1:** *Verifies that it is not possible to ...*
+````java
+@Test
+void proposalShouldContainProvidedAddress() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(place.getAddress().toString(), proposal.address());
+}
+````
 
-**Refers to Acceptance Criteria:** US101.1
+**Test 2:** Verifies that retrieves the provided height.
+
+````java
+@Test
+void proposalShouldContainProvidedHeight() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(place.getHeight(), proposal.height());
+}
+````
+
+**Test 3:** Verifies that retrieves the provided duration.
+
+````java
+@Test
+void proposalShouldContainProvidedDuration() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(duration.value(), proposal.duration());
+}
+````
 
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+**Test 4:** Verifies that retrieves the provided date.
+
+````java
+@Test
+void proposalShouldContainProvidedDate() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(date.dateToString(), proposal.date());
+}
+````
+
+**Test 5:** Verifies that retrieves the provided time.
+
+````java
+@Test
+void proposalShouldContainProvidedTime() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(date.timeToString(), proposal.time());
+}
+````
+
+**Test 6:** Verifies that retrieves the provided drone quantity.
+
+````java
+@Test
+void proposalShouldContainProvidedDroneQuantity() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(droneQtd.value(), proposal.droneQtd());
+}
+````
+
+**Test 7:** Verifies that retrieves the provided template.
+
+````java
+@Test
+void proposalShouldContainProvidedTemplateName() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(template.name().toString(), proposal.templateName());
+}
+
+@Test
+void proposalShouldContainProvidedTemplateFile() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(template.format().toString(), proposal.templateFileName());
 }
 ````
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**ShowInfoController:**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+```java
+public class ShowInfoController {
+    private final AuthorizationService authz;
+    private final CustomerManagementService customerSvc;
+    private final ShowProposalManagementService showService;
+    
+    public ShowInfoController() {
+        ShowProposalRepository showRepository = PersistenceContext.repositories().showProposals();
+        CustomerRepository customerRepository = PersistenceContext.repositories().customers();
+        this.authz = AuthzRegistry.authorizationService();
+        this.customerSvc = new CustomerManagementService(new CustomerBuilder(), customerRepository);
+        this.showService = new ShowProposalManagementService(new ShowProposalBuilder(), showRepository);
+    }
+    
+    public Iterable<ShowProposal> getProposals() {
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
+
+        // Get the system user
+        SystemUser user = authz.session().get().authenticatedUser();
+
+        // Get the customer associated with the user
+        Customer customer = customerSvc.customerByUser(user);
+
+        // Get the customer's shows
+        return showService.shows(customer);
+    }
+}
+```
+
+**ShowProposalManagementService:**
+
+```java
+public class ShowProposalManagementService {
+    private final ShowProposalRepository proposalRepository;
+    private final ShowProposalBuilder proposalBuilder;
+    
+    public ShowProposalManagementService(ShowProposalBuilder proposalBuilder, ShowProposalRepository proposalRepository) {
+        this.proposalBuilder = proposalBuilder;
+        this.proposalRepository = proposalRepository;
+    }
+
+    public Iterable<ShowProposal> shows(Customer customer) {
+        return proposalRepository.findShowByCustomer(customer.identity().toString());
+    }
+}
+```
+
+**CustomerManagementService:**
+
+```java
+public class CustomerManagementService {
+    private final CustomerBuilder customerBuilder;
+    private final CustomerRepository customerRepository;
+    
+    public CustomerManagementService(CustomerBuilder customerBuilder, CustomerRepository customerRepository) {
+        this.customerBuilder = customerBuilder;
+        this.customerRepository = customerRepository;
+    }
+
+    public Customer customerByUser(SystemUser systemUser) {
+        return customerRepository.findByUser(systemUser.email().toString());
+    }
+}
+```
+
+### Main Commits:
+
+> **01/06/2025 16:37** feat: Updated the domain layer for us373
+> 
+> Updated the `ShowProposal` and `Customer` with new methods to be used in the repository.
+
+> **01/06/2025 16:57** feat: Implemented the application layer for us373
+> 
+> Developed the application logic for a customer to retrieve the associated shows.
+> 
+> - Added a controller to orchestrate the retrieval process.
+> - Updated `ShowProposalManagementService` to add the necessary methods.
+> - Updated `CustomerManagementService` to add the necessary methods.
+> - Updated the repository and persistence mechanism for `ShowProposal` and `Customer`.
+
+> **01/06/2025 17:56** feat: Implemented the presentation layer for us373
+>
+> Built the presentation layer to support the retrieval of shows of a customer.
 
 ## 6. Integration/Demonstration
 
-*In this section the team should describe the efforts realized in order to integrate this functionality with the other parts/components of the system*
-
-*It is also important to explain any scripts or instructions required to execute an demonstrate this functionality*
+![Demonstration-1.png](demonstration-1.png)
 
 ## 7. Observations
 
-*This section should be used to include any content that does not fit any of the previous sections.*
-
-*The team should present here, for instance, a critical prespective on the developed work including the analysis of alternative solutioons or related works*
-
-*The team should include in this section statements/references regarding third party works that were used in the development this work.*
+None.
