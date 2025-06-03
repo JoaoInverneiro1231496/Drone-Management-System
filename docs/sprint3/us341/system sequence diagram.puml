@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Show \nDesigner" as SD
+participant ":System" as SYS
+
+activate SD
+
+    SD -> SYS: Ask to create a figure
+    activate SYS
+
+        SYS --> SD: Requests data (name, description, costumer, \nexclusivity status, period date, keywords, categories)
+    deactivate SYS
+
+    SD -> SYS : Provides data
+    activate SYS
+
+    SYS --> SD : Provides a DSL Version list to choose from
+    deactivate SYS
+
+    SD -> SYS : Chooses DSL Version
+    activate SYS
+
+    SYS --> SD : Requests .txt DSL File
+        deactivate SYS
+
+    SD -> SYS : Provides .txt DSL File
+    activate SYS
+
+
+    SYS --> SD: Requests confirmation of the provided data\n (if the plugin validation was successful)
+    deactivate SYS
+
+    SD -> SYS: Confirms data
+    activate SYS
+
+        SYS --> SD: Shows success message
+    deactivate SYS
+
+
+deactivate SD
+
+
+@enduml
