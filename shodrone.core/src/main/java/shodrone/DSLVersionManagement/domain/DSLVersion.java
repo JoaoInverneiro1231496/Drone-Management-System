@@ -3,14 +3,15 @@ package shodrone.DSLVersionManagement.domain;
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 /**
  * Represents a DSL version in the system, functioning as an aggregate root.
  */
+@Entity
+@Table(
+        name = "T_DSLVERSION"
+)
 public class DSLVersion implements AggregateRoot<Long> {
 
     /**

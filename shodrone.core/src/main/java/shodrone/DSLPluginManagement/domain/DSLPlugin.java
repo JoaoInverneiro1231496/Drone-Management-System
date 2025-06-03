@@ -13,6 +13,10 @@ import shodrone.common.domain.PluginFileName;
  * This aggregate encapsulates the plugin file name and the DSL version it supports.
  * </p>
  */
+@Entity
+@Table(
+        name = "T_DSLPLUGIN"
+)
 public class DSLPlugin implements AggregateRoot<Long> {
 
     /**
