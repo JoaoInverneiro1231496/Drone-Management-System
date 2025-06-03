@@ -33,7 +33,7 @@
         {
             class ProposalTemplate {
                 - name : ProposalTemplateName
-                - filename : PluginFileName
+                - templateFormat : TemplateFormat
             }
         }
 

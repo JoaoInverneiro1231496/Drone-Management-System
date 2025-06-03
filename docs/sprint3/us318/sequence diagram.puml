@@ -71,13 +71,13 @@ activate CRMMan
 
     CTRL -> AS: ensureAuthenticatedUserHasAnyOf(CRMManagerRole)
 
-    CTRL -> PLGIN: test(fileName)
+    CTRL -> PLGIN: test(templateFormat)
     activate PLGIN
 
     PLGIN --> CTRL: true/false
     deactivate PLGIN
 
-    CTRL -> PTS: createTemplate(name, fileName)
+    CTRL -> PTS: createTemplate(name, templateFormat)
     activate PTS
 
     PTS -> PT**: create(name, fileInfo)

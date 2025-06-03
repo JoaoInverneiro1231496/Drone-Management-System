@@ -15,9 +15,9 @@ The format of the proposal must be one supported by the system and has to be gen
 
 No proposal can be sent to the customer without prior successful testing of its show.**
 
-**This is implemented in US318/347*
+**Implemented in US318/347*
 
-***This is implemented in US376*
+***Implemented in US376*
 
 The document must be sent to the customer representative through the costumer application.
 
