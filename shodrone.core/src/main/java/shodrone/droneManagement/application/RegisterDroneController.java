@@ -4,6 +4,9 @@ import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import shodrone.droneManagement.domain.DroneBuilder;
 import shodrone.droneManagement.repositories.DroneRepository;
+import shodrone.droneModelManagement.application.DroneModelManagementService;
+import shodrone.droneModelManagement.domain.DroneModel;
+import shodrone.droneModelManagement.repositories.DroneModelRepository;
 import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.userManagement.domain.ShodroneRoles;
 
@@ -16,7 +19,8 @@ import shodrone.userManagement.domain.ShodroneRoles;
  */
 public class RegisterDroneController {
     private final AuthorizationService authz;
-    private final DroneManagementService service;
+    private final DroneManagementService droneService;
+    private final DroneModelManagementService droneModelService;
 
     /**
      * Constructs a new {@code RegisterDroneController} by initializing the authorization service
@@ -24,9 +28,15 @@ public class RegisterDroneController {
      */
     public RegisterDroneController(){
         DroneRepository droneRepository = PersistenceContext.repositories().drones();
+        DroneModelRepository droneModelRepository = PersistenceContext.repositories().droneModels();
 
         this.authz = AuthzRegistry.authorizationService();
-        this.service = new DroneManagementService(new DroneBuilder(), droneRepository);
+        this.droneService = new DroneManagementService(new DroneBuilder(), droneRepository);
+        this.droneModelService = new DroneModelManagementService(null, droneModelRepository);
+    }
+
+    public Iterable<DroneModel> getDroneModels() {
+        return droneModelService.allDroneModels();
     }
 
     /**
@@ -40,11 +50,11 @@ public class RegisterDroneController {
      * @param droneModel   the name of the drone model
      * @return {@code true} if the drone was successfully registered, {@code false} if an error occurred
      */
-    public boolean registerDrone(String serialNumber, String droneModel) {
+    public boolean registerDrone(String serialNumber, DroneModel droneModel) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.DRONE_TECH);
 
         try{
-            service.registerDrone(serialNumber, droneModel);
+            droneService.registerDrone(serialNumber, droneModel);
             return true;
         }catch(IllegalArgumentException e){
             return false;
