@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import shodrone.DSLVersionManagement.domain.DSLVersion;
 import shodrone.DSLVersionManagement.domain.DSLVersionFactory;
+import shodrone.common.domain.PluginFileName;
 
 import static org.junit.jupiter.api.Assertions.*;
 
