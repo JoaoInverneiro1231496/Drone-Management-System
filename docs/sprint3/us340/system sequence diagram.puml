@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Drone Tech" as ACTOR
+participant "System" as UI
+
+activate ACTOR
+
+    ACTOR -> UI : Ask to configure a DSL plugin
+    activate UI
+
+        UI --> ACTOR : List DSL versions
+    deactivate UI
+
+    ACTOR -> UI : Select DSL version
+    activate UI
+
+        UI --> ACTOR : Ask for the plugin file name
+    deactivate UI
+
+    ACTOR -> UI : Insert version and pluginFile
+    activate UI
+
+        UI --> ACTOR : Show all data and request confirmation
+    deactivate UI
+
+    ACTOR -> UI : Confirms data
+    activate UI
+
+        UI --> ACTOR : Display operation success
+    deactivate UI
+
+@enduml

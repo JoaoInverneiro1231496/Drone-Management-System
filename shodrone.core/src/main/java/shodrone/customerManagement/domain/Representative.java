@@ -80,6 +80,16 @@ public class Representative implements DomainEntity<Long> {
     }
 
     /**
+     * Checks if the representative has a specific email.
+     *
+     * @param email the email to check
+     * @return {@code true} if it has the email, {@code false} otherwise
+     */
+    public boolean hasEmail(String email) {
+        return shodroneUser.email().equals(email);
+    }
+
+    /**
      * Checks if another object is the same as this one, based on domain identity.
      *
      * @param other the object to compare

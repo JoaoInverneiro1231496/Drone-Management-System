@@ -42,9 +42,11 @@ import shodrone.app.backoffice.console.presentation.categories.ListCategoriesUI;
 import shodrone.app.backoffice.console.presentation.categories.ToggleCategoryStatusUI;
 import shodrone.app.backoffice.console.presentation.customers.RegisterCustomerUI;
 import shodrone.app.backoffice.console.presentation.droneModels.RegisterDroneModelUI;
+import shodrone.app.backoffice.console.presentation.drones.RegisterDroneUI;
 import shodrone.app.backoffice.console.presentation.figures.CatalogUI;
 import shodrone.app.backoffice.console.presentation.figures.DecommissionFigureUI;
 import shodrone.app.backoffice.console.presentation.figures.RegisterFigureUI;
+import shodrone.app.backoffice.console.presentation.showProposals.AddVideoUI;
 import shodrone.app.backoffice.console.presentation.showProposals.RegisterProposalUI;
 import shodrone.app.backoffice.console.presentation.showRequests.EditShowRequestUI;
 import shodrone.app.backoffice.console.presentation.showRequests.ListShowRequestUI;
@@ -184,6 +186,7 @@ public class MainMenu extends AbstractUI {
         collaboratorMenu.addItem(++menuOption, "Figure Catalog", new CatalogUI()::show);
         collaboratorMenu.addItem(++menuOption, "Decommission Figure(s)", new DecommissionFigureUI()::show);
         collaboratorMenu.addItem(++menuOption, "Create Show Proposal", new RegisterProposalUI()::show);
+        collaboratorMenu.addItem(++menuOption, "Add Video Link to Show Proposal", new AddVideoUI()::show);
         collaboratorMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving CRM Collaborator Menu..."));
 
         return collaboratorMenu;
@@ -212,6 +215,7 @@ public class MainMenu extends AbstractUI {
         int menuOption = 0;
 
         droneTechMenu.addItem(++menuOption, "Register Drone Model", new RegisterDroneModelUI()::show);
+        droneTechMenu.addItem(++menuOption, "Register Drone", new RegisterDroneUI()::show);
         droneTechMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving Drone Tech Menu..."));
 
         return droneTechMenu;

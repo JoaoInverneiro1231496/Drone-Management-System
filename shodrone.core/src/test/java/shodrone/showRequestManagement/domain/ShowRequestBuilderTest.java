@@ -95,7 +95,7 @@ class ShowRequestBuilderTest {
         assertEquals(dateStr, showRequest.getRequestDate().dateToString());
         assertEquals(timeStr, showRequest.getRequestDate().getTime().toString());
         assertEquals("30 minutes", showRequest.getDuration().toString());
-        assertEquals("DroneQtd: 40", showRequest.getDroneQtd().toString());
+        assertEquals("40 units", showRequest.getDroneQtd().toString());
         assertEquals("ShowRequestDescriptionFile [fileName=test.txt]", showRequest.getDescriptionFile().toString());
         assertEquals(user, showRequest.getShodroneUser());
     }

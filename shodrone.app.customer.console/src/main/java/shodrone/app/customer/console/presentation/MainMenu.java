@@ -34,6 +34,7 @@ import eapli.framework.presentation.console.menu.MenuItemRenderer;
 import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 import shodrone.app.common.console.presentation.authz.MyUserMenu;
+import shodrone.app.customer.console.presentation.showProposals.ShowInfoUI;
 import shodrone.infrastructure.Application;
 
 /**
@@ -45,7 +46,6 @@ public class MainMenu extends AbstractUI {
 
     // The menu options
     private static final int EXIT_OPTION = 0;
-    private static final int MY_USER_OPTION = 1;
 
     // The authorization service
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
@@ -78,13 +78,19 @@ public class MainMenu extends AbstractUI {
     private Menu buildMainMenu() {
         final Menu mainMenu = new Menu();
 
+        // Attributes the option values for the main menu
+        int menuOption = 0;
+
         // System user menu
         final Menu myUserMenu = new MyUserMenu();
-        mainMenu.addSubMenu(MY_USER_OPTION, myUserMenu);
+        mainMenu.addSubMenu(++menuOption, myUserMenu);
 
         if (!Application.settings().isMenuLayoutHorizontal()) {
             mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
         }
+
+        // Customer menu
+        mainMenu.addItem(++menuOption, "Get Show Info", new ShowInfoUI()::show);
 
         /*
          * Add all the customer menus here

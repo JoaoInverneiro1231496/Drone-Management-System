@@ -1,7 +1,6 @@
 package shodrone.showRequestManagement.application;
 
 import eapli.framework.visitor.Visitor;
-import shodrone.customerManagement.domain.Customer;
 import shodrone.showRequestManagement.domain.ShowRequest;
 
 /**

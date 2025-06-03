@@ -94,7 +94,6 @@ public class ShowDate implements ValueObject {
      * @throws DateTimeParseException if the input strings are not in the correct format
      */
     public static ShowDate valueOf(final String dateStr, final String timeStr) {
-
         return new ShowDate(LocalDate.parse(dateStr, DATE_FORMATTER), LocalTime.parse(timeStr));}
 
     /**

@@ -1,0 +1,103 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM \nManager" as CRMMan
+participant "RegisterProposalTemplateUI" as UI <<presentation>>
+participant "RegisterProposalTemplateController" as CTRL <<application>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AS <<service>>
+
+participant "ProposalTemplatePlugin" as PLGIN <<plugin>>
+
+participant "ProposalTemplateService" as PTS <<service>>
+
+participant "ProposalTemplate" as PT <<domain>>
+
+database ShowProposalTemplateRepository as SPTR <<repository>>
+
+activate CRMMan
+
+    CRMMan -> UI: Requests to register a proposal template \nin the system
+    activate UI
+
+    UI -> CTRL** : create
+        activate CTRL
+
+            CTRL -> AR : authorizationService()
+            activate AR
+
+                AR --> CTRL : authorizationService
+            deactivate AR
+
+            CTRL -> PC : repositories()
+            activate PC
+
+                PC -> RF** : create
+
+                PC --> CTRL :factory
+            deactivate PC
+
+            CTRL -> RF : proposalTemplates()
+            activate RF
+
+                RF --> CTRL : proposalTemplateRepository
+            deactivate RF
+            deactivate CTRL
+
+        UI --> CRMMan: Asks for the name and the template file
+    deactivate UI
+
+    CRMMan -> UI: Provides the requested data
+    activate UI
+
+    UI -> UI: keep data
+
+        UI --> CRMMan: Displays the provided information for \nconfirmation
+    deactivate UI
+
+    CRMMan -> UI: Confirms the data
+    activate UI
+
+    UI -> CTRL: registerProposalTemplate(name, fileName)
+    activate CTRL
+
+    CTRL -> AS: ensureAuthenticatedUserHasAnyOf(CRMManagerRole)
+
+    CTRL -> PLGIN: test(templateFormat)
+    activate PLGIN
+
+    PLGIN --> CTRL: true/false
+    deactivate PLGIN
+
+    CTRL -> PTS: createTemplate(name, templateFormat)
+    activate PTS
+
+    PTS -> PT**: create(name, fileInfo)
+
+    PTS -> SPTR: save(createdProposalTemplate)
+    activate SPTR
+
+    SPTR --> PTS : proposaltemplate
+    deactivate SPTR
+
+    PTS --> CTRL : true/false
+    deactivate PTS
+
+    CTRL --> UI : true/false
+    deactivate CTRL
+
+        UI --> CRMMan: Show success message (based \non the plugin validation)
+    deactivate UI
+
+deactivate CRMMan
+
+
+@enduml

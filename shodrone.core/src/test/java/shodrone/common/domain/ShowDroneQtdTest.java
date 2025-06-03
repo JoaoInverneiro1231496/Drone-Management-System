@@ -10,7 +10,7 @@ class ShowDroneQtdTest {
     void validQuantityShouldCreateInstance() {
         ShowDroneQtd droneQtd = ShowDroneQtd.valueOf(50);
 
-        assertEquals("DroneQtd: 50", droneQtd.toString());
+        assertEquals(50, droneQtd.value());
     }
 
     @Test
@@ -21,6 +21,12 @@ class ShowDroneQtdTest {
     @Test
     void negativeQuantityShouldThrowException() {
         assertThrows(IllegalArgumentException.class, () -> ShowDroneQtd.valueOf(-1));
+    }
+
+    @Test
+    void toStringShouldReturnFormattedQuantity() {
+        ShowDroneQtd qtd = ShowDroneQtd.valueOf(3);
+        assertEquals("3 units", qtd.toString());
     }
 
     @Test

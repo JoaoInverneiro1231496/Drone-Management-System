@@ -166,13 +166,13 @@ Category "1" --> "1" CategoryCreationDate
 Category "1" --> "1" CategoryAlterationDate
 
 
-package "DSLAggregate" {
+package "DSLVersionAggregate" {
 
-    entity DSL <<  root  >>{}
-    class DSLVersion << (V,#FFAAAA) >>{}
+    entity DSLVersion <<  root  >>{}
+    class Version << (V,#FFAAAA) >>{}
 }
 
-DSL "1" -> "1" DSLVersion
+DSLVersion "1" -> "1" Version
 
 package "ProposalTemplatePluginAggregate" {
 
@@ -231,11 +231,9 @@ ProgrammingLanguagePlugin "1" --> "1   " ProgrammingLanguagePluginAggregate.Plug
 package "DSLPluginAggregate" {
 
     entity DSLPlugin <<  root  >> {}
-    class PluginName << (V,#FFAAAA) >>{}
     class PluginFileName << (V,#FFAAAA) >>{}
 }
 
-DSLPlugin "1" -> "       1" DSLPluginAggregate.PluginName
 DSLPlugin "1" --> "1   " DSLPluginAggregate.PluginFileName
 
 /'
@@ -255,9 +253,9 @@ User "1" <----- "*" Figure : creates >
 
 ShowProposalTemplate "1" <-- "*" ShowProposal : has <
 
-Figure "1..*" -> "1" DSL : made from >
+Figure "*" -> "1" DSLVersion : has >
 
-DSL "*" --> "1" DSLPlugin : analised by >
+DSLVersion "1" <-- "0..1" DSLPlugin : analysis <
 ShowProposalTemplate "*" ---> "1  " ProposalTemplatePlugin : validated by >
 
 Figure "1" <- "*" FigureEntry : \n\n\nhas <

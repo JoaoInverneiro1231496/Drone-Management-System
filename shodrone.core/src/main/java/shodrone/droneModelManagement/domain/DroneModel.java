@@ -53,7 +53,7 @@ public class DroneModel implements AggregateRoot<Long> {
      *
      * @return the model name
      */
-    public ModelName getName() {return name;}
+    public String getName() {return name.toString();}
 
     /**
      * Compares this drone model with another object for equality.

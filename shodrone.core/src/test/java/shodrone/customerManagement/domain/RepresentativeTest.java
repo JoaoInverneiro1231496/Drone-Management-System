@@ -91,4 +91,22 @@ class RepresentativeTest {
 
         assertNull(rep.identity());
     }
+
+    @Test
+    void hasEmailShouldReturnTrueForCorrectEmail() {
+        ShodroneUser user = getDummyShodroneUser("email@example.com");
+        RepresentativePosition position = RepresentativePosition.valueOf("Manager");
+        Representative representative = new Representative(user, position);
+
+        assertTrue(representative.hasEmail("email@example.com"));
+    }
+
+    @Test
+    void hasEmailShouldReturnFalseForIncorrectEmail() {
+        ShodroneUser user = getDummyShodroneUser("email@example.com");
+        RepresentativePosition position = RepresentativePosition.valueOf("Manager");
+        Representative representative = new Representative(user, position);
+
+        assertFalse(representative.hasEmail("incorrectEmail@example.com"));
+    }
 }

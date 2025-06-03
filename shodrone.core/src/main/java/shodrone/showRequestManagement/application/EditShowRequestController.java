@@ -2,10 +2,9 @@ package shodrone.showRequestManagement.application;
 
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import shodrone.customerManagement.application.CustomerManagerService;
+import shodrone.customerManagement.application.CustomerManagementService;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerBuilder;
-import shodrone.customerManagement.domain.CustomerMembership;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.showRequestManagement.domain.*;
@@ -26,7 +25,7 @@ import shodrone.userManagement.repositories.ShodroneUserRepository;
 public class EditShowRequestController {
     private final AuthorizationService authz;
     private final ShowRequestManagementService showRequestManagementService;
-    private final CustomerManagerService customerManagerService;
+    private final CustomerManagementService customerManagementService;
     private final FilterShowRequestService filterShowRequestService;
 
     /**
@@ -39,7 +38,7 @@ public class EditShowRequestController {
 
         this.authz = AuthzRegistry.authorizationService();
         this.showRequestManagementService = new ShowRequestManagementService(new ShowRequestBuilder(), showRequestRepository);
-        this.customerManagerService = new CustomerManagerService(new CustomerBuilder(), customerRepository);
+        this.customerManagementService = new CustomerManagementService(new CustomerBuilder(), customerRepository);
         this.filterShowRequestService = new FilterShowRequestService(showRequestRepository);
     }
 
@@ -49,7 +48,7 @@ public class EditShowRequestController {
      * @return an iterable collection of {@link Customer} instances
      */
     public Iterable<Customer> getListOfCustomers(){
-        return customerManagerService.allCustomers();
+        return customerManagementService.allCustomers();
     }
 
     /**

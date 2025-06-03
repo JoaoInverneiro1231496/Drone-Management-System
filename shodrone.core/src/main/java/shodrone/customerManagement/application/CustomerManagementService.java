@@ -1,5 +1,6 @@
 package shodrone.customerManagement.application;
 
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerBuilder;
 import shodrone.customerManagement.domain.CustomerMembership;
@@ -12,17 +13,17 @@ import shodrone.userManagement.domain.ShodroneUser;
  * This service uses a {@link CustomerBuilder} to construct customers and persists them using
  * the provided {@link CustomerRepository}.
  */
-public class CustomerManagerService {
+public class CustomerManagementService {
     private final CustomerBuilder customerBuilder;
     private final CustomerRepository customerRepository;
 
     /**
-     * Constructs a new {@code CustomerManagerService}.
+     * Constructs a new {@code CustomerManagementService}.
      *
      * @param customerBuilder    the builder used to assemble customer data
      * @param customerRepository the repository used to persist customers
      */
-    public CustomerManagerService(CustomerBuilder customerBuilder, CustomerRepository customerRepository) {
+    public CustomerManagementService(CustomerBuilder customerBuilder, CustomerRepository customerRepository) {
         this.customerBuilder = customerBuilder;
         this.customerRepository = customerRepository;
     }
@@ -55,6 +56,7 @@ public class CustomerManagerService {
     public Customer registerCustomer(String customerName, String address, String vat, CustomerMembership membership) {
         this.customerBuilder.withName(customerName).withAddress(address).withVAT(vat).withMembership(membership);
         Customer customer = customerBuilder.build();
+        customerBuilder.reset();
         return this.customerRepository.save(customer);
     }
 
@@ -65,5 +67,14 @@ public class CustomerManagerService {
      */
     public Iterable<Customer> allCustomers() {
         return customerRepository.findAll();
+    }
+
+    /**
+     * Retrieves the customer that a system user is associated with.
+     *
+     * @return the customer that the user is associated with
+     */
+    public Customer customerByUser(SystemUser systemUser) {
+        return customerRepository.findByUser(systemUser.email().toString());
     }
 }
