@@ -1,0 +1,150 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Show \nDesigner" as SD
+participant ":RegisterFigureUI" as UI <<presentation>>
+participant "RegisterFigureController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+
+participant "DSLVersionManagerService" as DSLVS <<service>>
+
+database FigureRepository as FR <<repository>>
+database DSLVersionRepository as DSLVR <<repository>>
+database DSLPluginRepository as DSLPR <<repository>>
+
+participant "DSLPlugin" as DSLP <<plugin>>
+
+
+activate SD
+
+    SD -> UI: Ask to create a figure
+    activate UI
+
+    UI -> CTRL** : create
+                activate CTRL
+
+                    CTRL -> PS: repositories()
+                    activate PS
+
+                        PS -> RF: create()
+                        activate RF
+
+                            RF -> FR: create()
+                            activate FR
+                            deactivate FR
+
+                        deactivate RF
+
+                        PS --> CTRL: FigureRepository
+
+                        PS -> RF: create()
+                        activate RF
+
+                            RF -> DSLVR: create()
+                            activate DSLVR
+                            deactivate DSLVR
+
+                        deactivate RF
+
+                        PS --> CTRL: DSLVersionRepository
+
+                        PS -> RF: create()
+                        activate RF
+
+                            RF -> DSLPR: create()
+                            activate DSLPR
+                            deactivate DSLPR
+
+                        deactivate RF
+
+                        PS --> CTRL: DSLPluginRepository
+
+                        deactivate PS
+                        deactivate CTRL
+
+        UI --> SD: Requests data (name, description, costumer, \nexclusivity status, period date, keywords, categories)
+    deactivate UI
+
+    SD -> UI : Provides data
+    activate UI
+
+     UI -> UI: keep data
+
+     UI -> CTRL: getDSLVersionList()
+     activate CTRL
+
+     CTRL -> DSLVS: getDSLVersionList()
+     activate DSLVS
+
+     DSLVS -> DSLVR : findAll()
+     activate DSLVR
+
+     DSLVR --> DSLVS: dslVersionList
+     deactivate DSLVR
+
+     DSLVS --> CTRL: dslVersionList
+     deactivate DSLVS
+
+     CTRL --> UI: dslVersionList
+     deactivate CTRL
+
+    UI --> SD : Provides a DSL Version list to choose from
+    deactivate UI
+
+    SD -> UI : Chooses DSL Version
+    activate UI
+
+    UI --> SD : Requests .txt DSL File
+        deactivate UI
+
+    SD -> UI : Provides .txt DSL File
+    activate UI
+
+
+    UI --> SD: Requests confirmation of the provided data\n (if the plugin validation was successful)
+    deactivate UI
+
+    SD -> UI: Confirms data
+    activate UI
+
+    UI-> CTRL: testDSL(fileName, dslVersion)
+    activate CTRL
+
+    CTRL -> DSLVS: testDSL(fileName, dslVersion)
+    activate DSLVS
+
+    DSLVS -> DSLPR: getPluginWithDSLVersion(dslVersion)
+    activate DSLPR
+
+    DSLPR --> DSLVS: plugin
+    deactivate DSLPR
+
+    DSLVS -> DSLP: test(filename)
+    activate DSLP
+
+    DSLP --> DSLVS: true/false
+    deactivate DSLP
+
+    DSLVS --> CTRL: true/false
+        deactivate DSLVS
+
+    group (sprint2/us233/sequence diagram.svg)
+        CTRL -> CTRL : createFigure()
+    end group
+
+    CTRL --> UI: true/false
+    deactivate CTRL
+
+        UI --> SD: Shows success message
+    deactivate UI
+
+
+deactivate SD
+
+
+@enduml
