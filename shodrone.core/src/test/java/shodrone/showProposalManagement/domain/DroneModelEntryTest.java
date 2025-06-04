@@ -47,7 +47,7 @@ class DroneModelEntryTest {
     @Test
     void sameModelSameQuantityShouldBeEqual(){
         DroneModelEntry newEntry = new DroneModelEntry(model, 50);
-        assertEquals(entry, newEntry);
+        assertTrue(newEntry.sameAs(entry));
     }
 
     @Test
@@ -62,15 +62,14 @@ class DroneModelEntryTest {
     }
 
     @Test
-    void hashCodeShouldBeEqual(){
-        DroneModelEntry newEntry = new DroneModelEntry(model, 50);
-        assertEquals(entry.hashCode(), newEntry.hashCode());
+    void identityReturnsNullBeforePersistence(){
+        assertNull(entry.identity());
     }
 
     @Test
     void toStringShouldContainModelAndQuantity(){
         String result = entry.toString();
-        assertTrue(result.contains("DroneModelEntry") && result.contains("50"));
+        assertTrue(result.contains("TestModel_A1") && result.contains("50"));
     }
 
 }
