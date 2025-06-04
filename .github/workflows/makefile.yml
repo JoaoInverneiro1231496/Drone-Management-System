@@ -18,5 +18,5 @@ jobs:
       
       - name: Build with Makefile
         run: |
-          cd shodrone.simulator/sprint2
+          cd shodrone.simulator/sprint3
           make
