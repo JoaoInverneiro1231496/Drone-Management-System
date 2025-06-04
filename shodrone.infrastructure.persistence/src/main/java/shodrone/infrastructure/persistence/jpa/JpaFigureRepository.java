@@ -3,6 +3,7 @@ package shodrone.infrastructure.persistence.jpa;
 import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import shodrone.categoryManagement.domain.Category;
+import shodrone.customerManagement.domain.Customer;
 import shodrone.figureManagement.domain.Figure;
 import shodrone.figureManagement.domain.FigureCategory;
 import shodrone.figureManagement.domain.FigureKeyword;
@@ -71,6 +72,20 @@ public class JpaFigureRepository extends JpaAutoTxRepository<Figure, Long, Long>
                         break;
                     }
                 }
+            }
+        }
+
+        return filteredFigures;
+    }
+
+    @Override
+    public List<Figure> exclusiveCatalogue(Customer customer) {
+        List<Figure> figures = (List<Figure>) findAll();
+        List<Figure> filteredFigures = new ArrayList<>();
+
+        for (Figure figure : figures) {
+            if((figure.exclusivityStatus().isPublic() || figure.customer().sameAs(customer)) && figure.status().isActive()) {
+                filteredFigures.add(figure);
             }
         }
 

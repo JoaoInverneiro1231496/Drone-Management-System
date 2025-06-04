@@ -2,6 +2,7 @@ package shodrone.figureManagement.domain;
 
 import eapli.framework.domain.model.DomainFactory;
 import eapli.framework.validations.Preconditions;
+import shodrone.DSLVersionManagement.domain.DSLVersion;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.userManagement.domain.ShodroneUser;
@@ -17,6 +18,8 @@ public class FigureBuilder implements DomainFactory<Figure> {
     private FigureExclusivityStatus exclusivityStatus;
     private Customer customer;
     private ShodroneUser showDesigner;
+    private FigureDSL dsl;
+    private DSLVersion dslVersion;
 
 
     /**
@@ -124,6 +127,30 @@ public class FigureBuilder implements DomainFactory<Figure> {
     }
 
 
+    /**
+     * Sets the figure's DSL (high-level description) filename from a raw string.
+     *
+     * @param filename figure's DSL (high-level description) filename as a string
+     * @return the current {@code FigureBuilder} instance
+     */
+    public FigureBuilder withDSL(String filename) {
+        Preconditions.nonNull(filename);
+        this.dsl = FigureDSL.valueOf(filename);
+        return this;
+    }
+
+    /**
+     * Sets the figure's DSL Version.
+     *
+     * @param dslVersion figure's DSL Version
+     * @return the current {@code FigureBuilder} instance
+     */
+    public FigureBuilder withDSLVersion(DSLVersion dslVersion) {
+        Preconditions.nonNull(dslVersion);
+        this.dslVersion = dslVersion;
+        return this;
+    }
+
 
     /**
      * Builds a {@link Figure} instance using the provided builder fields.
@@ -132,6 +159,6 @@ public class FigureBuilder implements DomainFactory<Figure> {
      */
     @Override
     public Figure build() {
-        return new Figure(this.name, this.description, this.exclusivityStatus, this.keywords, this.customer, this.showDesigner);
+        return new Figure(this.name, this.description, this.exclusivityStatus, this.keywords, this.customer, this.showDesigner, this.dsl, this.dslVersion);
     }
 }

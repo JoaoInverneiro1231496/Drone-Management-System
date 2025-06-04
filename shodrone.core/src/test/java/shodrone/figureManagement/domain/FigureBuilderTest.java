@@ -2,6 +2,8 @@ package shodrone.figureManagement.domain;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import shodrone.DSLVersionManagement.domain.DSLVersion;
+import shodrone.DSLVersionManagement.domain.Version;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.categoryManagement.domain.CategoryDescription;
 import shodrone.categoryManagement.domain.CategoryName;
@@ -61,6 +63,9 @@ public class FigureBuilderTest {
     private Customer customer;
     private ShodroneUser showDesigner;
 
+    private String figureDSL;
+    private DSLVersion dslVersion;
+
     @BeforeEach
     void setUp() {
         name = "Figure Name";
@@ -74,6 +79,13 @@ public class FigureBuilderTest {
 
         customer = getExampleCostumer();
         showDesigner = getExampleShowDesigner("showdesignerexample@shodrone.com", "+351987654321");
+
+        /* Sprint 3 - DSL */
+
+        figureDSL = "dslfile.txt";
+        Version version = Version.valueOf("1.1.1");
+        dslVersion = new DSLVersion(version);
+
     }
 
 
@@ -99,7 +111,9 @@ public class FigureBuilderTest {
                 .withKeywords(keywords)
                 .withExclusivityStatus(publicStatus, null)
                 .withCustomer(customer)
-                .withShodroneUser(showDesigner);
+                .withShodroneUser(showDesigner)
+                .withDSL(figureDSL)
+                .withDSLVersion(dslVersion);
 
         Figure figure = builder.build();
 
@@ -112,6 +126,10 @@ public class FigureBuilderTest {
         assertNull(figure.exclusivityStatus().endDate());
         assertEquals(customer, figure.customer());
         assertEquals(showDesigner, figure.showDesigner());
+
+        assertEquals(FigureDSL.valueOf(figureDSL), figure.dsl());
+        assertEquals(dslVersion, figure.dslVersion());
+
     }
 
     @Test
@@ -122,7 +140,9 @@ public class FigureBuilderTest {
                 .withKeywords(keywords)
                 .withExclusivityStatus(privateStatus, null)
                 .withCustomer(customer)
-                .withShodroneUser(showDesigner);
+                .withShodroneUser(showDesigner)
+                .withDSL(figureDSL)
+                .withDSLVersion(dslVersion);
 
         Figure figure = builder.build();
 
@@ -145,7 +165,9 @@ public class FigureBuilderTest {
                 .withKeywords(keywords)
                 .withExclusivityStatus(privateStatus, endDate)
                 .withCustomer(customer)
-                .withShodroneUser(showDesigner);
+                .withShodroneUser(showDesigner)
+                .withDSL(figureDSL)
+                .withDSLVersion(dslVersion);
 
         Figure figure = builder.build();
 
@@ -168,7 +190,9 @@ public class FigureBuilderTest {
                 .withKeywords(keywords)
                 .withExclusivityStatus(publicStatus, null)
                 .withCustomer(null)
-                .withShodroneUser(showDesigner);
+                .withShodroneUser(showDesigner)
+                .withDSL(figureDSL)
+                .withDSLVersion(dslVersion);
 
         Figure figure = builder.build();
 
