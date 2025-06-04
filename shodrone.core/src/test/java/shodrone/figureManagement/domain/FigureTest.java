@@ -83,6 +83,18 @@ import static org.junit.jupiter.api.Assertions.*;
  * 14. testAddingCategories()
  *      Ensures addCategories(categories) add all the requested categories
  *
+ *
+ * SPRINT 3 --------------------------------------------------
+ *
+ * 15. constructorShouldThrowIfDSLIsNull()
+ *      Validates that the constructor throws an exception when the
+ *      DSL is null.
+ *
+ * 16. constructorShouldThrowIfDSLVersionIsNull()
+ *      Validates that the constructor throws an exception when the
+ *      DSL Version is null.
+ *
+ *
  * Note:
  * - identity() is not tested because it requires repository persistence.
  * - sameAs() with two different instances holding the same values is not
@@ -107,7 +119,6 @@ public class FigureTest {
     private ShodroneUser showDesigner;
 
     private FigureDSL figureDSL;
-
     private DSLVersion dslVersion;
 
     @BeforeEach
@@ -134,7 +145,7 @@ public class FigureTest {
 
         /* Sprint 3 - DSL */
 
-        Version version = Version.valueOf("Version 1");
+        Version version = Version.valueOf("1.1.1");
         dslVersion = new DSLVersion(version);
         figureDSL = new FigureDSL("dslfile.txt");
     }
@@ -247,26 +258,6 @@ public class FigureTest {
         } catch (IllegalArgumentException ignored) {}
     }
 
-    // SPRINT 3 -----------------------------
-
-    @Test
-    void constructorShouldThrowIfDSLIsNull() {
-        try {
-            new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, null, dslVersion);
-            fail("Expected IllegalArgumentException");
-        } catch (IllegalArgumentException ignored) {}
-    }
-
-    @Test
-    void constructorShouldThrowIfDSLVersionIsNull() {
-        try {
-            new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, figureDSL, null);
-            fail("Expected IllegalArgumentException");
-        } catch (IllegalArgumentException ignored) {}
-    }
-
-    // ----------------------------------------
-
     @Test
     void decommissionShouldChangeStatus() {
         Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, figureDSL, dslVersion);
@@ -300,6 +291,34 @@ public class FigureTest {
         assertEquals(2, figure.categories().size());
 
     }
+
+
+
+
+
+    // SPRINT 3 -----------------------------
+
+    @Test
+    void constructorShouldThrowIfDSLIsNull() {
+        try {
+            new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, null, dslVersion);
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException ignored) {}
+    }
+
+    @Test
+    void constructorShouldThrowIfDSLVersionIsNull() {
+        try {
+            new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, figureDSL, null);
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException ignored) {}
+    }
+
+    // ----------------------------------------
+
+
+
+
 
     /*ID Tests only work when the figure is saved on the repository
 

@@ -4,6 +4,7 @@ import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
+import shodrone.DSLVersionManagement.domain.DSLVersion;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.userManagement.domain.ShodroneUser;
@@ -79,6 +80,20 @@ public class Figure implements AggregateRoot<Long> {
      */
     @ManyToOne
     private ShodroneUser showDesigner;
+
+    /**
+     * The high-level description of the Figure (DSL). Cannot be null.
+     */
+    @Embedded
+    private FigureDSL dsl;
+
+    /**
+     * DSL Version. Cannot be null.
+     */
+    @ManyToOne
+    private DSLVersion dslVersion;
+
+
     /**
      * Constructs a new {@code Figure} with the provided details.
      *
@@ -88,11 +103,11 @@ public class Figure implements AggregateRoot<Long> {
      * @param keywords the figure's keywords
      * @throws IllegalArgumentException if any parameter is null
      */
-    protected Figure(FigureName name, FigureDescription description, FigureExclusivityStatus exclusivityStatus, Set<FigureKeyword> keywords, Customer customer, ShodroneUser showDesigner) {
-        Preconditions.noneNull(name, description, exclusivityStatus, showDesigner);
+    protected Figure(FigureName name, FigureDescription description, FigureExclusivityStatus exclusivityStatus, Set<FigureKeyword> keywords, Customer customer, ShodroneUser showDesigner, FigureDSL dsl, DSLVersion dslVersion) {
+        Preconditions.noneNull(name, description, exclusivityStatus, showDesigner, dsl, dslVersion);
         Preconditions.nonEmpty(keywords);
-        // costumer can be null so a show designer can create a figure without being
-        // specifically asked by a costumer
+        /* costumer can be null so a show designer can create a figure without being
+        specifically asked by a costumer */
 
         this.name = name;
         this.description = description;
@@ -100,6 +115,9 @@ public class Figure implements AggregateRoot<Long> {
         this.keywords = keywords;
         this.customer = customer;
         this.showDesigner = showDesigner;
+
+        this.dsl = dsl;
+        this.dslVersion = dslVersion;
 
         this.status = FigureStatus.ACTIVE;
     }
@@ -179,6 +197,24 @@ public class Figure implements AggregateRoot<Long> {
      */
     public ShodroneUser showDesigner() {
         return this.showDesigner;
+    }
+
+    /**
+     * Retrieves the DSL of this Figure.
+     *
+     * @return the {@link FigureDSL} instance
+     */
+    public FigureDSL dsl() {
+        return this.dsl;
+    }
+
+    /**
+     * Retrieves the DSL Version of this Figure.
+     *
+     * @return the {@link DSLVersion} instance
+     */
+    public DSLVersion dslVersion() {
+        return this.dslVersion;
     }
 
     public boolean addCategories(Set<Category> categories) {
