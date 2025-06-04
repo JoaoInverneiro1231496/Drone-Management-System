@@ -7,7 +7,7 @@ autonumber
 
 actor "CRM\nCollaborator" as crm
 participant "AddFigureToProposalUI" as UI <<presentation>>
-participant "AddFigureProposalController" as CTRL <<application>>
+participant "AddFigureToProposalController" as CTRL <<application>>
 
 participant "AuthzRegistry" as AR <<application>>
 participant "PersistenceContext" as PC <<persistence>>
@@ -106,7 +106,7 @@ activate crm
 
         UI --> crm: Displays list of figures
     deactivate UI
-
+loop until exit
     crm -> UI: Selects a figure
     activate UI
 
@@ -139,6 +139,7 @@ activate crm
 
         UI --> crm: Display operation success
     deactivate UI
+end loop
 deactivate crm
 
 
