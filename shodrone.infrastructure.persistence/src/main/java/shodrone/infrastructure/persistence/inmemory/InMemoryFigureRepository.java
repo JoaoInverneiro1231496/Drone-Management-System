@@ -2,6 +2,7 @@ package shodrone.infrastructure.persistence.inmemory;
 
 import eapli.framework.infrastructure.repositories.impl.inmemory.InMemoryDomainRepository;
 import shodrone.categoryManagement.domain.Category;
+import shodrone.customerManagement.domain.Customer;
 import shodrone.figureManagement.domain.Figure;
 import shodrone.figureManagement.domain.FigureCategory;
 import shodrone.figureManagement.domain.FigureKeyword;
@@ -64,6 +65,20 @@ public class InMemoryFigureRepository extends InMemoryDomainRepository<Figure, L
                         break;
                     }
                 }
+            }
+        }
+
+        return filteredFigures;
+    }
+
+    @Override
+    public List<Figure> exclusiveCatalogue(Customer customer) {
+        List<Figure> figures = (List<Figure>) findAll();
+        List<Figure> filteredFigures = new ArrayList<>();
+
+        for (Figure figure : figures) {
+            if((figure.exclusivityStatus().isPublic() || figure.customer().sameAs(customer)) && figure.status().isActive()) {
+                filteredFigures.add(figure);
             }
         }
 
