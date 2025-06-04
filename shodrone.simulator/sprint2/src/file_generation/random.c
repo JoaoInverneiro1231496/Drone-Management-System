@@ -147,6 +147,8 @@ int generate_random_files(int quantity, int timestep, int x_max, int y_max, int 
         return -1;
     }
 
+    print_error("Error: Test");
+
     // Make child processes to generate the files
     for(int i = 0; i < quantity; i++){
         pid_t cpid = fork();
