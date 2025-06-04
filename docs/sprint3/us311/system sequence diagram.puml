@@ -26,10 +26,10 @@ activate crm
     crm -> sys: Chooses a drone model
     activate sys
 
-        sys --> crm: Presents a list of drones
+        sys --> crm: Asks for the drone quantity
     deactivate sys
 
-    crm -> sys: Chooses drone
+    crm -> sys: Inserts quantity
     activate sys
 
         sys --> crm: Asks for confirmation

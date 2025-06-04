@@ -2,6 +2,8 @@ package shodrone.figureManagement.domain;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import shodrone.DSLVersionManagement.domain.DSLVersion;
+import shodrone.DSLVersionManagement.domain.Version;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.categoryManagement.domain.CategoryDescription;
 import shodrone.categoryManagement.domain.CategoryName;
@@ -57,6 +59,9 @@ public class FigureCategoryTest {
     private Customer customer;
     private ShodroneUser showDesigner;
 
+    private FigureDSL figureDSL;
+    private DSLVersion dslVersion;
+
     @BeforeEach
     void setUp() {
         Calendar now = Calendar.getInstance();
@@ -73,7 +78,13 @@ public class FigureCategoryTest {
         customer = getExampleCustomer();
         showDesigner = getExampleShowDesigner("showdesigner@example.com", "+351987654321");
 
-        figure = new Figure(name, description, exclusivityStatus, keywords, customer, showDesigner);
+        /* Sprint 3 - DSL */
+
+        Version version = Version.valueOf("1.1.1");
+        dslVersion = new DSLVersion(version);
+        figureDSL = new FigureDSL("dslfile.txt");
+
+        figure = new Figure(name, description, exclusivityStatus, keywords, customer, showDesigner, figureDSL, dslVersion);
 
         category1 = new Category(CategoryName.valueOf("Category One"), CategoryDescription.valueOf("Description One"), now);
     }

@@ -25,6 +25,8 @@ import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.authz.repositories.impl.inmemory.InMemoryUserRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
+import shodrone.DSLPluginManagement.repositories.DSLPluginRepository;
+import shodrone.DSLVersionManagement.repositories.DSLVersionRepository;
 import shodrone.categoryManagement.repositories.CategoryRepository;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.droneManagement.repositories.DroneRepository;
@@ -127,6 +129,26 @@ public class InMemoryRepositoryFactory implements RepositoryFactory {
 
 	@Override
 	public DroneRepository drones() {return drones(null);}
+
+	@Override
+	public DSLVersionRepository dslVersions(TransactionalContext autoTx) {
+		return new InMemoryDSLVersionRepository();
+	}
+
+	@Override
+	public DSLVersionRepository dslVersions() {
+		return dslVersions(null);
+	}
+
+	@Override
+	public DSLPluginRepository dslPlugins(TransactionalContext autoTx) {
+		return new InMemoryDSLPluginRepository();
+	}
+
+	@Override
+	public DSLPluginRepository dslPlugins() {
+		return dslPlugins(null);
+	}
 
 	@Override
 	public TransactionalContext newTransactionalContext() {

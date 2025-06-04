@@ -22,7 +22,6 @@ participant "showProposal\n:ShowProposal" as SP <<domain>>
 
 database "ShowProposalRepository" as SPR <<repository>>
 database "DroneModelRepository" as DMR <<repository>>
-database "DroneRepository" as DR <<repository>>
 
 activate crm
 
@@ -115,37 +114,25 @@ activate crm
     crm -> UI: Select a drone model
     activate UI
 
-        UI -> controller: getDronesByModel(model)
-        activate controller
-
-            controller -> DMS: dronesByModel(model)
-            activate DMS
-
-                DMS -> DR: findByModel(model)
-                activate DR
-
-                    DR --> DMS: drones
-                deactivate DR
-
-                DMS --> controller: drones
-            deactivate DMS
-
-            controller --> UI: drones
-        deactivate controller
-
-        UI --> crm: List of drones
+        UI --> crm: Asks for the drone quantity
     deactivate UI
 
-    crm -> UI: Select drones
+    crm -> UI: Inserts quantity
     activate UI
 
-        UI -> controller: addDronesToProposal(showProposal, droneModel, drones)
+        UI -> controller: addDronesToProposal(showProposal, droneModel, quantity)
         activate controller
 
-            controller -> SPMS: addDronesToProposal(showProposal, droneModel, drones)
+            controller -> DMS: verifyQuantityOf(droneModel, quantity)
+            activate DMS
+
+                DMS --> controller: true/false
+            deactivate DMS
+
+            controller -> SPMS: addDronesToProposal(showProposal, droneModel, quantity)
             activate SPMS
 
-                SPMS -> SP: addDrones(droneModel, drones)
+                SPMS -> SP: addDrones(droneModel, quantity)
                 activate SP
 
                 deactivate SP
