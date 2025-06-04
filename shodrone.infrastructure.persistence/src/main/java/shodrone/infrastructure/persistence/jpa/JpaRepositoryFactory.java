@@ -31,6 +31,8 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.jpa.JpaAutoTxEventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.jpa.JpaAutoTxEventRecordRepository;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
+import shodrone.DSLPluginManagement.repositories.DSLPluginRepository;
+import shodrone.DSLVersionManagement.repositories.DSLVersionRepository;
 import shodrone.categoryManagement.repositories.CategoryRepository;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.droneManagement.repositories.DroneRepository;
@@ -146,6 +148,26 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	@Override
 	public DroneRepository drones() {
 		return new JpaDroneRepository(Application.settings().persistenceUnitName());
+	}
+
+	@Override
+	public DSLVersionRepository dslVersions(TransactionalContext autoTx) {
+		return new JpaDSLVersionRepository(autoTx);
+	}
+
+	@Override
+	public DSLVersionRepository dslVersions() {
+		return new JpaDSLVersionRepository(Application.settings().persistenceUnitName());
+	}
+
+	@Override
+	public DSLPluginRepository dslPlugins(TransactionalContext autoTx) {
+		return new JpaDSLPluginRepository(autoTx);
+	}
+
+	@Override
+	public DSLPluginRepository dslPlugins() {
+		return new JpaDSLPluginRepository(Application.settings().persistenceUnitName());
 	}
 
 	@Override

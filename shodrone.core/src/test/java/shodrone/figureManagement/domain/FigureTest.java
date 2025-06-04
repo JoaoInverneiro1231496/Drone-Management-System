@@ -2,6 +2,8 @@ package shodrone.figureManagement.domain;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import shodrone.DSLVersionManagement.domain.DSLVersion;
+import shodrone.DSLVersionManagement.domain.Version;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.categoryManagement.domain.CategoryDescription;
 import shodrone.categoryManagement.domain.CategoryName;
@@ -81,6 +83,18 @@ import static org.junit.jupiter.api.Assertions.*;
  * 14. testAddingCategories()
  *      Ensures addCategories(categories) add all the requested categories
  *
+ *
+ * SPRINT 3 --------------------------------------------------
+ *
+ * 15. constructorShouldThrowIfDSLIsNull()
+ *      Validates that the constructor throws an exception when the
+ *      DSL is null.
+ *
+ * 16. constructorShouldThrowIfDSLVersionIsNull()
+ *      Validates that the constructor throws an exception when the
+ *      DSL Version is null.
+ *
+ *
  * Note:
  * - identity() is not tested because it requires repository persistence.
  * - sameAs() with two different instances holding the same values is not
@@ -104,6 +118,9 @@ public class FigureTest {
     private Customer customer;
     private ShodroneUser showDesigner;
 
+    private FigureDSL figureDSL;
+    private DSLVersion dslVersion;
+
     @BeforeEach
     void setUp() {
 
@@ -125,6 +142,12 @@ public class FigureTest {
 
         customer = getExampleCostumer();
         showDesigner = getExampleShowDesigner("showdesignerexample@shodrone.com", "+351987654321");
+
+        /* Sprint 3 - DSL */
+
+        Version version = Version.valueOf("1.1.1");
+        dslVersion = new DSLVersion(version);
+        figureDSL = new FigureDSL("dslfile.txt");
     }
 
 
@@ -145,7 +168,7 @@ public class FigureTest {
 
     @Test
     void figureShouldBeCreatedSuccessfullyWithoutCustomer() {
-        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, null, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, null, showDesigner, figureDSL, dslVersion);
 
         assertEquals(name, figure.name());
         assertEquals(description, figure.description());
@@ -154,51 +177,38 @@ public class FigureTest {
         assertEquals(FigureStatus.ACTIVE, figure.status());
         assertEquals(showDesigner, figure.showDesigner());
         assertNull(figure.customer());
+
+        assertEquals(figureDSL, figure.dsl());
+        assertEquals(dslVersion, figure.dslVersion());
     }
 
     @Test
     void figureShouldBeCreatedSuccessfullyWithCustomer() {
-        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, figureDSL, dslVersion);
 
-        assertEquals(name, figure.name());
-        assertEquals(description, figure.description());
-        assertEquals(exclusivityStatusPublic, figure.exclusivityStatus());
-        assertEquals(keywords.size(), figure.keywords().size());
-        assertEquals(FigureStatus.ACTIVE, figure.status());
-        assertEquals(showDesigner, figure.showDesigner());
         assertEquals(customer, figure.customer());
     }
 
     @Test
     void figureShouldBeCreatedSuccessfullyWithCustomerAndPrivateLimitStatus() {
-        Figure figure = new Figure(name, description, exclusivityStatusPrivateLimit, keywords, customer, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPrivateLimit, keywords, customer, showDesigner, figureDSL, dslVersion);
 
-        assertEquals(name, figure.name());
-        assertEquals(description, figure.description());
         assertEquals(exclusivityStatusPrivateLimit, figure.exclusivityStatus());
-        assertEquals(keywords.size(), figure.keywords().size());
-        assertEquals(FigureStatus.ACTIVE, figure.status());
-        assertEquals(showDesigner, figure.showDesigner());
         assertEquals(customer, figure.customer());
     }
 
     @Test
     void figureShouldBeCreatedSuccessfullyWithCustomerAndPrivateLifetimeStatus() {
-        Figure figure = new Figure(name, description, exclusivityStatusPrivateLifetime, keywords, customer, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPrivateLifetime, keywords, customer, showDesigner, figureDSL, dslVersion);
 
-        assertEquals(name, figure.name());
-        assertEquals(description, figure.description());
         assertEquals(exclusivityStatusPrivateLifetime, figure.exclusivityStatus());
-        assertEquals(keywords.size(), figure.keywords().size());
-        assertEquals(FigureStatus.ACTIVE, figure.status());
-        assertEquals(showDesigner, figure.showDesigner());
         assertEquals(customer, figure.customer());
     }
 
     @Test
     void constructorShouldThrowIfNameIsNull() {
         try {
-            new Figure(null, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+            new Figure(null, description, exclusivityStatusPublic, keywords, customer, showDesigner, figureDSL, dslVersion);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }
@@ -206,7 +216,7 @@ public class FigureTest {
     @Test
     void constructorShouldThrowIfDescriptionIsNull() {
         try {
-            new Figure(name, null, exclusivityStatusPublic, keywords, customer, showDesigner);
+            new Figure(name, null, exclusivityStatusPublic, keywords, customer, showDesigner, figureDSL, dslVersion);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }
@@ -214,7 +224,7 @@ public class FigureTest {
     @Test
     void constructorShouldThrowIfExclusivityStatusIsNull() {
         try {
-            new Figure(name, description, null, keywords, customer, showDesigner);
+            new Figure(name, description, null, keywords, customer, showDesigner, figureDSL, dslVersion);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }
@@ -225,7 +235,7 @@ public class FigureTest {
         Set<FigureKeyword> emptySet = new HashSet<>();
 
         try {
-            new Figure(name, description, exclusivityStatusPublic, emptySet , customer, showDesigner);
+            new Figure(name, description, exclusivityStatusPublic, emptySet , customer, showDesigner, figureDSL, dslVersion);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }
@@ -235,7 +245,7 @@ public class FigureTest {
         Set<Category> emptySet = new HashSet<>();
 
         try {
-            new Figure(name, description, exclusivityStatusPublic, keywords , customer, showDesigner).addCategories(emptySet);
+            new Figure(name, description, exclusivityStatusPublic, keywords , customer, showDesigner, figureDSL, dslVersion).addCategories(emptySet);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }
@@ -243,14 +253,14 @@ public class FigureTest {
     @Test
     void constructorShouldThrowIfShowDesignerIsNull() {
         try {
-            new Figure(name, description, exclusivityStatusPublic, keywords, customer, null);
+            new Figure(name, description, exclusivityStatusPublic, keywords, customer, null, figureDSL, dslVersion);
             fail("Expected IllegalArgumentException");
         } catch (IllegalArgumentException ignored) {}
     }
 
     @Test
     void decommissionShouldChangeStatus() {
-        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, figureDSL, dslVersion);
         figure.decommission();
 
         assertEquals(FigureStatus.DECOMMISSIONED, figure.status());
@@ -258,7 +268,7 @@ public class FigureTest {
 
     @Test
     void sameAsShouldReturnTrueForSameObject() {
-        Figure figure1 = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+        Figure figure1 = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, figureDSL, dslVersion);
         Figure figure2 = figure1;
 
         assertTrue(figure1.sameAs(figure2));
@@ -266,12 +276,12 @@ public class FigureTest {
 
     @Test
     void toStringShouldReturnTheNameOfTheFigure() {
-        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, figureDSL, dslVersion);
         assertTrue(figure.toString().equals(name.toString()));
     }
     @Test
     void testAddingCategories(){
-        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner);
+        Figure figure = new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, figureDSL, dslVersion);
         figure.addCategories(categories);
 
         for (FigureCategory figureCategory: figure.categories()){
@@ -281,6 +291,34 @@ public class FigureTest {
         assertEquals(2, figure.categories().size());
 
     }
+
+
+
+
+
+    // SPRINT 3 -----------------------------
+
+    @Test
+    void constructorShouldThrowIfDSLIsNull() {
+        try {
+            new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, null, dslVersion);
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException ignored) {}
+    }
+
+    @Test
+    void constructorShouldThrowIfDSLVersionIsNull() {
+        try {
+            new Figure(name, description, exclusivityStatusPublic, keywords, customer, showDesigner, figureDSL, null);
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException ignored) {}
+    }
+
+    // ----------------------------------------
+
+
+
+
 
     /*ID Tests only work when the figure is saved on the repository
 

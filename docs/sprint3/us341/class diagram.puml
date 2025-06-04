@@ -1,0 +1,227 @@
+@startuml
+package presentation{
+    class RegisterFigureUI {
+    }
+
+}
+
+package figureManagement{
+
+    package domain{
+
+        package model{
+
+            class FigureName {
+              - name: String
+            }
+
+            enum FigureStatus {
+              ACTIVE
+              DECOMMISSIONED
+            }
+
+            class FigureExclusivityStatus {
+              - startDate: Calendar
+              - endDate: Calendar
+              + isPublic(): boolean
+            }
+
+            class FigureKeyword {
+              - name: String
+            }
+
+            class FigureCategory {
+              - figure: FIGURE
+              - category: CATEGORY
+            }
+
+            class FigureDSL{
+                - fileName : String
+            }
+
+            class Figure {
+              - id: long
+              - name: FigureName
+              - status: FigureStatus
+              - exclusivityStatus: ExclusivityStatus
+              - keywords: List<FigureKeyword>
+              - customer: Customer
+              - showDesigner: ShodroneUser
+              - dsl: FigureDSL
+
+
+              + getExclusivityStatus() : exclusivityStatus
+              + getStatus() : status
+            }
+        }
+
+
+        package repositories{
+            interface FigureRepository {
+                + save(figure): Figure
+            }
+        }
+    }
+
+}
+
+
+
+package dslVersionManagement{
+
+    package domain{
+
+        package model{
+
+            class DSLVersion {
+              - version: Version
+            }
+
+
+            class Version {
+                - version: String
+            }
+
+
+        }
+
+        package repositories{
+            interface DSLVersionRepository {
+            }
+        }
+    }
+
+}
+
+
+
+package application{
+
+
+    class RegisterFigureController {
+        + registerFigure(...)
+    }
+
+    class FigureManagerService {
+        + registerNewFigure(...)
+    }
+
+    class DSLVersionManagerService {
+        + getDSLVersions()
+    }
+
+    class AuthzRegistry{
+        + authorizationService() : AuthorizationService
+    }
+
+    class AuthorizationService{
+        + ensureAuthenticatedUserHasAnyOf(Role...) : void
+    }
+
+}
+
+
+package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+
+                class JpaFigureRepository{
+                    + save(figure): Figure
+                }
+
+                class JpaDSLVersionRepository{
+                }
+
+                class JpaRepositoryFactory{
+                    + figures() : FigureRepository
+                    + dslVersions() : DSLVersionRepository
+                }
+            }
+
+            package inmemory
+            {
+
+                class InMemoryFigureRepository{
+                    + save(figure): Figure
+                }
+
+                class InMemoryDSLVersionRepository{
+                }
+
+
+                class InMemoryRepositoryFactory{
+                    + figures() : FigureRepository
+                    + dslVersions() : DSLVersionRepository
+                }
+            }
+        }
+
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + figures() : FigureRepository
+            + dslVersions() : DSLVersionRepository
+        }
+    }
+
+FigureName "1" <-- "1" Figure
+FigureStatus "1" <-- "1" Figure
+FigureExclusivityStatus "1" <-- "1" Figure
+FigureKeyword "1" <-- "1" Figure
+Figure "1" --> "*" FigureCategory
+Figure "1" --> "1" FigureDSL
+
+RegisterFigureUI --> RegisterFigureController
+
+RegisterFigureController ...> PersistenceContext
+RegisterFigureController ..> RepositoryFactory
+
+JpaRepositoryFactory ..|> RepositoryFactory
+InMemoryRepositoryFactory ..|> RepositoryFactory
+
+InMemoryFigureRepository <.. InMemoryRepositoryFactory
+JpaFigureRepository <.. JpaRepositoryFactory
+
+InMemoryDSLVersionRepository <.. InMemoryRepositoryFactory
+JpaDSLVersionRepository <.. JpaRepositoryFactory
+
+
+PersistenceContext -> "1" RepositoryFactory : theFactory
+
+
+FigureRepository <|.. InMemoryFigureRepository
+FigureRepository <|.. JpaFigureRepository
+
+
+DSLVersionRepository <|... InMemoryDSLVersionRepository
+DSLVersionRepository <|... JpaDSLVersionRepository
+
+
+Figure <-- FigureRepository
+
+RegisterFigureController ----> "1" FigureManagerService : figureSvc
+RegisterFigureController ----> "1" DSLVersionManagerService : dslVersionSvc
+
+
+FigureManagerService ----> "1" FigureRepository
+DSLVersionManagerService -----> "1" DSLVersionRepository
+
+AuthzRegistry <. RegisterFigureController
+AuthzRegistry --> "1" AuthorizationService : authz
+
+
+
+DSLVersion "1" --> "1" Version
+
+DSLVersion <-- DSLVersionRepository
+
+Figure "*" -> "1" DSLVersion
+
+
+@enduml
