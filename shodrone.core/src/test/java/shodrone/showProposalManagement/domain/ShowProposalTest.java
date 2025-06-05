@@ -11,6 +11,8 @@ import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerMembership;
 import shodrone.customerManagement.domain.CustomerName;
 import shodrone.customerManagement.domain.VATNumber;
+import shodrone.droneModelManagement.domain.DroneModel;
+import shodrone.droneModelManagement.domain.ModelName;
 import shodrone.showRequestManagement.domain.ShowDate;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.showRequestManagement.domain.ShowRequestBuilder;
@@ -20,6 +22,10 @@ import shodrone.templateManagement.domain.TemplateFactory;
 import shodrone.userManagement.domain.ShodroneRoles;
 import shodrone.userManagement.domain.ShodroneUser;
 import shodrone.userManagement.domain.ShodroneUserFactory;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,6 +39,7 @@ class ShowProposalTest {
     private Customer customer;
     private String customerVAT;
     private ShowProposalVideo video;
+    private DroneModelEntry modelEntry;
 
     @BeforeEach
     void setup() {
@@ -59,6 +66,8 @@ class ShowProposalTest {
 
         template = TemplateFactory.makeTemplate("Template name", "template.txt");
         video = ShowProposalVideo.valueOf("example.com/video");
+
+        modelEntry = new DroneModelEntry(new DroneModel(ModelName.valueOf("TestModel_A1")), ShowDroneQtd.valueOf(50));
     }
 
     private ShowProposal createOpenProposal() {
@@ -337,6 +346,26 @@ class ShowProposalTest {
     void isAcceptedReturnsFalseWhenAcceptedIsNotSet() {
         ShowProposal proposal = createOpenProposal();
         assertFalse(proposal.isAccepted());
+    }
+
+    @Test
+    void addDroneModelEntryShouldSetWhenOpen(){
+        ShowProposal proposal = createOpenProposal();
+        assertTrue(proposal.addDroneModelEntry(modelEntry));
+
+    }
+
+    @Test
+    void addDroneModelEntryShouldThrowIfEntryIsNull() {
+        ShowProposal proposal = createOpenProposal();
+        assertThrows(IllegalArgumentException.class, () -> proposal.addDroneModelEntry(null));
+    }
+
+    @Test
+    void addDroneModelEntryShouldThrowIfStatusNotOpen() {
+        ShowProposal proposal = createOpenProposal();
+        proposal.close();
+        assertThrows(IllegalArgumentException.class, () -> proposal.addDroneModelEntry(modelEntry));
     }
 
 }
