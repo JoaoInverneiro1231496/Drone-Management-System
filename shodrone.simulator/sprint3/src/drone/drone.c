@@ -13,11 +13,6 @@
 #include "../../include/drone.h"
 
 /**
- * @brief File descriptor for the communication pipe. Marked volatile due to signal handling.
- */
-volatile int pipe_fd = -1;
-
-/**
  * @brief Stores the signal received by the process. Used to synchronize with signal handlers.
  */
 volatile sig_atomic_t signal_received = 0;
@@ -50,7 +45,6 @@ void signal_handler(int sig) {
 void handle_termination(int sig) {
     if(sig != SIGTERM && sig != SIGINT) return;
 
-    if (pipe_fd != -1) close(pipe_fd);
     _exit(0); // Safe exit from signal context
 }
 
@@ -103,19 +97,8 @@ int setup_term_handlers() {
            setup_signal_handler(SIGINT, handle_termination, 0);
 }
 
-/**
- * @brief Main loop for a drone process.
- *
- * Reads coordinate data from a script file, writes each `Point3D` to a pipe,
- * and waits for coordination signals between each movement.
- *
- * @param filename The name of the file containing the drone path.
- * @param pipe Pipe file descriptor to communicate coordinates.
- * @return 1 on success, 0 on failure.
- */
-int drone_process(char* filename, int pipe) {
-    pipe_fd = pipe;
 
+int drone_process(char* filename, DroneSlot* slot) {
     if(!setup_coordination_handlers() || !setup_term_handlers())
         return 0;
 
@@ -146,6 +129,16 @@ int drone_process(char* filename, int pipe) {
         return 0;
     }
 
+    // Make the semaphores
+    sem_t* sem_ready = sem_open(slot->sem_ready_name, 0);
+    sem_t* sem_done = sem_open(slot->sem_done_name, 0);
+    if (sem_ready == SEM_FAILED || sem_done == SEM_FAILED) {
+        print_error("Drone couldnt open the semaphore");
+        free(coords);
+        free(file_data);
+        return 0;
+    }
+
     // Iterate through all the coords
     for(int i = 0; i < coord_count; i++){
 
@@ -165,8 +158,15 @@ int drone_process(char* filename, int pipe) {
             atoi(values[0]), atoi(values[1]), atoi(values[2])
         };
 
-        // Write the point to the pipe
-        write(pipe, &point, sizeof(Point3D));
+        sem_wait(sem_done);  // Wait for coordinator to read
+
+        // Update the point
+        slot->point = point;
+
+        // Check if its the last iteration
+        if(i == coord_count - 1) slot->status = -1;
+
+        sem_post(sem_ready); // Signal coordinator
 
         signal_received = 0;
         while (!signal_received) {

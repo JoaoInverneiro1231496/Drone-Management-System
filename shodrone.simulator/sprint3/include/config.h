@@ -12,4 +12,6 @@
 
 #define LOG_DIRECTORY "logs"
 
+#define DRONE_SHM_NAME "/drone_shared_mem"
+
 #endif 

@@ -1,6 +1,6 @@
 // Header guard to avoid multiple inclusion 
-#ifndef REPORT_H
-#define REPORT_H 
+#ifndef COORDINATOR_H
+#define COORDINATOR_H 
 
 /**
  * @brief Orchestrates the full simulation: setup, execution, coordination, and cleanup.

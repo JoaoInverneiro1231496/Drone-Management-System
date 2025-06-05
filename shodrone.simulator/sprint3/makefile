@@ -23,7 +23,7 @@ OBJS        = $(patsubst $(SRC_DIR)/%.c, $(OBJ_DIR)/%.o, $(SRCS))
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	@$(CC) $(CFLAGS) $(OBJS) -o $(NAME) -lm
+	@$(CC) $(CFLAGS) $(OBJS) -o $(NAME) -lm -lrt -pthread
 	@echo "$(GREEN)Compilation finished!$(DEF_COLOR)"
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
