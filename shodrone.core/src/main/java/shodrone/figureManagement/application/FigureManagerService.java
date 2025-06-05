@@ -10,6 +10,7 @@ import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.figureManagement.domain.Figure;
 import shodrone.figureManagement.domain.FigureBuilder;
 import shodrone.figureManagement.repositories.FigureRepository;
+import shodrone.showProposalManagement.domain.ShowProposal;
 import shodrone.userManagement.domain.ShodroneUser;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
@@ -53,6 +54,10 @@ public class FigureManagerService {
 
     public List<Figure> publicAndActiveCatalogWithCategory(Category category) {
         return figureRepository.publicAndActiveCatalogWithCategory(category);
+    }
+
+    public List<Figure> exclusiveCatalogue(ShowProposal proposal) {
+        return figureRepository.exclusiveCatalogue(proposal.showRequest().getCustomer());
     }
 
     public boolean decommissionFigure(Set<Figure> figures) {

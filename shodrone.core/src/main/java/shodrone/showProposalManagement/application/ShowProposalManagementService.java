@@ -1,6 +1,7 @@
 package shodrone.showProposalManagement.application;
 
 import shodrone.customerManagement.domain.Customer;
+import shodrone.figureManagement.domain.Figure;
 import shodrone.showProposalManagement.domain.ShowProposal;
 import shodrone.showProposalManagement.domain.ShowProposalBuilder;
 import shodrone.showProposalManagement.domain.ShowProposalVideo;
@@ -49,6 +50,16 @@ public class ShowProposalManagementService {
         return this.proposalRepository.save(proposal);
     }
 
+
+    /**
+     * Retrieves all proposals registered in the system.
+     *
+     * @return an iterable of {@link ShowProposal} instances.
+     */
+    public Iterable<ShowProposal> allProposals() {
+        return proposalRepository.findAll();
+    }
+
     /**
      * Retrieves all proposals made by the given customer that do not have an associated simulation video.
      *
@@ -57,6 +68,11 @@ public class ShowProposalManagementService {
      */
     public Iterable<ShowProposal> showProposalsWithoutVideo(Customer customer) {
         return proposalRepository.findWithoutVideoByCustomer(customer.identity().toString());
+    }
+
+    public ShowProposal addFigureToProposal(ShowProposal proposal, Figure figure) {
+        proposal.addFigure(figure);
+        return proposalRepository.save(proposal);
     }
 
     /**

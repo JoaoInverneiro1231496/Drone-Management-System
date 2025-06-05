@@ -7,10 +7,14 @@ import jakarta.persistence.*;
 import shodrone.common.domain.ShowDroneQtd;
 import shodrone.common.domain.ShowDuration;
 import shodrone.common.domain.ShowPlace;
+import shodrone.figureManagement.domain.Figure;
 import shodrone.showRequestManagement.domain.ShowDate;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
-import shodrone.templateManagement.domain.TemplateName;
+
+import java.util.ArrayList;
+import java.util.List;
+
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,6 +82,14 @@ public class ShowProposal implements AggregateRoot<Long> {
     @JoinColumn(name = "request_id", nullable = false)
     private ShowRequest showRequest;
 
+    @ManyToMany
+    @JoinTable(
+            name = "show_proposal_figures",
+            joinColumns = @JoinColumn(name = "show_proposal_id"),
+            inverseJoinColumns = @JoinColumn(name = "figure_id")
+    )
+    private List<Figure> figures;
+
     /**
      * The link to the simulation video of the drone show.
      */
@@ -118,7 +130,7 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.date = date;
         this.droneQtd = quantity;
         this.template = template;
-
+        this.figures = new ArrayList<>();
         this.status = ShowProposalStatus.OPEN;
     }
 
@@ -127,6 +139,16 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     protected ShowProposal() {
         // for ORM only
+    }
+
+    /**
+     * Retrieves the proposal's show request.
+     *
+     * @return the show request.
+     */
+
+    public ShowRequest showRequest() {
+        return this.showRequest;
     }
 
     /**
@@ -290,10 +312,25 @@ public class ShowProposal implements AggregateRoot<Long> {
     /**
      * Adds a simulation video link to the show proposal.
      *
+     * @param figure the {@code Figure} object representing a figure
+     * @throws IllegalArgumentException if the figure isn't {@code null}
+     *                                  or if the same figure is being added consecutively.
+     */
+    public void addFigure(Figure figure) {
+        Preconditions.nonNull(figure, "Figure cannot be null");
+        if(!this.figures.isEmpty()) {
+            Preconditions.ensure(!this.figures.get(figures.size()-1).sameAs(figure), "The same figure cannot be added consecutively");
+        }
+        this.figures.add(figure);
+    }
+
+    /**
+     * Adds a simulation video link to the show proposal.
+     *
      * @param video the {@code ShowProposalVideo} object representing the simulation video link
      * @throws IllegalArgumentException if the video isn't {@code null},
-     *         if a video has already been added,
-     *         or if the proposal status is not {@code OPEN} or {@code TESTED}
+     *                                  if a video has already been added,
+     *                                  or if the proposal status is not {@code OPEN} or {@code TESTED}
      */
     public void addVideo(ShowProposalVideo video) {
         Preconditions.nonNull(video, "Link to simulation video cannot be null");
