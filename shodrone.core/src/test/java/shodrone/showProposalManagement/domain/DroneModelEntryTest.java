@@ -2,6 +2,7 @@ package shodrone.showProposalManagement.domain;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import shodrone.common.domain.ShowDroneQtd;
 import shodrone.droneModelManagement.domain.DroneModel;
 import shodrone.droneModelManagement.domain.ModelName;
 
@@ -10,13 +11,15 @@ import static org.junit.jupiter.api.Assertions.*;
 class DroneModelEntryTest {
 
     private DroneModel model;
+    private ShowDroneQtd quantity;
     private DroneModelEntry entry;
 
     @BeforeEach
     void setUp() {
         model = new DroneModel(ModelName.valueOf("TestModel_A1"));
+        quantity = ShowDroneQtd.valueOf(50);
 
-        entry = new DroneModelEntry(model, 50);
+        entry = new DroneModelEntry(model, quantity);
     }
 
     @Test
@@ -31,28 +34,28 @@ class DroneModelEntryTest {
 
     @Test
     void creatingEntryWithNullModelShouldThrowException(){
-        assertThrows(IllegalArgumentException.class, () -> new DroneModelEntry(null, 80));
+        assertThrows(IllegalArgumentException.class, () -> new DroneModelEntry(null, quantity));
     }
 
     @Test
     void creatingEntryWithZeroQuantityShouldThrowException(){
-        assertThrows(IllegalArgumentException.class, () -> new DroneModelEntry(model, 0));
+        assertThrows(IllegalArgumentException.class, () -> new DroneModelEntry(model, ShowDroneQtd.valueOf(0)));
     }
 
     @Test
     void creatingEntryWithNegativeQuantityShouldThrowException(){
-        assertThrows(IllegalArgumentException.class, () -> new DroneModelEntry(model, -5));
+        assertThrows(IllegalArgumentException.class, () -> new DroneModelEntry(model, ShowDroneQtd.valueOf(-3)));
     }
 
     @Test
     void sameModelSameQuantityShouldBeEqual(){
-        DroneModelEntry newEntry = new DroneModelEntry(model, 50);
+        DroneModelEntry newEntry = new DroneModelEntry(model, quantity);
         assertTrue(newEntry.sameAs(entry));
     }
 
     @Test
     void sameModelDifferentQuantityShouldNotBeEqual(){
-        DroneModelEntry newEntry = new DroneModelEntry(model, 90);
+        DroneModelEntry newEntry = new DroneModelEntry(model, ShowDroneQtd.valueOf(90));
         assertNotEquals(entry, newEntry);
     }
 
