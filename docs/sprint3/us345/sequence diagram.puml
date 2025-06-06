@@ -1,0 +1,145 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as crm
+participant "AddFigureToProposalUI" as UI <<presentation>>
+participant "AddFigureProposalController" as CTRL <<application>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AUS <<service>>
+
+participant "ShowProposalManagementService" as SPMS <<service>>
+participant "FigureManagerService" as FMS <<service>>
+
+participant "showProposal\n:ShowProposal" as SP <<domain>>
+
+database "ShowProposalRepository" as SPR <<repository>>
+database "FigureRepository" as FR <<repository>>
+
+activate crm
+
+    crm -> UI: Asks to add figures to a proposal
+    activate UI
+
+        UI -> CTRL**: create
+        activate CTRL
+
+            CTRL -> AR: authorizationService()
+            activate AR
+
+                AR --> CTRL: authorizationService
+            deactivate AR
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF**: create
+                PC --> CTRL: factory
+            deactivate PC
+
+            CTRL -> RF: showProposals()
+            activate RF
+
+                RF --> CTRL: showProposalRepository
+            deactivate RF
+
+            CTRL -> RF: figures()
+            activate RF
+
+                RF --> CTRL: figureRepository
+            deactivate RF
+
+            CTRL -> SPMS**: create(null, showProposalRepository)
+            CTRL -> FMS**: create(null, figureRepository, null)
+        deactivate CTRL
+
+        UI -> CTRL: getAllProposals()
+        activate CTRL
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+            CTRL -> SPMS: allProposals()
+            activate SPMS
+
+                SPMS -> SPR: findAll()
+                activate SPR
+
+                    SPR --> SPMS: showProposals
+                deactivate SPR
+
+                SPMS --> CTRL: showProposals
+            deactivate SPMS
+
+            CTRL --> UI: showProposals
+        deactivate CTRL
+
+        UI --> crm: Displays list of show proposals
+    deactivate UI
+
+    crm -> UI: Selects a show proposal
+    activate UI
+
+        UI -> CTRL: getExclusiveCatalogue(customer)
+        activate CTRL
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+            CTRL -> FMS: exclusiveCatalogue(customer)
+            activate FMS
+
+                FMS -> FR: exclusiveCatalogue(customer)
+                activate FR
+
+                    FR --> FMS: exclusiveFigures
+                deactivate FR
+
+                FMS --> CTRL: exclusiveFigures
+            deactivate FMS
+
+            CTRL --> UI: exclusiveFigures
+        deactivate CTRL
+
+        UI --> crm: Displays list of figures
+    deactivate UI
+
+    crm -> UI: Selects a figure
+    activate UI
+
+        UI --> crm: Asks for confirmation
+    deactivate UI
+
+    crm -> UI: Confirms data
+    activate UI
+
+        UI -> CTRL: addFigureToProposal(showProposal, figure)
+        activate CTRL
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+            CTRL -> SPMS: addFigureToProposal(showProposal, figure)
+            activate SPMS
+
+                SPMS -> SP: addFigure(figure)
+
+                SPMS -> SPR: save(showProposal)
+                activate SPR
+
+                    SPR --> SPMS: showProposal
+                deactivate SPR
+
+                SPMS --> CTRL: showProposal
+            deactivate SPMS
+
+            CTRL --> UI: true/false
+        deactivate CTRL
+
+        UI --> crm: Display operation success
+    deactivate UI
+deactivate crm
+
+
+@enduml
