@@ -40,4 +40,13 @@ public class DSLVersionService {
     public Iterable<DSLVersion> versionsWithoutPlugin() {
         return this.versionRepository.findWithoutPlugin();
     }
+
+    /**
+     * Retrieves all DSL versions with a corresponding {@link DSLPlugin}.
+     *
+     * @return an iterable of {@code DSLVersion} entities with plugins
+     */
+    public Iterable<DSLVersion> versionsWithPlugin() {
+        return this.versionRepository.findWithPlugin();
+    }
 }

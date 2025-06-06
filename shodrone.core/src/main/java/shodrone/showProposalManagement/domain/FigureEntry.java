@@ -2,7 +2,6 @@ package shodrone.showProposalManagement.domain;
 
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
-import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
 import shodrone.figureManagement.domain.Figure;
@@ -25,24 +24,21 @@ public class FigureEntry implements AggregateRoot<Long> {
     @Embedded
     private FigurePosition figurePosition;
 
-    public FigureEntry(Figure figure) {
+    public FigureEntry(Figure figure, FigurePosition figurePosition) {
         Preconditions.nonNull(figure);
+        Preconditions.nonNull(figurePosition);
         this.figure = figure;
+        this.figurePosition = figurePosition;
     }
 
     protected FigureEntry() {}
-
-    public void changePosition(FigurePosition position) {
-        Preconditions.nonNull(position);
-        this.figurePosition = position;
-    }
 
     public String figure() {
         return this.figure.name().toString();
     }
 
-    public String figurePosition() {
-        return this.figurePosition.toString();
+    public int figurePosition() {
+        return this.figurePosition.position();
     }
 
     @Override
