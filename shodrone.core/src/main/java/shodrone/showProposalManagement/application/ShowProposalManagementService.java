@@ -4,9 +4,7 @@ import shodrone.customerManagement.domain.Customer;
 import shodrone.droneModelManagement.domain.DroneModel;
 import shodrone.figureManagement.domain.Figure;
 import shodrone.showProposalManagement.domain.DroneModelEntry;
-import shodrone.showProposalManagement.domain.ShowProposal;
-import shodrone.showProposalManagement.domain.ShowProposalBuilder;
-import shodrone.showProposalManagement.domain.ShowProposalVideo;
+import shodrone.showProposalManagement.domain.*;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
@@ -73,7 +71,8 @@ public class ShowProposalManagementService {
     }
 
     public ShowProposal addFigureToProposal(ShowProposal proposal, Figure figure) {
-        proposal.addFigure(figure);
+        FigureEntry entry = FigureEntryFactory.makeFigureEntry(figure, proposal.lastPosition() + 1);
+        proposal.addFigureEntry(entry);
         return proposalRepository.save(proposal);
     }
 
