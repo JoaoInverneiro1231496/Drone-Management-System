@@ -13,13 +13,7 @@ activate ACTOR
     ACTOR -> UI : Ask to configure a DSL plugin
     activate UI
 
-        UI --> ACTOR : List DSL versions
-    deactivate UI
-
-    ACTOR -> UI : Select DSL version
-    activate UI
-
-        UI --> ACTOR : Ask for the plugin file name
+        UI --> ACTOR : Ask for DSL version and the plugin file name
     deactivate UI
 
     ACTOR -> UI : Insert version and pluginFile
