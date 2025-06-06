@@ -123,8 +123,11 @@ int main(int argc, char *argv[]){
         if(status == -1) return 1;
     }
 
-    if(start_simulation(collision_threshold) == -1)
+    if(start_simulation(collision_threshold) == -1){
+        printf("An error ocurred during the simulation!\n");
         return 1;
-
+    }
+        
+    printf("The simulation was successfull!\n");
     return 0;
 }
