@@ -2,7 +2,6 @@ package shodrone.showProposalManagement.domain;
 
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
-import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
 import shodrone.figureManagement.domain.Figure;
