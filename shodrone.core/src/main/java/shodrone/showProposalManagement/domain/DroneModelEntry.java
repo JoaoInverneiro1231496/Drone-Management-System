@@ -60,7 +60,7 @@ public class DroneModelEntry implements AggregateRoot<Long> {
      * @throws NullPointerException     if model or quantity is null
      * @throws IllegalArgumentException if quantity is invalid as per {@link ShowDroneQtd}
      */
-    public DroneModelEntry(DroneModel model, ShowDroneQtd quantity) {
+    protected DroneModelEntry(DroneModel model, ShowDroneQtd quantity) {
         Preconditions.nonNull(model);
         Preconditions.nonNull(quantity);
 
@@ -72,6 +72,12 @@ public class DroneModelEntry implements AggregateRoot<Long> {
      * Protected no-args constructor for JPA.
      */
     protected DroneModelEntry() {}
+
+
+    public static DroneModelEntry valueOf(DroneModel droneModel, int quantity) {
+        return new DroneModelEntry(droneModel, ShowDroneQtd.valueOf(quantity));
+    }
+
 
     /**
      * Returns the name of the associated drone model.
