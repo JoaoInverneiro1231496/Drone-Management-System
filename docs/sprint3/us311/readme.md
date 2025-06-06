@@ -9,6 +9,27 @@
 
 "**US311** As a CRM Collaborator, I want to configure the list of drone models (number of drones and model) of a show proposal."
 
+> **Question:** Uma maneira de configurar a lista de drones num proposal seria, por exemplo, pedir ao utilizador o modelo do drone e em seguida pedir o número de drones para esse mesmo modelo, continuando assim para todos os modelos que ele quiser. Acha correto?
+>
+> > **Answer:** Pode ser. Tenha em atenção que "the number of drones of a given type in a proposal cannot exceed the total number of active drones of that type in the inventory."
+
+> **Question:** Queria confirmar algo, para não estar a assumir erradamente, sobre uma relação entre a US310 e a US311.
+Na US310, é referido que um número total de drones será incluído no show proposal, e que todas as figuras irão utilizar esses drones. Assim, ao configurar a lista de modelos de drones num show proposal, devo ter em atenção que a soma do número de drones de cada modelo não deve ultrapassar o número total de drones associado ao show proposal, correto?
+>
+> > **Answer:** Claro...
+
+> **Question:** Nesta funcionalidade também é possível remover drone models do proposal?
+>
+> > **Answer:** Não tenho nada contra poder remover modelos de drones durante a US311. Mas note que mexer na proposta tem de eliminar o teste e aprovação/validação.
+Também não pode ser possível, de forma alguma, mexer numa proposta que já foi enviada ao cliente.
+
+> **Question:** Na elaboração da análise de requisitos para a US supra identificada, o grupo 64 identificou uma dúvida sobre a possibilidade do colaborador encarregue do show proposal, ter a possibilidade de atualizar esse mesmo, mesmo após ter sido enviado.
+> No contexto em específico, é possível, adicionar ou remover modelos de drones ao show proposal, mesmo esse já ter sido enviado ao representante do cliente?
+Se possível, existe alguma restrição dessa aprovação (e.x. Se o cliente já tiver aprovado o show proposal, então essa proposta já não será editável)?
+>
+> > **Answer:** " ter a possibilidade de atualizar esse mesmo, mesmo após ter sido enviado."
+E como chegaram a essa brilhante conclusão?
+
 
 **Acceptance Criteria:**
 
