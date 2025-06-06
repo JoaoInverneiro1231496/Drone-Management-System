@@ -12,8 +12,8 @@ import shodrone.showRequestManagement.domain.ShowDate;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 
 import java.util.ArrayList;
@@ -82,13 +82,8 @@ public class ShowProposal implements AggregateRoot<Long> {
     @JoinColumn(name = "request_id", nullable = false)
     private ShowRequest showRequest;
 
-    @ManyToMany
-    @JoinTable(
-            name = "show_proposal_figures",
-            joinColumns = @JoinColumn(name = "show_proposal_id"),
-            inverseJoinColumns = @JoinColumn(name = "figure_id")
-    )
-    private List<Figure> figures;
+    @OneToMany
+    private Set<FigureEntry> entries;
 
     /**
      * The link to the simulation video of the drone show.
@@ -130,7 +125,7 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.date = date;
         this.droneQtd = quantity;
         this.template = template;
-        this.figures = new ArrayList<>();
+        this.entries = new HashSet<>();
         this.status = ShowProposalStatus.OPEN;
     }
 
@@ -309,19 +304,18 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.status = ShowProposalStatus.CLOSED;
     }
 
-    /**
-     * Adds a simulation video link to the show proposal.
-     *
-     * @param figure the {@code Figure} object representing a figure
-     * @throws IllegalArgumentException if the figure isn't {@code null}
-     *                                  or if the same figure is being added consecutively.
-     */
-    public void addFigure(Figure figure) {
-        Preconditions.nonNull(figure, "Figure cannot be null");
-        if(!this.figures.isEmpty()) {
-            Preconditions.ensure(!this.figures.get(figures.size()-1).sameAs(figure), "The same figure cannot be added consecutively");
+    public void addFigureEntry(FigureEntry entry) {
+        Preconditions.nonNull(entry, "Figure entry cannot be null");
+        if(!this.entries.isEmpty()) {
+            Preconditions.ensure(!checkIdenticalAdjacent(entry), "The same figure cannot be added consecutively");
         }
-        this.figures.add(figure);
+        this.entries.add(entry);
+    }
+
+    public boolean checkIdenticalAdjacent(FigureEntry entry) {
+        return entries.stream()
+                .anyMatch(adjEntry -> adjEntry.figure().equals(entry.figure()) &&
+                        adjEntry.figurePosition() == entry.figurePosition() - 1);
     }
 
     /**
@@ -362,6 +356,10 @@ public class ShowProposal implements AggregateRoot<Long> {
         Preconditions.nonNull(modelEntry, "DroneModelEntry cannot be null");
         Preconditions.ensure(status.isOpen(), "Only open proposals can add drone models");
         return this.modelEntry.add(modelEntry);
+    }
+
+    public int lastPosition() {
+        return this.entries.size() - 1;
     }
 
     /**
