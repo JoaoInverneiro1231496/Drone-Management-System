@@ -7,4 +7,6 @@ public interface ShowProposalRepository extends DomainRepository<Long, ShowPropo
     Iterable<ShowProposal> findWithoutVideoByCustomer(String customerVAT);
 
     Iterable<ShowProposal> findShowByCustomer(String customerVAT);
+
+    Iterable<ShowProposal> findOpenProposalsByCustomer(String customerVAT);
 }

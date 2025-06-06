@@ -101,6 +101,16 @@ public class ShowProposalManagementService {
     }
 
     /**
+     * Retrieves all proposals with status open made by the given customer.
+     *
+     * @param customer the customer whose shows are queried
+     * @return an iterable of {@link ShowProposal} instances of shows
+     */
+    public Iterable<ShowProposal> proposalsByCustomer(Customer customer) {
+        return proposalRepository.findOpenProposalsByCustomer(customer.identity().toString());
+    }
+
+    /**
      * This method creates a {@link DroneModelEntry} using the specified drone model and quantity,
      * adds it to the proposal, and persists the updated proposal in the repository.
      *

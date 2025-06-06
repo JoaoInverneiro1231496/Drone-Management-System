@@ -19,12 +19,12 @@ public class JpaDroneRepository extends JpaAutoTxRepository<Drone, DroneSerialNu
 
     @Override
     public int getDroneModelQuantity(DroneModel droneModel) {
-        final TypedQuery<Integer> query = createQuery(
-                "SELECT COUNT(*) FROM Drone d " +
+        final TypedQuery<Long> query = createQuery(
+                "SELECT COUNT(d) FROM Drone d " +
                 "WHERE d.droneModel = :droneModel",
-                Integer.class
+                Long.class
         );
         query.setParameter("droneModel", droneModel);
-        return query.getSingleResult();
+        return query.getSingleResult().intValue();
     }
 }

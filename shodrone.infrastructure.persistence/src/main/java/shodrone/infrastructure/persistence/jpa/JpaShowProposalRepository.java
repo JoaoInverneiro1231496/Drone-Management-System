@@ -44,4 +44,17 @@ public class JpaShowProposalRepository extends JpaAutoTxRepository<ShowProposal,
         query.setParameter("customerVAT", VATNumber.valueOf(customerVAT));
         return query.getResultList();
     }
+
+    @Override
+    public Iterable<ShowProposal> findOpenProposalsByCustomer(String customerVAT) {
+        final TypedQuery<ShowProposal> query = createQuery(
+                "SELECT p FROM ShowProposal p " +
+                        "JOIN p.showRequest r " +
+                        "JOIN r.customer c " +
+                        "WHERE p.status = 'OPEN' AND c.vat = :customerVAT",
+                ShowProposal.class
+        );
+        query.setParameter("customerVAT", VATNumber.valueOf(customerVAT));
+        return query.getResultList();
+    }
 }

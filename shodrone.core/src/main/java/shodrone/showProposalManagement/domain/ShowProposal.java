@@ -383,6 +383,15 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Checks if the show proposal is open.
+     *
+     * @return {@code true} if the proposal was opened, {@code false} otherwise
+     */
+    public boolean isOpened() {
+        return this.status.isOpen();
+    }
+
+    /**
      * Compares this proposal to another domain object by identity.
      *
      * @param other the object to compare
