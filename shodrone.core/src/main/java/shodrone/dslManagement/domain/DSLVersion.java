@@ -1,4 +1,4 @@
-package shodrone.DSLVersionManagement.domain;
+package shodrone.dslManagement.domain;
 
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
@@ -28,20 +28,28 @@ public class DSLVersion implements AggregateRoot<Long> {
     private Version version;
 
     /**
+     * The DSL plugin this version is associated with.
+     */
+    @OneToOne(optional = false)
+    private DSLPlugin plugin;
+
+    /**
      * Version field for optimistic concurrency control.
      */
     @jakarta.persistence.Version
     private Long versionConcurrency;
 
     /**
-     * Constructs a new {@code DSLVersion} with the given {@link Version}.
+     * Constructs a new {@code DSLVersion} with the given {@link Version} and {@link DSLPlugin}.
      *
      * @param version the DSL version to assign
-     * @throws IllegalArgumentException if {@code version} is {@code null}
+     * @param plugin the DSL plugin to assign
+     * @throws IllegalArgumentException if {@code version} or {@code plugin} is {@code null}
      */
-    public DSLVersion(Version version) {
-        Preconditions.nonNull(version);
+    public DSLVersion(Version version, DSLPlugin plugin) {
+        Preconditions.noneNull(version, plugin);
         this.version = version;
+        this.plugin = plugin;
     }
 
     /**
@@ -58,6 +66,15 @@ public class DSLVersion implements AggregateRoot<Long> {
      */
     public String version() {
         return this.version.toString();
+    }
+
+    /**
+     * Retrieves the string representation of the DSL plugin file.
+     *
+     * @return the plugin's file name
+     */
+    public String pluginFile() {
+        return this.plugin.fileName();
     }
 
     /**

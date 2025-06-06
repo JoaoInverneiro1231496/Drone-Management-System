@@ -1,4 +1,4 @@
-package shodrone.DSLVersionManagement.domain;
+package shodrone.dslManagement.domain;
 
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
