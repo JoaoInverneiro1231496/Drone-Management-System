@@ -2,12 +2,14 @@ package shodrone.showProposalManagement.domain;
 
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
-import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
 import shodrone.figureManagement.domain.Figure;
 
-@Embeddable
+@Entity
+@Table(
+        name = "T_FIGURE_ENTRY"
+)
 public class FigureEntry implements AggregateRoot<Long> {
     private static final long serialVersionUID = 1L;
 
@@ -19,15 +21,24 @@ public class FigureEntry implements AggregateRoot<Long> {
     @JoinColumn(name = "figure_id")
     private Figure figure;
 
-    public FigureEntry(Figure figure) {
+    @Embedded
+    private FigurePosition figurePosition;
+
+    public FigureEntry(Figure figure, FigurePosition figurePosition) {
         Preconditions.nonNull(figure);
+        Preconditions.nonNull(figurePosition);
         this.figure = figure;
+        this.figurePosition = figurePosition;
     }
 
     protected FigureEntry() {}
 
     public String figure() {
         return this.figure.name().toString();
+    }
+
+    public int figurePosition() {
+        return this.figurePosition.position();
     }
 
     @Override

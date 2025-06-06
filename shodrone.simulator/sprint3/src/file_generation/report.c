@@ -133,7 +133,7 @@ void write_simulation_report(SimulationReport *report) {
     result = append_string(result, "------------|-----------|-------------\n");
 
     for(int i = 0; i < report->total_drones; i++){
-        result = append_formatted(result, "   %3d#     |   %d    |  %s\n", i + 1, report->drones[i],
+        result = append_formatted(result, "   %3d#     |   %5d   |  %s\n", i + 1, report->drones[i],
         has_collided(report->drones[i], report->collisions, report->collision_count) ? "Collided" : "OK");
     }
 

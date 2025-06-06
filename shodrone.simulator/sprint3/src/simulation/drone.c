@@ -13,26 +13,18 @@
 #include "../../include/drone.h"
 
 /**
- * @brief Stores the signal received by the process. Used to synchronize with signal handlers.
- */
-volatile sig_atomic_t signal_received = 0;
-
-/**
  * @brief Handles coordination signals (e.g., SIGUSR1) sent to the drone process.
  *
  * For SIGUSR1, prints a collision warning with the drone's PID to STDOUT.
- * Sets the global `signal_received` to the received signal number.
  *
  * @param sig Signal number received.
  */
 void signal_handler(int sig) {
-    signal_received = sig;
+    if(sig != SIGUSR1) return;
 
-    if(sig == SIGUSR1) {
-        char msg[256];
-        snprintf(msg, sizeof(msg), "Collision detected! Drone %d collided!\n", getpid());
-        write(STDOUT_FILENO, msg, strlen(msg));
-    }
+    char msg[256];
+    snprintf(msg, sizeof(msg), "Collision detected! Drone %d collided!\n", getpid());
+    write(STDOUT_FILENO, msg, strlen(msg));
 }
 
 /**
@@ -63,7 +55,7 @@ int setup_signal_handler(int signum, void (*handler)(int), int block_sigint_term
     memset(&sa, 0, sizeof(struct sigaction)); // Set the structure to zeroes
     sa.sa_handler = handler;
     sigemptyset(&sa.sa_mask);
-    sa.sa_flags = 0;
+    sa.sa_flags = SA_RESTART;
 
     if(block_sigint_term){
         sigaddset(&sa.sa_mask, SIGINT);
@@ -98,19 +90,9 @@ int setup_term_handlers() {
 }
 
 
-int drone_process(char* filename, DroneSlot* slot) {
+int drone_process(char* filename, DroneSlot* slot, Barrier* barrier) {
     if(!setup_coordination_handlers() || !setup_term_handlers())
         return 0;
-
-    // Block SIGUSR1 and SIGUSR2 now
-    sigset_t full_mask, empty_set;
-    sigemptyset(&full_mask);
-    sigaddset(&full_mask, SIGUSR1);
-    sigaddset(&full_mask, SIGUSR2);
-    sigprocmask(SIG_BLOCK, &full_mask, NULL);
-
-    // Prepare a mask that *unblocks* the signals during suspend
-    sigemptyset(&empty_set); 
 
     // Make the path for the file
     char path[FILE_NAME_LENGTH];
@@ -131,9 +113,8 @@ int drone_process(char* filename, DroneSlot* slot) {
 
     // Make the semaphores
     sem_t* sem_ready = sem_open(slot->sem_ready_name, 0);
-    sem_t* sem_done = sem_open(slot->sem_done_name, 0);
-    if (sem_ready == SEM_FAILED || sem_done == SEM_FAILED) {
-        print_error("Drone couldnt open the semaphore");
+    if (sem_ready == SEM_FAILED) {
+        print_error("Drone couldnt open the 'ready' semaphore");
         free(coords);
         free(file_data);
         return 0;
@@ -158,8 +139,6 @@ int drone_process(char* filename, DroneSlot* slot) {
             atoi(values[0]), atoi(values[1]), atoi(values[2])
         };
 
-        sem_wait(sem_done);  // Wait for coordinator to read
-
         // Update the point
         slot->point = point;
 
@@ -168,19 +147,14 @@ int drone_process(char* filename, DroneSlot* slot) {
 
         sem_post(sem_ready); // Signal coordinator
 
-        signal_received = 0;
-        while (!signal_received) {
-            sigsuspend(&empty_set);  // This temporarily unblocks SIGUSR1/SIGUSR2
-        }
+        // Wait for coordinator to advance to next timestep
+        wait_barrier(barrier);
 
         // Free the memory
         for(int j = 0; j < value_count; j++) free(values[j]);
         free(values);
         free(coords[i]);
     }
-
-    // Restore original mask
-    sigprocmask(SIG_SETMASK, &empty_set, NULL);
 
     free(coords);
     free(file_data);

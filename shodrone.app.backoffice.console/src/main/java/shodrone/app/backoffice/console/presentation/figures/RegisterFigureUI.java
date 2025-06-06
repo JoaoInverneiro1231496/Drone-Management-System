@@ -4,6 +4,8 @@ import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
+import shodrone.DSLVersionManagement.application.DSLVersionPrinter;
+import shodrone.DSLVersionManagement.domain.DSLVersion;
 import shodrone.app.backoffice.console.presentation.categories.SelectCategoriesUI;
 import shodrone.app.common.console.util.InputValidation;
 import shodrone.categoryManagement.domain.Category;
@@ -22,7 +24,7 @@ public class RegisterFigureUI extends AbstractUI {
 
     private static final Pattern VALID_CHOICE = Pattern.compile("^[12]$");
     private static final Pattern VALID_DATE = Pattern.compile("^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/\\d{4}$");
-
+    private static final Pattern VALID_FILE_NAME_PATTERN = Pattern.compile("^[\\w,\\s-]+\\.txt");
 
     @Override
     protected boolean doShow() {
@@ -79,6 +81,12 @@ public class RegisterFigureUI extends AbstractUI {
         final SystemUser systemUser = controller.getCurrentSystemUser();
 
 
+        // Figure's information: DSL File Name
+        final String dsl = InputValidation.getValidStringInput("DSL file name: ", inputFile -> VALID_FILE_NAME_PATTERN.matcher(inputFile).matches(),
+                () -> "Invalid description file format. It should be .txt" );
+
+        // Figure's information: DSL Version
+        DSLVersion version = requestVersions();
 
 
         // Confirmation ----------------------
@@ -128,10 +136,8 @@ public class RegisterFigureUI extends AbstractUI {
 
 
     private Set<Category> requestCategories(){
-
         return selectCategoriesUI.selectMoreThanOneFromCategoryCatalog();
     }
-
 
 
     /**
@@ -151,6 +157,34 @@ public class RegisterFigureUI extends AbstractUI {
         }while(selected == null);
 
         return selected;
+    }
+
+    /**
+     * Displays a list of DSL versions for user selection.
+     *
+     * @return the selected {@link DSLVersion}, or null if none selected
+     */
+    private DSLVersion requestVersions() {
+        Iterable<DSLVersion> dslVersions = controller.getVersionsWithPlugin();
+
+        // Check if there are versions
+        if(!dslVersions.iterator().hasNext()) {
+            System.out.println("There are currently no version in the system associated to a plugin.");
+            return null;
+        }
+
+        SelectWidget<DSLVersion> selectWidget = new SelectWidget<>("", dslVersions, new DSLVersionPrinter());
+        System.out.printf("%s\n%s", "Select a DSL Version:", "#  Version");
+        selectWidget.show();
+
+        DSLVersion version = selectWidget.selectedElement();
+
+
+        if(version == null) {
+            System.out.println("\nNo version has been selected.");
+        }
+
+        return version;
     }
 
     /**

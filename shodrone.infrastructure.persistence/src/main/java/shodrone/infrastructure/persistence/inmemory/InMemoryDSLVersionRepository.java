@@ -16,4 +16,10 @@ public class InMemoryDSLVersionRepository extends InMemoryDomainRepository<DSLVe
         // TODO: Implement this function
         throw new UnsupportedOperationException("NOT IMPLEMENTED YET");
     }
+
+    @Override
+    public Iterable<DSLVersion> findWithPlugin() {
+        // TODO: Implement this function
+        throw new UnsupportedOperationException("NOT IMPLEMENTED YET");
+    }
 }

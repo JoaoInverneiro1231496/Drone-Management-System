@@ -165,14 +165,19 @@ Category "1" --> "1" CategoryStatus
 Category "1" --> "1" CategoryCreationDate
 Category "1" --> "1" CategoryAlterationDate
 
-
-package "DSLVersionAggregate" {
-
+package "DSLAggregate" {
     entity DSLVersion <<  root  >>{}
     class Version << (V,#FFAAAA) >>{}
+
+    entity DSLPlugin {}
+    class PluginFileName << (V,#FFAAAA) >>{}
 }
 
-DSLVersion "1" -> "1" Version
+DSLVersion "1" -> "         1" Version
+
+DSLPlugin "1" -> "         1" DSLAggregate.PluginFileName
+
+DSLVersion "1" --> "1" DSLPlugin : analysed by >
 
 package "ProposalTemplatePluginAggregate" {
 
@@ -183,7 +188,6 @@ package "ProposalTemplatePluginAggregate" {
 
 ProposalTemplatePlugin "1" -> "       1" ProposalTemplatePluginAggregate.PluginName
 ProposalTemplatePlugin  "1" --> "1   " ProposalTemplatePluginAggregate.PluginFileName
-
 
 package "DroneAggregate" {
 
@@ -228,14 +232,6 @@ package "ProgrammingLanguagePluginAggregate" {
 ProgrammingLanguagePlugin "1" -> "       1" ProgrammingLanguagePluginAggregate.PluginName
 ProgrammingLanguagePlugin "1" --> "1   " ProgrammingLanguagePluginAggregate.PluginFileName
 
-package "DSLPluginAggregate" {
-
-    entity DSLPlugin <<  root  >> {}
-    class PluginFileName << (V,#FFAAAA) >>{}
-}
-
-DSLPlugin "1" --> "1   " DSLPluginAggregate.PluginFileName
-
 /'
     The connections between packages:
 '/
@@ -255,7 +251,6 @@ ShowProposalTemplate "1" <-- "*" ShowProposal : has <
 
 Figure "*" -> "1" DSLVersion : has >
 
-DSLVersion "1" <-- "0..1" DSLPlugin : analysis <
 ShowProposalTemplate "*" ---> "1  " ProposalTemplatePlugin : validated by >
 
 Figure "1" <- "*" FigureEntry : \n\n\nhas <

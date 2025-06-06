@@ -1,6 +1,6 @@
 grammar ProposalTemplate;
 
-template: header body attachment EOF;
+start: header body attachment EOF;
 
 header: greetings NEWLINE companyInfo NEWLINE+ introHeader NEWLINE proposal NEWLINE+;
 body: introBody NEWLINE+ ensurance NEWLINE+ ending NEWLINE+ managerName NEWLINE+ pageBreak NEWLINE+;

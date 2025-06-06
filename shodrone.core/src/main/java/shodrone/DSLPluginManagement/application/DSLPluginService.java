@@ -32,4 +32,8 @@ public class DSLPluginService {
         DSLPlugin dslPlugin = DSLPluginFactory.makeDLSPlugin(version, pluginFile);
         return pluginRepository.save(dslPlugin);
     }
+
+    public Iterable<DSLPlugin> allPlugins() {
+        return pluginRepository.findAll();
+    }
 }

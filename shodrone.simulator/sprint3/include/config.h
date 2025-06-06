@@ -13,5 +13,8 @@
 #define LOG_DIRECTORY "logs"
 
 #define DRONE_SHM_NAME "/drone_shared_mem"
+#define BARRIER_SHM_NAME "/barrier_shared_mem"
+
+#define DRONE_SEM_READY "/sem_ready_"
 
 #endif 

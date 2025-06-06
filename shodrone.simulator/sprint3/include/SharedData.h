@@ -6,6 +6,7 @@
 
 #include <semaphore.h>
 #include "Point3D.h"
+#include "Barrier.h"
 
 /**
  * @brief Represents a slot in shared memory for a single drone.
@@ -16,7 +17,6 @@
 typedef struct {
     Point3D point;                      /**< Current 3D position of the drone. >*/
     char sem_ready_name[MAX_SEM_NAME];  /**< Name of the "ready" semaphore. >*/
-    char sem_done_name[MAX_SEM_NAME];   /**< Name of the "done" semaphore. >*/
     int status;                         /**< Indicates if a drone has finished (e.g. 0 when active, -1 when done) >*/
 } DroneSlot;
 
@@ -31,7 +31,6 @@ typedef struct {
     DroneSlot slots[];  /**< Flexible array of drone slots in shared memory. >*/
 } SharedDrones;
 
-
 /**
  * @brief Creates and initializes a shared memory segment for multiple drone slots.
  *
@@ -42,21 +41,21 @@ typedef struct {
  * @param drone_count Number of drone slots to allocate.
  * @param shm_fd_out Pointer to an int where the shared memory file descriptor will be stored.
  * @param shm_name Name of the shared memory object.
+ * @param sem_name Name of the semaphore.
  * 
  * @return Pointer to the mapped and initialized `SharedDrones` structure, or NULL on failure.
  */
-SharedDrones* create_shared_drones(int drone_count, int* shm_fd_out, char* shm_name);
+SharedDrones* create_shared_drones(int drone_count, int* shm_fd_out, char* shm_name, char* sem_name);
 
 /**
- * @brief Opens the "ready" and "done" semaphores for all drone slots.
+ * @brief Opens the "ready" semaphore for all drone slots.
  *
  * @param shared Pointer to the initialized `SharedDrones` structure.
  * @param sem_ready_arr Array to store pointers to "ready" semaphores.
- * @param sem_done_arr Array to store pointers to "done" semaphores.
  *
  * @return 0 on success, -1 if any semaphore fails to open.
  */
-int open_semaphores(SharedDrones* shared, sem_t** sem_ready_arr, sem_t** sem_done_arr);
+int open_semaphores(SharedDrones* shared, sem_t** sem_ready_arr);
 
 /**
  * @brief Cleans up and frees the shared drones structure and associated resources.
@@ -80,5 +79,29 @@ void free_shared_drones(SharedDrones* shared, int shm_fd, char* shm_name);
  */
 DroneSlot *get_drone_slot(SharedDrones *shared, int position);
 
+/**
+ * @brief Creates a shared memory region and initializes a reusable barrier.
+ *
+ * This function allocates shared memory for a `Barrier` structure, maps it into the
+ * process address space, and initializes it to synchronize `process_count` processes.
+ *
+ * @param shm_fd_out Pointer to an integer where the created shared memory file descriptor will be stored.
+ * @param shm_name Name of the shared memory object (e.g., "/barrier_shm").
+ * @param process_count Total number of processes that must synchronize at the barrier.
+ * @return Pointer to the initialized `Barrier` structure in shared memory, or `NULL` on failure.
+ */
+Barrier* create_shared_barrier(int* shm_fd_out, char* shm_name, int process_count);
+
+/**
+ * @brief Frees resources associated with a shared `Barrier` in memory.
+ *
+ * Unmaps the shared memory region from the address space, closes the shared memory file descriptor,
+ * and removes the shared memory object from the system.
+ *
+ * @param barrier Pointer to the `Barrier` structure to be deallocated.
+ * @param shm_fd File descriptor of the shared memory to close.
+ * @param shm_name Name of the shared memory object to unlink (delete).
+ */
+void free_barrier(Barrier* barrier, int shm_fd, char* shm_name);
 
 #endif 

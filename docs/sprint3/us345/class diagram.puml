@@ -1,0 +1,144 @@
+@startuml
+
+    package presentation
+    {
+        class AddFigureToProposalUI{}
+    }
+
+    package application
+    {
+        class AddFigureToProposalController{
+            + AddFigureToProposalController()
+            + getAllProposals() : Iterable<ShowProposal>
+            + getAllDroneModels() : Iterable<DroneModel>
+            + getDronesByModel(Model) : Iterable<Drone>
+            + addDronesToProposal(ShowProposal, DroneModel, Drone) : boolean
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class ShowProposalManagementService{
+            + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
+            + allProposals() : Iterable<ShowProposal>
+            + addFigureToProposal(ShowProposal, Figure) : showProposal
+        }
+
+        class FigureManagerService{
+            + FigureManagerService(FigureBuilder, FigureRepository, ShodroneUserRepository)
+            + exclusiveCatalogue(Customer) : List<Figure>
+        }
+    }
+
+    package domain
+    {
+        package model
+        {
+            class Figure {}
+
+            class Customer {}
+        }
+
+        package repositories
+        {
+            interface ShowProposalRepository{
+                + findAll() : Iterable<ShowProposal>
+                + save(ShowProposal) : ShowProposal
+            }
+
+            interface FigureRepository{
+                + exclusiveCatalogue(Customer) : List<Figure>
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class  JpaShowProposalRepository{
+                    + findAll() : Iterable<ShowProposal>
+                    + save(ShowProposal) : ShowProposal
+                }
+
+                class JpaFigureRepository{
+                    + exclusiveCatalogue(Customer) : List<Figure>
+                }
+
+                class JpaRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                    + figures() : FigureRepository
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryShowProposalRepository{
+                    + findAll() : Iterable<ShowProposal>
+                    + save(ShowProposal) : ShowProposal
+                }
+
+                class InMemoryFigureRepository{
+                    + exclusiveCatalogue(Customer) : List<Figure>
+                }
+
+                class InMemoryRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                    + figures() : FigureRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + showProposals() : ShowProposalRepository
+            + figures() : FigureRepository
+        }
+    }
+
+    AddFigureToProposalUI ..> AddFigureToProposalController
+
+    AddFigureToProposalController ..> AuthzRegistry
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+
+    AddFigureToProposalController --> "1" AuthorizationService : authz
+
+    AddFigureToProposalController ..> PersistenceContext
+    AddFigureToProposalController ..> RepositoryFactory
+
+    AddFigureToProposalController --> "1" ShowProposalManagementService : showService
+    AddFigureToProposalController --> "1" FigureManagerService : droneService
+
+    ShowProposalManagementService --> "1" ShowProposalRepository : proposalRepository
+
+    FigureManagerService --> "1" FigureRepository : figureRepository
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    RepositoryFactory <|.. InMemoryRepositoryFactory
+    RepositoryFactory <|.. JpaRepositoryFactory
+
+    JpaRepositoryFactory ..> JpaShowProposalRepository
+    JpaRepositoryFactory ..> JpaFigureRepository
+
+    InMemoryRepositoryFactory ..> InMemoryShowProposalRepository
+    InMemoryRepositoryFactory ..> InMemoryFigureRepository
+
+    ShowProposalRepository <|. JpaShowProposalRepository
+    ShowProposalRepository <|. InMemoryShowProposalRepository
+
+    FigureRepository <|. JpaFigureRepository
+    FigureRepository <|. InMemoryFigureRepository
+
+@enduml
