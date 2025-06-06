@@ -2,8 +2,7 @@ package shodrone.figureManagement.domain;
 
 import eapli.framework.domain.model.DomainFactory;
 import eapli.framework.validations.Preconditions;
-import shodrone.DSLVersionManagement.domain.DSLVersion;
-import shodrone.categoryManagement.domain.Category;
+import shodrone.dslManagement.domain.DSLVersion;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.userManagement.domain.ShodroneUser;
 

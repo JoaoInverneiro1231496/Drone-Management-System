@@ -30,7 +30,7 @@ public class DSLVersion implements AggregateRoot<Long> {
     /**
      * The DSL plugin this version is associated with.
      */
-    @OneToOne(optional = false)
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
     private DSLPlugin plugin;
 
     /**
