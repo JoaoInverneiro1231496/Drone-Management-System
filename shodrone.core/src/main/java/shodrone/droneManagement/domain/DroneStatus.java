@@ -8,12 +8,6 @@ import java.text.ParseException;
 import java.util.Calendar;
 import java.util.Objects;
 
-enum DroneStatusEnum{
-    ACTIVE,
-    NOT_WORKING,
-    IN_MAINTENANCE
-}
-
 /**
  * Represents the status of a drone as a value object.
  * <p>

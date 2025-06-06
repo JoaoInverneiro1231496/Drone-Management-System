@@ -256,6 +256,15 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Returns the total quantity of drones across all drone model entries in the proposal.
+     *
+     * @return the total number of drones included in all model entries
+     */
+    public int totalDroneModelQuantity() {
+        return modelEntry.stream().mapToInt(DroneModelEntry::quantity).sum();
+    }
+
+    /**
      * Marks the proposal as being tested.
      *
      * @throws IllegalStateException if the proposal is not in the OPEN state
@@ -347,15 +356,24 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
-     * Adds a {@link DroneModelEntry} to this proposal or entity.
+     * Adds a {@link DroneModelEntry} to the show proposal if it meets the business constraints.
      *
-     * @param modelEntry the drone model entry to add
-     * @throws NullPointerException if {@code modelEntry} is null
-     * @throws IllegalStateException if the proposal is not open
+     * @param modelEntry the {@code DroneModelEntry} to be added (must not be null)
+     * @return {@code true} if the entry was successfully added to the proposal; {@code false} otherwise
+     * @throws NullPointerException if {@code modelEntry} is {@code null}
+     * @throws IllegalStateException if the proposal is not in an open state
+     * @throws IllegalArgumentException if adding the entry exceeds the allowed total drone quantity for the proposal
      */
     public boolean addDroneModelEntry(DroneModelEntry modelEntry) {
         Preconditions.nonNull(modelEntry, "DroneModelEntry cannot be null");
         Preconditions.ensure(status.isOpen(), "Only open proposals can add drone models");
+
+        //Checks if the current quantity of drones exceeds the quantity specified by the proposal
+        int totalDroneModelQuantity = totalDroneModelQuantity() + modelEntry.quantity();
+        if (totalDroneModelQuantity > droneQtd()) {
+            throw new IllegalArgumentException("Adding this Drone Model entry exceeds the total drone quantity for the proposal.");
+        }
+
         return this.modelEntry.add(modelEntry);
     }
 
