@@ -1,15 +1,11 @@
 package shodrone.figureManagement.application;
 
-import com.sun.source.util.Plugin;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
-import shodrone.DSLPluginManagement.application.DSLPluginService;
-import shodrone.DSLPluginManagement.domain.DSLPlugin;
-import shodrone.DSLPluginManagement.repositories.DSLPluginRepository;
-import shodrone.DSLVersionManagement.application.DSLVersionService;
-import shodrone.DSLVersionManagement.domain.DSLVersion;
-import shodrone.DSLVersionManagement.repositories.DSLVersionRepository;
+import shodrone.dslManagement.application.DSLVersionService;
+import shodrone.dslManagement.domain.DSLVersion;
+import shodrone.dslManagement.repositories.DSLVersionRepository;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.application.CustomerManagementService;
 import shodrone.customerManagement.domain.Customer;
@@ -20,8 +16,6 @@ import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.userManagement.domain.ShodroneRoles;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 
 public class RegisterFigureController {
@@ -29,7 +23,6 @@ public class RegisterFigureController {
     private final AuthorizationService authz;
     private final FigureManagerService figureSvc;
     private final CustomerManagementService customerSvc;
-    private final DSLPluginService dslPluginSvc;
     private final DSLVersionService dslVersionSvc;
 
     /**
@@ -39,13 +32,11 @@ public class RegisterFigureController {
         FigureRepository figureRepository = PersistenceContext.repositories().figures();
         ShodroneUserRepository shodroneUserRepository = PersistenceContext.repositories().shodroneUsers();
         CustomerRepository customerRepository = PersistenceContext.repositories().customers();
-        DSLPluginRepository dslPluginRepository = PersistenceContext.repositories().dslPlugins();
         DSLVersionRepository dslVersionRepository = PersistenceContext.repositories().dslVersions();
 
         this.authz = AuthzRegistry.authorizationService();
         this.figureSvc = new FigureManagerService(new FigureBuilder(), figureRepository, shodroneUserRepository);
         this.customerSvc = new CustomerManagementService(null, customerRepository);
-        this.dslPluginSvc = new DSLPluginService(dslPluginRepository);
         this.dslVersionSvc = new DSLVersionService(dslVersionRepository);
     }
 

@@ -4,7 +4,7 @@ import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
-import shodrone.DSLVersionManagement.domain.DSLVersion;
+import shodrone.dslManagement.domain.DSLVersion;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.userManagement.domain.ShodroneUser;

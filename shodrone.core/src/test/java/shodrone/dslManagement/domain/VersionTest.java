@@ -1,4 +1,4 @@
-package shodrone.DSLVersionManagement.domain;
+package shodrone.dslManagement.domain;
 
 import org.junit.jupiter.api.Test;
 

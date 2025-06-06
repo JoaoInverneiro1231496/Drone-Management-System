@@ -1,10 +1,10 @@
-package shodrone.DSLPluginManagement.domain;
+package shodrone.dslManagement.domain;
 
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
+import eapli.framework.domain.model.DomainEntity;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
-import shodrone.DSLVersionManagement.domain.DSLVersion;
 import shodrone.common.domain.PluginFileName;
 
 /**
@@ -17,7 +17,7 @@ import shodrone.common.domain.PluginFileName;
 @Table(
         name = "T_DSLPLUGIN"
 )
-public class DSLPlugin implements AggregateRoot<Long> {
+public class DSLPlugin implements DomainEntity<Long> {
 
     /**
      * The unique identifier for the DSL plugin (auto-generated).
@@ -33,27 +33,19 @@ public class DSLPlugin implements AggregateRoot<Long> {
     private PluginFileName fileName;
 
     /**
-     * The DSL version this plugin is associated with.
-     */
-    @OneToOne(optional = false)
-    private DSLVersion version;
-
-    /**
      * Version field for optimistic concurrency control.
      */
     @jakarta.persistence.Version
     private Long versionConcurrency;
 
     /**
-     * Constructs a new {@code DSLPlugin} with the specified version and plugin file name.
+     * Constructs a new {@code DSLPlugin} with the specified plugin file name.
      *
-     * @param version     the DSL version associated with this plugin
      * @param pluginFile  the plugin file name
-     * @throws IllegalArgumentException if any of the parameters are {@code null}
+     * @throws IllegalArgumentException if  the plugin file name is {@code null}
      */
-    public DSLPlugin(DSLVersion version, PluginFileName pluginFile) {
-        Preconditions.noneNull(version, pluginFile);
-        this.version = version;
+    public DSLPlugin(PluginFileName pluginFile) {
+        Preconditions.noneNull(pluginFile);
         this.fileName = pluginFile;
     }
 
@@ -66,15 +58,6 @@ public class DSLPlugin implements AggregateRoot<Long> {
 
     public String fileName() {
         return this.fileName.toString();
-    }
-
-    /**
-     * Retrieves the string representation of the DSL version.
-     *
-     * @return the version string (e.g., "1.0.0")
-     */
-    public String version() {
-        return this.version.version();
     }
 
     /**

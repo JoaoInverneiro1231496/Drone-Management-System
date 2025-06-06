@@ -1,7 +1,7 @@
-package shodrone.DSLVersionManagement.application;
+package shodrone.dslManagement.application;
 
 import eapli.framework.visitor.Visitor;
-import shodrone.DSLVersionManagement.domain.DSLVersion;
+import shodrone.dslManagement.domain.DSLVersion;
 
 /**
  * A {@link Visitor} implementation for printing {@link DSLVersion} objects.
