@@ -12,6 +12,9 @@ import shodrone.showProposalManagement.application.AddDronesController;
 import shodrone.showProposalManagement.application.ShowProposalPrinter;
 import shodrone.showProposalManagement.domain.ShowProposal;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 public class AddDronesUI extends AbstractUI {
 
     private final AddDronesController controller = new AddDronesController();
@@ -23,28 +26,41 @@ public class AddDronesUI extends AbstractUI {
 
         if(proposal == null) return false;
 
-        DroneModel droneModel = showDroneModels();
+        Map<DroneModel, Integer> addedDrones = new LinkedHashMap<>();
+        boolean addingMoreDrones = true;
 
-        if(droneModel == null) return false;
+        while(addingMoreDrones) {
+            DroneModel droneModel = showDroneModels();
 
-        int quantity = InputValidation.getValidIntInput("Enter drone quantity: ", inputQuantity -> inputQuantity > 0,
-                () -> "Quantity must be a positive number!");
+            if (droneModel == null) return false;
+
+            int quantity = InputValidation.getValidIntInput("Enter drone quantity: ", inputQuantity -> inputQuantity > 0,
+                    () -> "Quantity must be a positive number!");
 
 
-        System.out.println("\nShow Proposal information: ");
-        showProposalData(proposal, droneModel, quantity);
+            System.out.println("\nShow Proposal information: ");
+            showProposalData(proposal, droneModel, quantity);
 
-        boolean confirm = Console.readBoolean("Do you want to add this drone? (y/n)");
+            boolean confirm = Console.readBoolean("Do you want to add this drone? (y/n)");
 
-        if(confirm) {
-            boolean success = controller.addDrones(proposal, droneModel, quantity);
+            if (confirm) {
+                boolean success = controller.addDrones(proposal, droneModel, quantity);
 
-            if(!success) {
-                System.out.println("Error adding drone!");
-                return false;
+                if (!success) {
+                    System.out.println("Error adding drone!");
+                    return false;
+                }
+                addedDrones.put(droneModel, quantity);
+                System.out.println("Successfully added drone!");
             }
 
-            System.out.println("Successfully added drone!");
+            addingMoreDrones = Console.readBoolean("Would you like add another Drone Model to this proposal? (y/n)");
+        }
+
+        if(!addedDrones.isEmpty()){
+            showDroneModelsAdded(addedDrones);
+        }else{
+            System.out.println("\nNo Drone Models were added!");
         }
 
         return false;
@@ -139,6 +155,15 @@ public class AddDronesUI extends AbstractUI {
         System.out.println("DroneModel: " + droneModel.getName());
         System.out.println("Model Quantity: " + quantity + " units");
 
+    }
+
+    private void showDroneModelsAdded(Map<DroneModel, Integer> addedDroneModels) {
+        System.out.println("Drone Models added: ");
+        for (Map.Entry<DroneModel, Integer> entry : addedDroneModels.entrySet()) {
+            DroneModel droneModel = entry.getKey();
+            Integer quantity = entry.getValue();
+            System.out.printf(" - %s: %d units\n", droneModel.getName(), quantity);
+        }
     }
 
     @Override
