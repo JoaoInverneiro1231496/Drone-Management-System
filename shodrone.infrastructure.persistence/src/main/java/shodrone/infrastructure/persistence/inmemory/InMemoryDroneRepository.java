@@ -5,10 +5,24 @@ import eapli.framework.infrastructure.repositories.impl.inmemory.InMemoryDomainR
 import shodrone.droneManagement.domain.Drone;
 import shodrone.droneManagement.domain.DroneSerialNumber;
 import shodrone.droneManagement.repositories.DroneRepository;
+import shodrone.droneModelManagement.domain.DroneModel;
 
 public class InMemoryDroneRepository extends InMemoryDomainRepository<Drone, DroneSerialNumber> implements DroneRepository {
 
     static {
         InMemoryInitializer.init();
+    }
+
+    @Override
+    public int getDroneModelQuantity(DroneModel droneModel) {
+        int quantity = 0;
+
+        for(Drone drone : findAll()) {
+            if(drone.getDroneModel().equals(droneModel.getName())) {
+                quantity++;
+            }
+        }
+
+        return quantity;
     }
 }

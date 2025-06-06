@@ -47,6 +47,7 @@ import shodrone.app.backoffice.console.presentation.dslPlugins.RegisterDSLPlugin
 import shodrone.app.backoffice.console.presentation.figures.CatalogUI;
 import shodrone.app.backoffice.console.presentation.figures.DecommissionFigureUI;
 import shodrone.app.backoffice.console.presentation.figures.RegisterFigureUI;
+import shodrone.app.backoffice.console.presentation.showProposals.AddDronesUI;
 import shodrone.app.backoffice.console.presentation.showProposals.AddFigureToProposalUI;
 import shodrone.app.backoffice.console.presentation.showProposals.AddVideoUI;
 import shodrone.app.backoffice.console.presentation.showProposals.RegisterProposalUI;
@@ -190,6 +191,7 @@ public class MainMenu extends AbstractUI {
         collaboratorMenu.addItem(++menuOption, "Create Show Proposal", new RegisterProposalUI()::show);
         collaboratorMenu.addItem(++menuOption, "Add a Figure to a Show Proposal", new AddFigureToProposalUI()::show);
         collaboratorMenu.addItem(++menuOption, "Add Video Link to Show Proposal", new AddVideoUI()::show);
+        collaboratorMenu.addItem(++menuOption, "Add Drone to Proposal", new AddDronesUI()::show);
         collaboratorMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving CRM Collaborator Menu..."));
 
         return collaboratorMenu;

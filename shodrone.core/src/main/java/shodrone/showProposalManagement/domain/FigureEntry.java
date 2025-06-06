@@ -7,7 +7,10 @@ import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
 import shodrone.figureManagement.domain.Figure;
 
-@Embeddable
+@Entity
+@Table(
+        name = "T_FIGURE_ENTRY"
+)
 public class FigureEntry implements AggregateRoot<Long> {
     private static final long serialVersionUID = 1L;
 
@@ -19,6 +22,9 @@ public class FigureEntry implements AggregateRoot<Long> {
     @JoinColumn(name = "figure_id")
     private Figure figure;
 
+    @Embedded
+    private FigurePosition figurePosition;
+
     public FigureEntry(Figure figure) {
         Preconditions.nonNull(figure);
         this.figure = figure;
@@ -26,8 +32,17 @@ public class FigureEntry implements AggregateRoot<Long> {
 
     protected FigureEntry() {}
 
+    public void changePosition(FigurePosition position) {
+        Preconditions.nonNull(position);
+        this.figurePosition = position;
+    }
+
     public String figure() {
         return this.figure.name().toString();
+    }
+
+    public String figurePosition() {
+        return this.figurePosition.toString();
     }
 
     @Override

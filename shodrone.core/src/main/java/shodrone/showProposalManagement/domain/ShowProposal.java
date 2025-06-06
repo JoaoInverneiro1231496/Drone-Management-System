@@ -16,6 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Represents a show proposal in the system.
  * <p>
@@ -93,6 +96,11 @@ public class ShowProposal implements AggregateRoot<Long> {
     @Embedded
     private ShowProposalVideo video;
 
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "model_entry_id")
+    private List<DroneModelEntry> modelEntry = new ArrayList<>();
+
     // TODO: Add remaining columns here
 
     /**
@@ -100,6 +108,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     @Version
     private Long version;
+
 
     /**
      * Constructs a new {@code ShowProposal} with the provided details.
@@ -235,6 +244,22 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Returns a string representation of the last {@link DroneModelEntry} associated with this entity.
+     *
+     * @return a string representation of the drone model entry
+     * @throws IllegalStateException if {@code modelEntry} is null
+     */
+    public String modelEntry() {
+        Preconditions.ensure(!this.modelEntry.isEmpty(), "There is no Model Entry");
+        String str = "";
+
+        for (DroneModelEntry entry : this.modelEntry) {
+            str += entry.toString() + "\n";
+        }
+        return str;
+    }
+
+    /**
      * Marks the proposal as being tested.
      *
      * @throws IllegalStateException if the proposal is not in the OPEN state
@@ -327,6 +352,19 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Adds a {@link DroneModelEntry} to this proposal or entity.
+     *
+     * @param modelEntry the drone model entry to add
+     * @throws NullPointerException if {@code modelEntry} is null
+     * @throws IllegalStateException if the proposal is not open
+     */
+    public boolean addDroneModelEntry(DroneModelEntry modelEntry) {
+        Preconditions.nonNull(modelEntry, "DroneModelEntry cannot be null");
+        Preconditions.ensure(status.isOpen(), "Only open proposals can add drone models");
+        return this.modelEntry.add(modelEntry);
+    }
+
+    /**
      * Checks if the show proposal has simulation video.
      *
      * @return {@code true} if a video is set, {@code false} otherwise
@@ -342,6 +380,15 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     public boolean isAccepted() {
         return this.status.isAccepted();
+    }
+
+    /**
+     * Checks if the show proposal is open.
+     *
+     * @return {@code true} if the proposal was opened, {@code false} otherwise
+     */
+    public boolean isOpened() {
+        return this.status.isOpen();
     }
 
     /**

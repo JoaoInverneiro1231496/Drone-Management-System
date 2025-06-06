@@ -2,6 +2,7 @@ package shodrone.showProposalManagement.domain;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import shodrone.common.domain.ShowDroneQtd;
 import shodrone.droneModelManagement.domain.DroneModel;
 import shodrone.droneModelManagement.domain.ModelName;
 
@@ -16,7 +17,7 @@ class DroneModelEntryTest {
     void setUp() {
         model = new DroneModel(ModelName.valueOf("TestModel_A1"));
 
-        entry = new DroneModelEntry(model, 50);
+        entry = DroneModelEntry.valueOf(model, 50);
     }
 
     @Test
@@ -31,28 +32,28 @@ class DroneModelEntryTest {
 
     @Test
     void creatingEntryWithNullModelShouldThrowException(){
-        assertThrows(IllegalArgumentException.class, () -> new DroneModelEntry(null, 80));
+        assertThrows(IllegalArgumentException.class, () -> DroneModelEntry.valueOf(null, 40));
     }
 
     @Test
     void creatingEntryWithZeroQuantityShouldThrowException(){
-        assertThrows(IllegalArgumentException.class, () -> new DroneModelEntry(model, 0));
+        assertThrows(IllegalArgumentException.class, () -> DroneModelEntry.valueOf(model, 0));
     }
 
     @Test
     void creatingEntryWithNegativeQuantityShouldThrowException(){
-        assertThrows(IllegalArgumentException.class, () -> new DroneModelEntry(model, -5));
+        assertThrows(IllegalArgumentException.class, () -> DroneModelEntry.valueOf(model, -3));
     }
 
     @Test
     void sameModelSameQuantityShouldBeEqual(){
-        DroneModelEntry newEntry = new DroneModelEntry(model, 50);
+        DroneModelEntry newEntry = DroneModelEntry.valueOf(model, 50);
         assertTrue(newEntry.sameAs(entry));
     }
 
     @Test
     void sameModelDifferentQuantityShouldNotBeEqual(){
-        DroneModelEntry newEntry = new DroneModelEntry(model, 90);
+        DroneModelEntry newEntry = DroneModelEntry.valueOf(model, 90);
         assertNotEquals(entry, newEntry);
     }
 

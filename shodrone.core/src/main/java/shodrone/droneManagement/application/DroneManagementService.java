@@ -45,4 +45,17 @@ public class DroneManagementService {
         Drone drone = this.droneBuilder.build();
         return this.droneRepository.save(drone);
     }
+
+    public boolean validateDroneQuantityByModel(DroneModel droneModel, int quantity) {
+        int invQuantity = droneRepository.getDroneModelQuantity(droneModel);
+
+        if(quantity > invQuantity) {
+            System.out.println("There is not enough inventory for this drone model");
+            return false;
+
+        }else{
+            return true;
+        }
+    }
+
 }

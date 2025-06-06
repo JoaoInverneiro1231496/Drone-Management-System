@@ -1,7 +1,9 @@
 package shodrone.showProposalManagement.application;
 
 import shodrone.customerManagement.domain.Customer;
+import shodrone.droneModelManagement.domain.DroneModel;
 import shodrone.figureManagement.domain.Figure;
+import shodrone.showProposalManagement.domain.DroneModelEntry;
 import shodrone.showProposalManagement.domain.ShowProposal;
 import shodrone.showProposalManagement.domain.ShowProposalBuilder;
 import shodrone.showProposalManagement.domain.ShowProposalVideo;
@@ -96,5 +98,30 @@ public class ShowProposalManagementService {
      */
     public Iterable<ShowProposal> shows(Customer customer) {
         return proposalRepository.findShowByCustomer(customer.identity().toString());
+    }
+
+    /**
+     * Retrieves all proposals with status open made by the given customer.
+     *
+     * @param customer the customer whose shows are queried
+     * @return an iterable of {@link ShowProposal} instances of shows
+     */
+    public Iterable<ShowProposal> proposalsByCustomer(Customer customer) {
+        return proposalRepository.findOpenProposalsByCustomer(customer.identity().toString());
+    }
+
+    /**
+     * This method creates a {@link DroneModelEntry} using the specified drone model and quantity,
+     * adds it to the proposal, and persists the updated proposal in the repository.
+     *
+     * @param proposal   the proposal to which the drone model entry will be added; must not be null
+     * @param droneModel the drone model to add; must not be null
+     * @param droneQtd   the quantity of drones of the specified model to add; must be greater than 0
+     * @return the updated and saved {@link ShowProposal} containing the new drone model entry
+     * @throws IllegalArgumentException if the proposal or drone model is null, or if the quantity is not positive
+     */
+    public ShowProposal addDroneToProposal(ShowProposal proposal, DroneModel droneModel, int droneQtd) {
+        proposal.addDroneModelEntry(DroneModelEntry.valueOf(droneModel, droneQtd));
+        return this.proposalRepository.save(proposal);
     }
 }
