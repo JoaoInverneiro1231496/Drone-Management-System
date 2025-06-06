@@ -27,4 +27,14 @@ public class JpaDSLVersionRepository extends JpaAutoTxRepository<DSLVersion, Lon
         );
         return query.getResultList();
     }
+
+    @Override
+    public Iterable<DSLVersion> findWithPlugin() {
+        final TypedQuery<DSLVersion> query = createQuery(
+                "SELECT d FROM DSLVersion d " +
+                        "WHERE d IN (SELECT DISTINCT p.version FROM DSLPlugin p)",
+                DSLVersion.class
+        );
+        return query.getResultList();
+    }
 }

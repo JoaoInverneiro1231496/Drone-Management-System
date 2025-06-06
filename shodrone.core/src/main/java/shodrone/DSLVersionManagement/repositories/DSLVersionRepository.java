@@ -5,4 +5,6 @@ import shodrone.DSLVersionManagement.domain.DSLVersion;
 
 public interface DSLVersionRepository extends DomainRepository<Long, DSLVersion> {
     Iterable<DSLVersion> findWithoutPlugin();
+
+    Iterable<DSLVersion> findWithPlugin();
 }
