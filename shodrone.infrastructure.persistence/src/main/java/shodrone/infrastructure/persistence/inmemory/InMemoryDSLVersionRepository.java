@@ -10,10 +10,4 @@ public class InMemoryDSLVersionRepository extends InMemoryDomainRepository<DSLVe
     static {
         InMemoryInitializer.init();
     }
-
-    @Override
-    public Iterable<DSLVersion> findWithPlugin() {
-        // TODO: Implement this function
-        throw new UnsupportedOperationException("NOT IMPLEMENTED YET");
-    }
 }

@@ -1,7 +1,6 @@
 package shodrone.pluginManagement.application;
 
 import org.antlr.v4.runtime.*;
-import org.antlr.v4.runtime.tree.ParseTree;
 import shodrone.pluginManagement.domain.PluginFactory;
 
 import javax.tools.JavaCompiler;
@@ -22,29 +21,42 @@ public class PluginService {
 
     private final PluginFactory factory;
 
+
     public PluginService() {
         factory = new PluginFactory();
     }
 
+
+
     public boolean runPlugin(String pluginType, String inputFile, String fileToBeTested) {
+
+        System.out.println("\nTesting if the given DSL File is correct according to the chosen version plugin...\n");
+
         try {
-            // 1. Generate .java files from grammar
+
             File grammar = Path.of("shodrone.app.backoffice.console/src/main/resources/plugin",
                     pluginType + "Plugin", inputFile + ".g4").toFile();
 
             Path outputDir = Path.of("shodrone.core/src/main/java/shodrone/pluginManagement/domain", pluginType + "Plugin");
+
             factory.generateParsers(pluginType, grammar, outputDir);
 
-            // 2. Compile them into .class files
+            // Compile the generated parsers
             compileGeneratedSources(outputDir);
 
-            // 3. NOW use the compiled classes (Lexer/Parser)
-            ParseTree tree = runParser(pluginType, inputFile, fileToBeTested, outputDir);
+            // Run parsers
+            boolean hasErrors = runParser(pluginType, inputFile, fileToBeTested, outputDir);
 
-            // 4. Only AFTER successful usage, cleanup (optional)
+            // Clean all created classes
             factory.cleanup(outputDir);
 
-            return tree != null;
+            if(!hasErrors) {
+                System.out.println("The given DSL file pass the plugin as expected!\n");
+            } else {
+                System.out.println("The given DSL file didn't pass the plugin as expected!\n");
+            }
+
+            return !hasErrors;
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -52,7 +64,9 @@ public class PluginService {
         }
     }
 
-    private ParseTree runParser(String pluginType, String grammarName, String fileToBeTested, Path outputDir) throws Exception {
+
+
+    private boolean runParser(String pluginType, String grammarName, String fileToBeTested, Path outputDir) throws Exception {
 
         Path inputPath = Paths.get("shodrone.core/src/main/resources/" + pluginType + "Files/", fileToBeTested);
         CharStream input = CharStreams.fromPath(inputPath);
@@ -78,12 +92,26 @@ public class PluginService {
         Constructor<?> parserConstructor = parserClass.getConstructor(TokenStream.class);
         Parser parser = (Parser) parserConstructor.newInstance(tokens);
 
+        /* Listener to check errors existence,
+        in case of error the errors won't be displayed
+        since that specific information is not needed
+        to show to the user
+         */
+
+        SyntaxErrorListener errorListener = new SyntaxErrorListener();
+
+        lexer.removeErrorListeners();
+        parser.removeErrorListeners();
+
+        lexer.addErrorListener(errorListener);
+        parser.addErrorListener(errorListener);
+
+
 
         Method startRuleMethod = parserClass.getMethod("start");
-        ParseTree tree = (ParseTree) startRuleMethod.invoke(parser);
+        startRuleMethod.invoke(parser);
 
-        System.out.println("Árvore de parsing: " + tree.toStringTree(parser));
-        return tree;
+        return errorListener.hasErrors();
 
     }
 
@@ -113,6 +141,25 @@ public class PluginService {
 
         if (!success) {
             throw new RuntimeException("Compilation failed for: " + Arrays.toString(javaFiles));
+        }
+    }
+
+
+
+    // Class to verify errors existence with Listener
+    private static class SyntaxErrorListener extends BaseErrorListener {
+        private boolean hasErrors = false;
+
+        @Override
+        public void syntaxError(Recognizer<?, ?> recognizer,
+                                Object offendingSymbol,
+                                int line, int charPositionInLine,
+                                String msg, RecognitionException e) {
+            hasErrors = true;
+        }
+
+        public boolean hasErrors() {
+            return hasErrors;
         }
     }
 }
