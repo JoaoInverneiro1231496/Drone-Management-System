@@ -30,7 +30,7 @@ public class RegisterDroneUI extends AbstractUI {
                     inputNumber -> SERIAL_NUMBER_REGEX.matcher(inputNumber).matches(), () -> "Invalid serial number");
 
 
-            boolean confirm = Console.readBoolean("Confirm model name? (y/n): ");
+            boolean confirm = Console.readBoolean("Confirm drone? (y/n): ");
             if (confirm) {
                 boolean registeredDrone = controller.registerDrone(serialNumber, droneModel);
 
