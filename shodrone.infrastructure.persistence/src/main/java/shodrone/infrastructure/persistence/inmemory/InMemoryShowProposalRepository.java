@@ -26,26 +26,13 @@ public class InMemoryShowProposalRepository extends InMemoryDomainRepository<Sho
 
         return filteredShowProposals;
     }
-
+    
     @Override
-    public Iterable<ShowProposal> findShowByCustomer(String customerVAT) {
+    public Iterable<ShowProposal> findShowByCustomerAndStatus(String customerVAT, String status) {
         List<ShowProposal> filteredShowProposals = new ArrayList<>();
 
         for(ShowProposal proposal : findAll()) {
-            if(proposal.isForCustomer(customerVAT) && proposal.isAccepted()) {
-                filteredShowProposals.add(proposal);
-            }
-        }
-
-        return filteredShowProposals;
-    }
-
-    @Override
-    public Iterable<ShowProposal> findOpenProposalsByCustomer(String customerVAT) {
-        List<ShowProposal> filteredShowProposals = new ArrayList<>();
-
-        for(ShowProposal proposal : findAll()) {
-            if(proposal.isForCustomer(customerVAT) && proposal.isOpened()) {
+            if(proposal.isForCustomer(customerVAT) && proposal.status().toUpperCase().equals(status)) {
                 filteredShowProposals.add(proposal);
             }
         }

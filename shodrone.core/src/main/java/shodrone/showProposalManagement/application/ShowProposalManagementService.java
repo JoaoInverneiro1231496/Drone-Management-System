@@ -96,7 +96,7 @@ public class ShowProposalManagementService {
      * @return an iterable of {@link ShowProposal} instances of shows
      */
     public Iterable<ShowProposal> shows(Customer customer) {
-        return proposalRepository.findShowByCustomer(customer.identity().toString());
+        return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), "ACCEPTED");
     }
 
     /**
@@ -106,7 +106,7 @@ public class ShowProposalManagementService {
      * @return an iterable of {@link ShowProposal} instances of shows
      */
     public Iterable<ShowProposal> proposalsByCustomer(Customer customer) {
-        return proposalRepository.findOpenProposalsByCustomer(customer.identity().toString());
+        return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), "OPEN");
     }
 
     /**
