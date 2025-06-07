@@ -2,6 +2,8 @@ package shodrone.figureManagement.domain;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import shodrone.common.domain.PluginFileName;
+import shodrone.dslManagement.domain.DSLPlugin;
 import shodrone.dslManagement.domain.DSLVersion;
 import shodrone.dslManagement.domain.Version;
 import shodrone.categoryManagement.domain.Category;
@@ -84,7 +86,7 @@ public class FigureBuilderTest {
 
         figureDSL = "dslfile.txt";
         Version version = Version.valueOf("1.1.1");
-        //dslVersion = new DSLVersion(version);
+        dslVersion = new DSLVersion(version, new DSLPlugin(PluginFileName.valueOf("plugin.g4")));
 
     }
 
