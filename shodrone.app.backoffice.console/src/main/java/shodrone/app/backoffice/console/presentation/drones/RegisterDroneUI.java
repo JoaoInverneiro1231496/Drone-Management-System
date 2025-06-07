@@ -14,8 +14,7 @@ public class RegisterDroneUI extends AbstractUI {
 
     private final RegisterDroneController controller = new RegisterDroneController();
 
-    private static final Pattern SERIAL_NUMBER_REGEX = Pattern.compile("^[A-Z0-9]+$");
-    private static final Pattern MODEL_NAME_REGEX = Pattern.compile("^[A-Za-z][A-Za-z0-9 _-]{2,29}$");
+    private static final Pattern SERIAL_NUMBER_REGEX = Pattern.compile("^[A-Z]{2,3}-\\d{4,8}$\n");
 
     @Override
     protected boolean doShow() {

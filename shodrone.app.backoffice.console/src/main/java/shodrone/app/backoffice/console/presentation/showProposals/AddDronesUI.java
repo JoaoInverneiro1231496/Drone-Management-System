@@ -12,7 +12,9 @@ import shodrone.showProposalManagement.application.AddDronesController;
 import shodrone.showProposalManagement.application.ShowProposalPrinter;
 import shodrone.showProposalManagement.domain.ShowProposal;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class AddDronesUI extends AbstractUI {
@@ -29,8 +31,13 @@ public class AddDronesUI extends AbstractUI {
         Map<DroneModel, Integer> addedDrones = new LinkedHashMap<>();
         boolean addingMoreDrones = true;
 
+        Iterable<DroneModel> droneModels = controller.getDroneModels();
+
+        List<DroneModel> droneModelsToAdd = new ArrayList<>();
+        droneModels.forEach(droneModelsToAdd ::add);
+
         while(addingMoreDrones) {
-            DroneModel droneModel = showDroneModels();
+            DroneModel droneModel = showDroneModels(droneModelsToAdd);
 
             if (droneModel == null) return false;
 
@@ -50,7 +57,13 @@ public class AddDronesUI extends AbstractUI {
                     System.out.println("Error adding drone!");
                     return false;
                 }
+
+                //Add the chosen drone model to a list to show
                 addedDrones.put(droneModel, quantity);
+
+                //Remove the chosen drone model
+                droneModelsToAdd.remove(droneModel);
+
                 System.out.println("Successfully added drone!");
             }
 
@@ -118,16 +131,16 @@ public class AddDronesUI extends AbstractUI {
         return showProposal;
     }
 
-    private DroneModel showDroneModels(){
-        Iterable<DroneModel> droneModels = controller.getDroneModels();
+    private DroneModel showDroneModels(List<DroneModel> droneModelsToAdd) {
 
-        if (!droneModels.iterator().hasNext()) {
+
+        if (droneModelsToAdd.isEmpty()) {
             System.out.println("There are no drone models in the system.");
             return null;
         }
 
         DroneModel selectedDroneModel = null;
-        SelectWidget<DroneModel> selectWidget = new SelectWidget<>("Select a Drone Model:", droneModels, new DroneModelPrinter());
+        SelectWidget<DroneModel> selectWidget = new SelectWidget<>("Select a Drone Model:", droneModelsToAdd, new DroneModelPrinter());
         selectWidget.show();
         selectedDroneModel = selectWidget.selectedElement();
 
