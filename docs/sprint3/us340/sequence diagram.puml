@@ -6,8 +6,8 @@ skinparam shadowing false
 autonumber
 
 actor "Drone Tech" as ACTOR
-participant "RegisterDSLPluginUI" as UI <<presentation>>
-participant "RegisterDSLPluginController" as CTRL <<application>>
+participant "RegisterDSLUI" as UI <<presentation>>
+participant "RegisterDSLController" as CTRL <<application>>
 
 participant "AuthzRegistry" as AR <<application>>
 participant "PersistenceContext" as PC <<persistence>>
@@ -16,14 +16,13 @@ participant "RepositoryFactory" as RF <<factory>>
 participant "AuthorizationService" as AUS <<service>>
 
 participant "DSLVersionService" as DVS <<service>>
-participant "DSLPluginService" as DPS <<service>>
 
-participant "DSLPluginFactory" as DPF <<factory>>
+participant "DSLVersionFactory" as DVF <<factory>>
 
+participant "dslVersion:DSLVersion" as DV <<domain>>
 participant "dslPlugin:DSLPlugin" as DP <<domain>>
 
 database "DSLVersionRepository" as DVR <<repository>>
-database "DSLPluginRepository" as DPR <<repository>>
 
 activate ACTOR
 
@@ -53,45 +52,11 @@ activate ACTOR
                 RF --> CTRL : dslVersionRepository
             deactivate RF
 
-            CTRL -> RF : dslPlugins()
-            activate RF
-
-                RF --> CTRL : dslPluginRepository
-            deactivate RF
-
             CTRL -> DVS** : create(dslVersionRepository)
 
-            CTRL -> DPS** : create(dslPluginRepository)
-
         deactivate CTRL
 
-        UI -> CTRL : getVersions()
-        activate CTRL
-
-            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(DroneTechRole)
-
-            CTRL -> DVS : versionsWithoutPlugin()
-            activate DVS
-
-                DVS -> DVR : findWithoutPlugin()
-                activate DVR
-
-                    DVR --> DVS : dslVersions
-                deactivate DVR
-
-                DVS --> CTRL : dslVersions
-            deactivate DVS
-
-            CTRL --> UI : dslVersions
-        deactivate CTRL
-
-        UI --> ACTOR : List DSL versions
-    deactivate UI
-
-    ACTOR -> UI : Select DSL version
-    activate UI
-
-        UI --> ACTOR : Ask for the plugin file name
+        UI --> ACTOR : Ask for DSL version and the plugin file name
     deactivate UI
 
     ACTOR -> UI : Insert version and pluginFile
@@ -103,31 +68,32 @@ activate ACTOR
     ACTOR -> UI : Confirms data
     activate UI
 
-        UI -> CTRL : registerPlugin(dslVersion, pluginFile)
+        UI -> CTRL : registerDSL(version, pluginFile)
         activate CTRL
 
             CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(DroneTechRole)
 
-            CTRL -> DPS : registerDSLPlugin(dslVersion, pluginFile)
-            activate DPS
+            CTRL -> DVS : registerDSL(version, pluginFile)
+            activate DVS
 
-                DPS -> DPF : makeDSLPlugin(dslVersion, pluginFile)
-                activate DPF
+                DVS -> DVF : makeDSLVersion(version, pluginFile)
+                activate DVF
 
-                    DPF -> DP** : create(dslVersion, pluginFile)
+                    DVF -> DP** : create(pluginFile)
 
-                    DPF --> DPS : dslPlugin
-                deactivate DPF
+                    DVF -> DV** : create(version, dslPlugin)
 
-                DPS -> DPR : save(dslPlugin)
-                activate DPR
+                    DVF --> DVS : dslVersion
+                deactivate DVF
 
-                    DPR --> DPS : dslPlugin
-                deactivate DPR
+                DVS -> DVR : save(dslVersion)
+                activate DVR
 
-                DPS --> CTRL : dslPlugin
-            deactivate DPS
+                    DVR --> DVS : dslVersion
+                deactivate DVR
 
+                DVS --> CTRL : dslVersion
+            deactivate DVS
 
             CTRL --> UI : true/false
         deactivate CTRL

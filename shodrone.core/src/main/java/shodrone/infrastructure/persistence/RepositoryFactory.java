@@ -27,8 +27,7 @@ import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
-import shodrone.DSLPluginManagement.repositories.DSLPluginRepository;
-import shodrone.DSLVersionManagement.repositories.DSLVersionRepository;
+import shodrone.dslManagement.repositories.DSLVersionRepository;
 import shodrone.categoryManagement.repositories.CategoryRepository;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.droneManagement.repositories.DroneRepository;
@@ -211,18 +210,4 @@ public interface RepositoryFactory {
 	 * @return
 	 */
 	DSLVersionRepository dslVersions();
-
-	/**
-	 * @param autoTx the transactional context to enroll
-	 *
-	 * @return
-	 */
-	DSLPluginRepository dslPlugins(TransactionalContext autoTx);
-
-	/**
-	 * repository will be created in auto transaction mode
-	 *
-	 * @return
-	 */
-	DSLPluginRepository dslPlugins();
 }

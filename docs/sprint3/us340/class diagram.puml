@@ -2,15 +2,14 @@
 
     package presentation
     {
-        class RegisterDSLPluginUI{}
+        class RegisterDSLUI{}
     }
 
     package application
     {
-        class RegisterDSLPluginController{
-            + RegisterDSLPluginController()
-            + getVersions() : Iterable<DSLVersion>
-            + registerPlugin(DSLVersion, String) : boolean
+        class RegisterDSLController{
+            + RegisterDSLController()
+            + registerDSL(String, String) : boolean
         }
 
         class AuthzRegistry{
@@ -21,18 +20,13 @@
             + ensureAuthenticatedUserHasAnyOf(Role...) : void
         }
 
-        class DSLPluginService {
-            + DSLPluginService(DSLPluginRepository)
-            + registerDSLPlugin(DSLVersion, String) : DSLPlugin
-        }
-
-        class DSLPluginFactory {
-            + makeDSLPlugin(DSLVersion, String) : DSLPlugin
-        }
-
         class DSLVersionService {
             + DSLVersionService(DSLVersionRepository)
-            + versionsWithoutPlugin() : Iterable<DSLVersion>
+            + registerDSL(String, String) : DSLVersion
+        }
+
+        class DSLVersionFactory {
+            + makeDSLVersion(String, String) : DSLVersion
         }
     }
 
@@ -41,20 +35,21 @@
         package model
         {
             class DSLPlugin {
-                - dslVersion : DSLVersion
                 - fileName : PluginFileName
 
-                + DSLPlugin(DSLVersion, PluginFileName)
+                + DSLPlugin(PluginFileName)
+            }
+
+            class DSLVersion {
+                - version : Version
+
+                + DSLVersion(Version, DSLPlugin)
             }
         }
 
         package repositories {
             interface DSLVersionRepository {
-                + findWithoutPlugin() : Iterable<DSLVersion>
-            }
-
-            interface DSLPluginRepository {
-                + save(DSLPlugin) : DSLPlugin
+                + save(DSLVersion) : DSLVersion
             }
         }
     }
@@ -66,32 +61,21 @@
             package jpa
             {
                 class JpaDSLVersionRepository {
-                    + findWithoutPlugin() : Iterable<DSLVersion>
-                }
-
-                class JpaDSLPluginRepository {
-                    + save(DSLPlugin) : DSLPlugin
+                    + save(DSLVersion) : DSLVersion
                 }
 
                 class JpaRepositoryFactory {
                     + dslVersions() : DSLVersionRepository
-                    + dslPlugins() : DSLPluginRepository
                 }
             }
 
             package inmemory
             {
                 class InMemoryDSLVersionRepository {
-                    + findWithoutPlugin() : Iterable<DSLVersion>
+                    + save(DSLVersion) : DSLVersion
                 }
-
-                class InMemoryDSLPluginRepository {
-                    + save(DSLPlugin) : DSLPlugin
-                }
-
                 class InMemoryRepositoryFactory{
                     + dslVersions() : DSLVersionRepository
-                    + dslPlugins() : DSLPluginRepository
                 }
             }
         }
@@ -102,18 +86,17 @@
 
         interface RepositoryFactory{
             + dslVersions() : DSLVersionRepository
-            + dslPlugins() : DSLPluginRepository
         }
     }
 
-    RegisterDSLPluginUI .> RegisterDSLPluginController
+    RegisterDSLUI .> RegisterDSLController
 
-    RegisterDSLPluginController ..> AuthzRegistry
+    RegisterDSLController ..> AuthzRegistry
 
-    RegisterDSLPluginController --> "1" AuthorizationService : authz
+    RegisterDSLController --> "1" AuthorizationService : authz
 
-    RegisterDSLPluginController ..> PersistenceContext
-    RegisterDSLPluginController ..> RepositoryFactory
+    RegisterDSLController ..> PersistenceContext
+    RegisterDSLController ..> RepositoryFactory
 
     AuthzRegistry --> "1" AuthorizationService : authorizationSvc
 
@@ -122,30 +105,22 @@
     RepositoryFactory <|.. InMemoryRepositoryFactory
     RepositoryFactory <|.. JpaRepositoryFactory
 
-    JpaRepositoryFactory ..> JpaDSLPluginRepository
     JpaRepositoryFactory ..> JpaDSLVersionRepository
 
-    InMemoryRepositoryFactory ..> InMemoryDSLPluginRepository
     InMemoryRepositoryFactory ..> InMemoryDSLVersionRepository
 
-    RegisterDSLPluginController ---> "1" DSLVersionService : versionService
-    RegisterDSLPluginController ---> "1" DSLPluginService : pluginService
+    RegisterDSLController ---> "1" DSLVersionService : versionService
 
-    DSLPluginService ..> DSLPluginFactory
+    DSLVersionService ..> DSLVersionFactory
 
-    DSLPluginFactory ..> DSLPlugin
+    DSLVersionFactory ..> DSLVersion
+    DSLVersionFactory ..> DSLPlugin
 
-    DSLPluginService --> "1" DSLPluginRepository : pluginRepository
+    DSLPlugin "1" <- DSLVersion : plugin
 
-    DSLVersionService --> "1" DSLVersionRepository : versionRepository
-    DSLPluginRepository -[hidden]-> DSLVersionRepository
-
-    DSLPlugin -[hidden]> DSLPluginRepository
+    DSLVersionService --> "1" DSLVersionRepository : versionRepositoryy
 
     JpaDSLVersionRepository ..|> DSLVersionRepository
     InMemoryDSLVersionRepository ..|> DSLVersionRepository
-
-    DSLPluginRepository <|. JpaDSLPluginRepository
-    DSLPluginRepository <|. InMemoryDSLPluginRepository
 
 @enduml

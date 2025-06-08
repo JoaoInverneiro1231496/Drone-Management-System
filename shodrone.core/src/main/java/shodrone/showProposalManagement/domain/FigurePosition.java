@@ -14,12 +14,20 @@ public class FigurePosition implements ValueObject {
     @Column(name = "position")
     private int position;
 
-    public FigurePosition(int position) {
+    protected FigurePosition(int position) {
         Preconditions.nonNull(position, "Position cannot be null");
         this.position = position;
     }
 
     protected FigurePosition() {}
+
+    public static FigurePosition valueOf(int position) {
+        return new FigurePosition(position);
+    }
+
+    public int position() {
+        return position;
+    }
 
     /**
      * Returns the position as a string.

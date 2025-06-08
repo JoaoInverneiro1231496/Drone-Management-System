@@ -1,21 +1,17 @@
 @startuml
 
-package "DSLVersionAggregate" {
-
+package "DSLAggregate" {
     entity DSLVersion <<  root  >>{}
     class Version << (V,#FFAAAA) >>{}
-}
 
-DSLVersion "1" --> "1" Version
-
-package "DSLPluginAggregate" {
-
-    entity DSLPlugin <<  root  >> {}
+    entity DSLPlugin {}
     class PluginFileName << (V,#FFAAAA) >>{}
 }
 
-DSLPlugin "1" --> "1" DSLPluginAggregate.PluginFileName
+DSLVersion "1" -> "         1" Version
 
-DSLVersion "1" <- "0..1" DSLPlugin : analysis <
+DSLPlugin "1" -> "         1" DSLAggregate.PluginFileName
+
+DSLVersion "1" --> "1" DSLPlugin : analysed by >
 
 @enduml

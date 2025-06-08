@@ -25,14 +25,12 @@ import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.authz.repositories.impl.inmemory.InMemoryUserRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
-import shodrone.DSLPluginManagement.repositories.DSLPluginRepository;
-import shodrone.DSLVersionManagement.repositories.DSLVersionRepository;
+import shodrone.dslManagement.repositories.DSLVersionRepository;
 import shodrone.categoryManagement.repositories.CategoryRepository;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.droneManagement.repositories.DroneRepository;
 import shodrone.droneModelManagement.repositories.DroneModelRepository;
 import shodrone.figureManagement.repositories.FigureRepository;
-import shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
 import shodrone.infrastructure.persistence.RepositoryFactory;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
@@ -138,16 +136,6 @@ public class InMemoryRepositoryFactory implements RepositoryFactory {
 	@Override
 	public DSLVersionRepository dslVersions() {
 		return dslVersions(null);
-	}
-
-	@Override
-	public DSLPluginRepository dslPlugins(TransactionalContext autoTx) {
-		return new InMemoryDSLPluginRepository();
-	}
-
-	@Override
-	public DSLPluginRepository dslPlugins() {
-		return dslPlugins(null);
 	}
 
 	@Override

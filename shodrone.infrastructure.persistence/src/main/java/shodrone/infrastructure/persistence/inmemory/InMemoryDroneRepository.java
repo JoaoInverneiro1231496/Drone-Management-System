@@ -18,7 +18,7 @@ public class InMemoryDroneRepository extends InMemoryDomainRepository<Drone, Dro
         int quantity = 0;
 
         for(Drone drone : findAll()) {
-            if(drone.getDroneModel().equals(droneModel.getName())) {
+            if(drone.getDroneModel().equals(droneModel.getName()) && drone.getStatus().equals("ACTIVE")) {
                 quantity++;
             }
         }

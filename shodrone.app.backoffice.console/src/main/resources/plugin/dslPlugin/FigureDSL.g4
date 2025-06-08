@@ -1,7 +1,7 @@
 grammar FigureDSL;
 
 // Parser Rules
-prog
+start
     : versionDecl statement* action* EOF
     ;
 

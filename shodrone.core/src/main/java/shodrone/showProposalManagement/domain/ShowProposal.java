@@ -12,8 +12,8 @@ import shodrone.showRequestManagement.domain.ShowDate;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 
 import java.util.ArrayList;
@@ -82,13 +82,9 @@ public class ShowProposal implements AggregateRoot<Long> {
     @JoinColumn(name = "request_id", nullable = false)
     private ShowRequest showRequest;
 
-    @ManyToMany
-    @JoinTable(
-            name = "show_proposal_figures",
-            joinColumns = @JoinColumn(name = "show_proposal_id"),
-            inverseJoinColumns = @JoinColumn(name = "figure_id")
-    )
-    private List<Figure> figures;
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "figure_entry_id", nullable = false)
+    private Set<FigureEntry> entries;
 
     /**
      * The link to the simulation video of the drone show.
@@ -130,7 +126,7 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.date = date;
         this.droneQtd = quantity;
         this.template = template;
-        this.figures = new ArrayList<>();
+        this.entries = new HashSet<>();
         this.status = ShowProposalStatus.OPEN;
     }
 
@@ -260,6 +256,15 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Returns the total quantity of drones across all drone model entries in the proposal.
+     *
+     * @return the total number of drones included in all model entries
+     */
+    public int totalDroneModelQuantity() {
+        return modelEntry.stream().mapToInt(DroneModelEntry::quantity).sum();
+    }
+
+    /**
      * Marks the proposal as being tested.
      *
      * @throws IllegalStateException if the proposal is not in the OPEN state
@@ -309,19 +314,18 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.status = ShowProposalStatus.CLOSED;
     }
 
-    /**
-     * Adds a simulation video link to the show proposal.
-     *
-     * @param figure the {@code Figure} object representing a figure
-     * @throws IllegalArgumentException if the figure isn't {@code null}
-     *                                  or if the same figure is being added consecutively.
-     */
-    public void addFigure(Figure figure) {
-        Preconditions.nonNull(figure, "Figure cannot be null");
-        if(!this.figures.isEmpty()) {
-            Preconditions.ensure(!this.figures.get(figures.size()-1).sameAs(figure), "The same figure cannot be added consecutively");
+    public void addFigureEntry(FigureEntry entry) {
+        Preconditions.nonNull(entry, "Figure entry cannot be null");
+        if(!this.entries.isEmpty()) {
+            Preconditions.ensure(!checkIdenticalAdjacent(entry), "The same figure cannot be added consecutively");
         }
-        this.figures.add(figure);
+        this.entries.add(entry);
+    }
+
+    public boolean checkIdenticalAdjacent(FigureEntry entry) {
+        return entries.stream()
+                .anyMatch(adjEntry -> adjEntry.figure().equals(entry.figure()) &&
+                        adjEntry.figurePosition() == entry.figurePosition() - 1);
     }
 
     /**
@@ -352,16 +356,29 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
-     * Adds a {@link DroneModelEntry} to this proposal or entity.
+     * Adds a {@link DroneModelEntry} to the show proposal if it meets the business constraints.
      *
-     * @param modelEntry the drone model entry to add
-     * @throws NullPointerException if {@code modelEntry} is null
-     * @throws IllegalStateException if the proposal is not open
+     * @param modelEntry the {@code DroneModelEntry} to be added (must not be null)
+     * @return {@code true} if the entry was successfully added to the proposal; {@code false} otherwise
+     * @throws NullPointerException if {@code modelEntry} is {@code null}
+     * @throws IllegalStateException if the proposal is not in an open state
+     * @throws IllegalArgumentException if adding the entry exceeds the allowed total drone quantity for the proposal
      */
     public boolean addDroneModelEntry(DroneModelEntry modelEntry) {
         Preconditions.nonNull(modelEntry, "DroneModelEntry cannot be null");
         Preconditions.ensure(status.isOpen(), "Only open proposals can add drone models");
+
+        //Checks if the current quantity of drones exceeds the quantity specified by the proposal
+        int totalDroneModelQuantity = totalDroneModelQuantity() + modelEntry.quantity();
+        if (totalDroneModelQuantity > droneQtd()) {
+            throw new IllegalArgumentException("Adding this Drone Model entry exceeds the total drone quantity for the proposal.");
+        }
+
         return this.modelEntry.add(modelEntry);
+    }
+
+    public int lastPosition() {
+        return this.entries.size() - 1;
     }
 
     /**

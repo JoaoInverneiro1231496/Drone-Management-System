@@ -67,7 +67,7 @@ class ShowProposalTest {
         template = TemplateFactory.makeTemplate("Template name", "template.txt");
         video = ShowProposalVideo.valueOf("example.com/video");
 
-        modelEntry = new DroneModelEntry(new DroneModel(ModelName.valueOf("TestModel_A1")), ShowDroneQtd.valueOf(50));
+        modelEntry = new DroneModelEntry(new DroneModel(ModelName.valueOf("TestModel_A1")), ShowDroneQtd.valueOf(5));
     }
 
     private ShowProposal createOpenProposal() {
@@ -366,6 +366,15 @@ class ShowProposalTest {
         ShowProposal proposal = createOpenProposal();
         proposal.close();
         assertThrows(IllegalArgumentException.class, () -> proposal.addDroneModelEntry(modelEntry));
+    }
+
+    @Test
+    void addDroneModelEntryExceedingLimitShouldThrow(){
+        ShowProposal proposal = createOpenProposal();
+        proposal.addDroneModelEntry(modelEntry);
+        assertThrows(IllegalArgumentException.class,
+                () -> proposal.addDroneModelEntry(DroneModelEntry.valueOf(new DroneModel(
+                        ModelName.valueOf("AnotherTestModel")), 8)));
     }
 
 }
