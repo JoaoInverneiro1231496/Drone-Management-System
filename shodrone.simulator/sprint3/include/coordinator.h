@@ -3,13 +3,13 @@
 #define COORDINATOR_H 
 
 /**
- * @brief Orchestrates the full simulation: setup, execution, coordination, and cleanup.
+ * @brief Entry point to launch the drone simulation.
  *
- * Handles script scanning, pipe and process creation, and final report generation.
- * 
- * @param collision_threshold The collision threshold for the simulation
+ * Initializes synchronization primitives, launches both the collision detection and
+ * report threads, and waits for them to complete. Ensures proper cleanup afterward.
  *
- * @return 0 on success, -1 on failure.
+ * @param collision Maximum allowed number of collisions before aborting the simulation.
+ * @return 0 if the simulation completes successfully, -1 if it fails to start.
  */
 int start_simulation(int collision_threshold);
 
