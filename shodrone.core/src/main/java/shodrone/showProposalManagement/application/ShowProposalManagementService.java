@@ -71,7 +71,7 @@ public class ShowProposalManagementService {
     }
 
     public ShowProposal addFigureToProposal(ShowProposal proposal, Figure figure) {
-        FigureEntry entry = FigureEntryFactory.makeFigureEntry(figure, proposal.lastPosition() + 1);
+        FigureEntry entry = FigureEntryFactory.makeFigureEntry(figure, proposal.lastFigurePosition() + 1);
         proposal.addFigureEntry(entry);
         return proposalRepository.save(proposal);
     }

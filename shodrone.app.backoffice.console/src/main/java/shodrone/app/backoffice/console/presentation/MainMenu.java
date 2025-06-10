@@ -172,6 +172,7 @@ public class MainMenu extends AbstractUI {
         adminMenu.addItem(++menuOption, "Register User", new RegisterUserUI()::show);
         adminMenu.addItem(++menuOption, "Update User Status", new UpdateUserStatusUI()::show);
         adminMenu.addItem(++menuOption, "List Users", new ListUsersUI()::show);
+        adminMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving Admin Menu..."));
 
         return adminMenu;
     }

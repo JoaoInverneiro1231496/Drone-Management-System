@@ -4,20 +4,15 @@ import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
+import org.springframework.data.util.Pair;
 import shodrone.common.domain.ShowDroneQtd;
 import shodrone.common.domain.ShowDuration;
 import shodrone.common.domain.ShowPlace;
-import shodrone.figureManagement.domain.Figure;
 import shodrone.showRequestManagement.domain.ShowDate;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
-import java.util.HashSet;
-import java.util.Set;
-
-
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 /**
  * Represents a show proposal in the system.
@@ -84,7 +79,7 @@ public class ShowProposal implements AggregateRoot<Long> {
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "figure_entry_id", nullable = false)
-    private Set<FigureEntry> entries;
+    private Set<FigureEntry> figureEntries = new HashSet<>();;
 
     /**
      * The link to the simulation video of the drone show.
@@ -95,7 +90,7 @@ public class ShowProposal implements AggregateRoot<Long> {
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "model_entry_id")
-    private List<DroneModelEntry> modelEntry = new ArrayList<>();
+    private List<DroneModelEntry> modelEntries = new ArrayList<>();
 
     // TODO: Add remaining columns here
 
@@ -126,7 +121,6 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.date = date;
         this.droneQtd = quantity;
         this.template = template;
-        this.entries = new HashSet<>();
         this.status = ShowProposalStatus.OPEN;
     }
 
@@ -240,19 +234,40 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
-     * Returns a string representation of the last {@link DroneModelEntry} associated with this entity.
+     * Returns a list of associated drone models with their respective quantities
      *
-     * @return a string representation of the drone model entry
-     * @throws IllegalStateException if {@code modelEntry} is null
+     * @return a list of {@link Pair}, where each pair contains a drone´s model (string)
+     *         and its quantoty (integer)
+     * @throws IllegalStateException if {@code modelEntries} is empty or null
      */
-    public String modelEntry() {
-        Preconditions.ensure(!this.modelEntry.isEmpty(), "There is no Model Entry");
-        String str = "";
+    public List<Pair<String, Integer>> models() {
+        Preconditions.nonEmpty(this.modelEntries, "There are no Drone Models associated with the Show Proposal");
 
-        for (DroneModelEntry entry : this.modelEntry) {
-            str += entry.toString() + "\n";
+        // Get all the drone models into a list
+        List<Pair<String, Integer>> list = new ArrayList<>();
+        for(DroneModelEntry entry : this.modelEntries) {
+            list.add(Pair.of(entry.droneModel(), entry.quantity()));
         }
-        return str;
+        return list;
+    }
+
+    /**
+     * Gets a list of all figures associated with this show proposal, sorted by their position.
+     *
+     * @return A sorted list of {@link Pair}, where each pair contains a figure's position (integer)
+     *         and its description (string).
+     * @throws IllegalStateException if {@code figureEntries} is empty or null
+     */
+    public List<Pair<Integer, String>> figures() {
+        Preconditions.nonEmpty(this.figureEntries, "There are no Figures associated with the Show Proposal" );
+
+        // Get all the figures into a list
+        List<Pair<Integer, String>> list = new ArrayList<>();
+        for(FigureEntry entry : this.figureEntries) {
+            list.add(Pair.of(entry.figurePosition(), entry.figure()));
+        }
+        list.sort(Comparator.comparing(Pair::getFirst));
+        return list;
     }
 
     /**
@@ -261,7 +276,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      * @return the total number of drones included in all model entries
      */
     public int totalDroneModelQuantity() {
-        return modelEntry.stream().mapToInt(DroneModelEntry::quantity).sum();
+        return modelEntries.stream().mapToInt(DroneModelEntry::quantity).sum();
     }
 
     /**
@@ -314,18 +329,18 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.status = ShowProposalStatus.CLOSED;
     }
 
-    public void addFigureEntry(FigureEntry entry) {
-        Preconditions.nonNull(entry, "Figure entry cannot be null");
-        if(!this.entries.isEmpty()) {
-            Preconditions.ensure(!checkIdenticalAdjacent(entry), "The same figure cannot be added consecutively");
-        }
-        this.entries.add(entry);
-    }
-
     public boolean checkIdenticalAdjacent(FigureEntry entry) {
-        return entries.stream()
+        return figureEntries.stream()
                 .anyMatch(adjEntry -> adjEntry.figure().equals(entry.figure()) &&
                         adjEntry.figurePosition() == entry.figurePosition() - 1);
+    }
+
+    public void addFigureEntry(FigureEntry entry) {
+        Preconditions.nonNull(entry, "Figure entry cannot be null");
+        if(!this.figureEntries.isEmpty()) {
+            Preconditions.ensure(!checkIdenticalAdjacent(entry), "The same figure cannot be added consecutively");
+        }
+        this.figureEntries.add(entry);
     }
 
     /**
@@ -374,11 +389,11 @@ public class ShowProposal implements AggregateRoot<Long> {
             throw new IllegalArgumentException("Adding this Drone Model entry exceeds the total drone quantity for the proposal.");
         }
 
-        return this.modelEntry.add(modelEntry);
+        return this.modelEntries.add(modelEntry);
     }
 
-    public int lastPosition() {
-        return this.entries.size() - 1;
+    public int lastFigurePosition() {
+        return this.figureEntries.size() - 1;
     }
 
     /**

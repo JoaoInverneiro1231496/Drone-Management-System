@@ -2,6 +2,7 @@ package shodrone.showProposalManagement.domain;
 
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
+import eapli.framework.domain.model.DomainEntity;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
 import shodrone.common.domain.ShowDroneQtd;
@@ -28,7 +29,7 @@ import shodrone.droneModelManagement.domain.DroneModel;
 @Table(
         name = "T_DRONEMODELENTRY"
 )
-public class DroneModelEntry implements AggregateRoot<Long> {
+public class DroneModelEntry implements DomainEntity<Long> {
     private static final long serialVersionUID = 1L;
 
     /**

@@ -2,6 +2,7 @@ package shodrone.app.customer.console.presentation.showProposals;
 
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
+import org.springframework.data.util.Pair;
 import shodrone.showProposalManagement.application.ShowInfoController;
 import shodrone.showProposalManagement.application.ShowProposalPrinter;
 import shodrone.showProposalManagement.domain.ShowProposal;
@@ -51,6 +52,16 @@ public class ShowInfoUI extends AbstractUI {
         System.out.println("Drone quantity: " + show.droneQtd() + " units");
         System.out.println("Template: " + show.templateName());
         System.out.println("Video link: " + show.video());
+
+        System.out.println("Drone Models:");
+        for(Pair<String, Integer> entry : show.models()) {
+            System.out.println("\t" + entry.getFirst() + " : " + entry.getSecond() + " units");
+        }
+
+        System.out.println("Figures:");
+        for(Pair<Integer, String> entry : show.figures()) {
+            System.out.println("\t" + entry.getFirst() + " : " + entry.getSecond());
+        }
 
         // TODO: Add remaining info
     }
