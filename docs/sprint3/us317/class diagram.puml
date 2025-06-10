@@ -33,7 +33,7 @@
         package model
         {
             class ShowProposal{
-                + setAcceptedStatus()
+                + accept()
             }
         }
 

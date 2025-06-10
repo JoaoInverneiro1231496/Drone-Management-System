@@ -123,4 +123,9 @@ public class ShowProposalManagementService {
         proposal.addDroneModelEntry(DroneModelEntry.valueOf(droneModel, droneQtd));
         return this.proposalRepository.save(proposal);
     }
+
+    public ShowProposal acceptProposal(ShowProposal proposal) {
+        proposal.accept();
+        return this.proposalRepository.save(proposal);
+    }
 }

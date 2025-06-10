@@ -81,7 +81,7 @@ activate crm
             controller -> SPMS: acceptProposal(showProposal)
             activate SPMS
 
-                SPMS -> SP: setAcceptedStatus()
+                SPMS -> SP: accept()
                 activate SP
 
                 deactivate SP
