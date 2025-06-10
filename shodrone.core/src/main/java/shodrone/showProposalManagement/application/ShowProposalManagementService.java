@@ -105,8 +105,8 @@ public class ShowProposalManagementService {
      * @param customer the customer whose shows are queried
      * @return an iterable of {@link ShowProposal} instances of shows
      */
-    public Iterable<ShowProposal> proposalsByCustomer(Customer customer) {
-        return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), "OPEN");
+    public Iterable<ShowProposal> proposalsByCustomerAndStatus(Customer customer, String status) {
+        return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), status);
     }
 
     /**

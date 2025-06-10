@@ -77,7 +77,7 @@ public class AddDronesController {
     public Iterable<ShowProposal> getShowProposals(Customer customer){
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
 
-        return showProposalSvc.proposalsByCustomer(customer);
+        return showProposalSvc.proposalsByCustomerAndStatus(customer, "OPEN");
     }
 
     /**

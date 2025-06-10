@@ -1,0 +1,116 @@
+@startuml
+
+    package presentation
+    {
+        class AcceptProposalUI
+    }
+
+    package application
+    {
+        class AcceptProposalController{
+            + AcceptProposalController()
+            + getSentProposalsOfCustomer(Customer) : Iterable<ShowProposal>
+            + acceptProposal(ShowProposal) : boolean
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+        }
+
+        class ShowProposalManagementService{
+            + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
+            + proposalByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
+            + acceptProposal(ShowProposal) : ShowProposal
+        }
+    }
+
+    package domain
+    {
+        package model
+        {
+            class ShowProposal{
+                + setAcceptedStatus()
+            }
+        }
+
+        package repositories
+        {
+            interface ShowProposalRepository{
+                + findShowByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
+                + save(ShowProposal) : ShowProposal
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaShowProposalRepository{
+                    + findShowByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
+                    + save(ShowProposal) : ShowProposal
+                }
+
+                class JpaRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryShowProposalRepository{
+                + findShowByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
+                + save(ShowProposal) : ShowProposal
+                }
+
+                class InMemoryRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + showProposals() : ShowProposalRepository
+        }
+    }
+
+    AcceptProposalUI ..> AcceptProposalController
+
+    AcceptProposalController ..> AuthzRegistry
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+
+    AcceptProposalController --> "1" AuthorizationService : authz
+
+    AcceptProposalController ..> PersistenceContext
+    AcceptProposalController ..> RepositoryFactory
+
+    AcceptProposalController --> "1" ShowProposalManagementService : showService
+
+    ShowProposalManagementService --> "1" ShowProposalRepository : proposalRepository
+    ShowProposalManagementService ..> ShowProposal
+
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    RepositoryFactory <|.. InMemoryRepositoryFactory
+    RepositoryFactory <|.. JpaRepositoryFactory
+
+    JpaRepositoryFactory ..> JpaShowProposalRepository
+
+    InMemoryRepositoryFactory ..> InMemoryShowProposalRepository
+
+    ShowProposalRepository <|. JpaShowProposalRepository
+    ShowProposalRepository <|. InMemoryShowProposalRepository
+
+@enduml

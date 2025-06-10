@@ -78,7 +78,7 @@ E como chegaram a essa brilhante conclusão?
 
 ### 4.2. Class Diagram
 
-![a class diagram](class diagram.svg "A Class Diagram")
+![a class diagram](class%20diagram.svg "A Class Diagram")
 
 ### 4.3. Applied Patterns
 

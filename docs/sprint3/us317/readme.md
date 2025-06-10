@@ -55,7 +55,7 @@ domain and application logic related to show proposals and their lifecycle.*
 
 ### 4.2. Class Diagram
 
-![a class diagram](class-diagram-01.svg "A Class Diagram")
+![Class diagram](class%20diagram.svg)
 
 ### 4.3. Applied Patterns
 
