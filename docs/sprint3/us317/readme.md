@@ -12,21 +12,16 @@ Backoffice applications.*
 **US 317** As CRM Collaborator, I want to mark the proposal as accepted by the customer after it has been accepted
 by a Customer Representative in the Customer App.
 
-> **Question:**
+> **Question:** A funcionalidade será implementada de forma que o CRM Collaborator possa consultar, para um determinado cliente, se existe algum show proposal que já tenha sido aceite por um dos seus representativos (via Customer App). Caso exista, o Collaborator poderá então decidir marcar (ou não) essa proposta como formalmente aceite no sistema.
+Esta abordagem está de acordo com o pretendido para esta user story?
 >
-> > **Answer:** 
+> > **Answer:** É "representante", não "representativo".
+O cenário que descreve não me parece mal.
 
-> **Question:**
+> **Question:** Durante a análise e levantamento de requisitos, o nosso grupo identificou que existe menção de um estado intermédio entre a proposta ser concretizada pelo CRM Colaborator e o parecer positivo do Representante do Cliente.
+Assim, em primeiro lugar, esse estado identificado existe? Na eventualidade da sua existência, qual seria o nome mais apropriado para esse estado (e.x Enviado, Parcialmente Aprovado, Implementado, etc.) ?
 >
-> > **Answer:**
-
-> **Question:**
->
-> > **Answer:**
-
-> **Question:**
->
-> > **Answer:**
+> > **Answer:** Lamento, mas não percebi. Talvez pudesse enumerar os estados.
 
 
 **Acceptance Criteria:**
@@ -53,9 +48,12 @@ domain and application logic related to show proposals and their lifecycle.*
 
 ## 4. Design
 
-*In this sections, the team should present the solution design that was adopted to solve the requirement. This should include, at least, a diagram of the realization of the functionality (e.g., sequence diagram), a class diagram (presenting the classes that support the functionality), the identification and rational behind the applied design patterns and the specification of the main tests used to validade the functionality.*
 
 ### 4.1. Realization
+
+![Sequence Diagram](sequence%20diagram.svg)
+
+### 4.2. Class Diagram
 
 ![a class diagram](class-diagram-01.svg "A Class Diagram")
 

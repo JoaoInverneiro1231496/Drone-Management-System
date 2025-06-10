@@ -1,0 +1,105 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM\nCollaborator" as crm
+participant "AcceptProposalUI" as UI <<presentation>>
+participant "AcceptProposalController" as controller <<application>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AUS <<service>>
+
+participant "ShowProposalManagementService" as SPMS <<service>>
+
+participant "showProposal\n:ShowProposal" as SP <<domain>>
+
+database "ShowProposalRepository" as SPR <<repository>>
+
+activate crm
+
+    crm -> UI: Asks to mark a proposal\n as accepted
+    activate UI
+
+        UI -> controller**: create
+        activate controller
+
+            controller -> AR: authorizationService()
+            activate AR
+
+                AR --> controller: authorizationService
+            deactivate AR
+
+            controller -> PC: repositories()
+            activate PC
+
+                PC -> RF**: crate
+                PC --> controller: factory
+            deactivate PC
+
+            controller -> RF: showProposals()
+            activate RF
+
+                RF --> controller: showProposalRepository()
+            deactivate RF
+
+            controller -> SPMS**: create(showProposalBuilder, showProposalRepository)
+        deactivate controller
+
+        UI -> controller: getSentProposalsOfCustomer(customer)
+        activate controller
+
+            controller -> SPMS: sentProposalsOfCustomer(customer)
+            activate SPMS
+
+                SPMS -> SPR: findShowByCustomerAndStatus(customerVAT, status)
+                activate SPR
+
+                    SPR --> SPMS: showProposals
+                deactivate SPR
+
+                SPMS --> controller: showProposals
+            deactivate SPMS
+
+            controller --> UI: showProposals
+        deactivate controller
+
+        UI --> crm: List of show Proposals
+    deactivate UI
+
+    crm -> UI: Select a show proposal
+    activate UI
+
+        UI -> controller: acceptProposal(showProposal)
+        activate controller
+
+            controller -> SPMS: acceptProposal(showProposal)
+            activate SPMS
+
+                SPMS -> SP: setAcceptedStatus()
+                activate SP
+
+                deactivate SP
+
+                SPMS -> SPR: save(showProposal)
+                activate SPR
+
+                    SPR --> SPMS: showProposal
+                deactivate SPR
+
+                SPMS --> controller: showProposal
+            deactivate SPMS
+
+            controller --> UI: true/false
+        deactivate controller
+
+        UI --> crm: Display operation success
+    deactivate UI
+deactivate crm
+
+@enduml
