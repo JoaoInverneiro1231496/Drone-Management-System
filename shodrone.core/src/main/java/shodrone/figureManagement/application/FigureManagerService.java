@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.domain.Customer;
-import shodrone.customerManagement.repositories.CustomerRepository;
+import shodrone.dslManagement.domain.DSLVersion;
 import shodrone.figureManagement.domain.Figure;
 import shodrone.figureManagement.domain.FigureBuilder;
 import shodrone.figureManagement.repositories.FigureRepository;
@@ -35,8 +35,8 @@ public class FigureManagerService {
     }
 
     @Transactional
-    public Figure registerNewFigure(final String name, final String description, final String exclusivityStatus, final String endDate, final Set<String> keywords, Set<Category> categories, Customer customer, SystemUser systemUser) {
-        figureBuilder.withName(name).withDescription(description).withExclusivityStatus(exclusivityStatus, endDate).withKeywords(keywords).withCustomer(customer).withShodroneUser(getShodroneUser(systemUser));
+    public Figure registerNewFigure(final String name, final String description, final String exclusivityStatus, final String endDate, final Set<String> keywords, Set<Category> categories, Customer customer, SystemUser systemUser, String dsl, DSLVersion version) {
+        figureBuilder.withName(name).withDescription(description).withExclusivityStatus(exclusivityStatus, endDate).withKeywords(keywords).withCustomer(customer).withShodroneUser(getShodroneUser(systemUser)).withDSL(dsl).withDSLVersion(version);
         Figure newFigure = figureBuilder.build();
 
         newFigure.addCategories(categories);

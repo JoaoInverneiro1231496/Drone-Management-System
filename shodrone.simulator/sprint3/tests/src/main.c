@@ -9,6 +9,8 @@
 #include "../include/Point3D_test.h"
 #include "../include/HashMap_test.h"
 #include "../include/LinkedList_test.h"
+#include "../include/Barrier_test.h"
+#include "../include/SharedData_test.h"
 
 int main(int argc, char *argv[]) {
     int run_util = 0, run_file = 0, run_data = 0;
@@ -47,5 +49,7 @@ int main(int argc, char *argv[]) {
         point_tester();
         hashmap_tester();
         linkedlist_tester();
+        barrier_tester();
+        shared_data_tester();
     }
 }

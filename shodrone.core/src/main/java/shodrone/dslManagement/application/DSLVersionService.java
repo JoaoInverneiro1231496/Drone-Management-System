@@ -38,7 +38,7 @@ public class DSLVersionService {
      *
      * @return an iterable of {@code DSLVersion} entities with plugins
      */
-    public Iterable<DSLVersion> versionsWithPlugin() {
-        return this.versionRepository.findWithPlugin();
+    public Iterable<DSLVersion> getVersions() {
+        return this.versionRepository.findAll();
     }
 }

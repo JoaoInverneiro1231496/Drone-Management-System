@@ -21,13 +21,11 @@ public class PluginFactory {
                 grammarFile.getAbsolutePath()
         );
 
-        System.out.println(String.join(" ", pb.command()));
-
         pb.inheritIO();
         Process process = pb.start();
 
         if (process.waitFor() != 0) {
-            throw new RuntimeException("Erro ao gerar os parsers.");
+            throw new RuntimeException("Error creating plugin parsers.");
         }
     }
 
@@ -38,10 +36,7 @@ public class PluginFactory {
                     .map(Path::toFile)
                     .forEach(File::delete);
 
-            System.out.println("Diretório limpo com sucesso: " + outputDir);
-
         } catch (IOException e) {
-            System.err.println("Erro ao limpar o diretório: " + outputDir);
             e.printStackTrace();
         }
 
