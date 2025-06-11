@@ -37,10 +37,10 @@ public class AddFigureToProposalController {
         return figureSvc.exclusiveCatalogue(proposal);
     }
 
-    public boolean addFigureToProposal(ShowProposal proposal, Figure figure) {
+    public boolean addFigureToProposal(ShowProposal proposal, List<Figure> figures) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
         try {
-            showProposalSvc.addFigureToProposal(proposal, figure);
+            showProposalSvc.addFigureToProposal(proposal, figures);
             return true;
         } catch(IllegalArgumentException e) {
             System.out.println("Error adding figure to proposal: " + e.getMessage());

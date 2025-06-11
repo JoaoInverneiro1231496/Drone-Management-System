@@ -9,6 +9,8 @@ import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
+import java.util.List;
+
 /**
  * Application service responsible for managing {@link ShowProposal} instances.
  */
@@ -70,10 +72,13 @@ public class ShowProposalManagementService {
         return proposalRepository.findWithoutVideoByCustomer(customer.identity().toString());
     }
 
-    public ShowProposal addFigureToProposal(ShowProposal proposal, Figure figure) {
-        FigureEntry entry = FigureEntryFactory.makeFigureEntry(figure, proposal.lastFigurePosition() + 1);
-        proposal.addFigureEntry(entry);
-        return proposalRepository.save(proposal);
+    public ShowProposal addFigureToProposal(ShowProposal proposal, List<Figure> figures) {
+        for(Figure f : figures) {
+            FigureEntry entry = FigureEntryFactory.makeFigureEntry(f, proposal.lastFigurePosition() + 1);
+            proposal.addFigureEntry(entry);
+            proposal = this.proposalRepository.save(proposal);
+        }
+        return proposal;
     }
 
     /**
