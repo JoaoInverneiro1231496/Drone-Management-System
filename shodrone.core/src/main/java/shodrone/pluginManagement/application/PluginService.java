@@ -1,6 +1,7 @@
 package shodrone.pluginManagement.application;
 
 import org.antlr.v4.runtime.*;
+import org.apache.commons.io.FilenameUtils;
 import shodrone.pluginManagement.domain.PluginFactory;
 
 import javax.tools.JavaCompiler;
@@ -8,6 +9,7 @@ import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 import java.io.File;
+import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.net.URL;
@@ -21,103 +23,137 @@ public class PluginService {
 
     private final PluginFactory factory;
 
+    private final String pluginType;
 
-    public PluginService() {
-        factory = new PluginFactory();
+    private final String grammar;
+    private final File grammarPath;
+
+    private final Path fileToBeTestedPath;
+
+    private final Path outputDirPath;
+
+    public PluginService(String pluginType, String inputFile) {
+        this.factory = new PluginFactory();
+
+
+        this.pluginType = pluginType;
+        this.grammar = FilenameUtils.getBaseName(inputFile);
+        this.grammarPath = Path.of("shodrone.core/src/main/resources/plugin",
+                pluginType + "Plugin", inputFile).toFile();
+
+        this.outputDirPath = Path.of("shodrone.core/src/main/java/shodrone/pluginManagement/domain", pluginType + "Plugin");
+
+        this.fileToBeTestedPath = Path.of("shodrone.core/src/main/resources/txtFiles", pluginType + "Files");
     }
 
 
 
-    public boolean runPlugin(String pluginType, String inputFile, String fileToBeTested) {
-
-        System.out.println("\nTesting if the given DSL File is correct according to the chosen version plugin...\n");
+    public boolean runDSLPlugin(String fileToBeTested) {
 
         try {
 
-            File grammar = Path.of("shodrone.app.backoffice.console/src/main/resources/plugin",
-                    pluginType + "Plugin", inputFile + ".g4").toFile();
+            System.out.println("\nTesting if the given DSL File is correct according to the chosen version plugin...\n");
 
-            Path outputDir = Path.of("shodrone.core/src/main/java/shodrone/pluginManagement/domain", pluginType + "Plugin");
-
-            factory.generateParsers(pluginType, grammar, outputDir);
+            // Automatic generation with ANTLR
+            generateParsers();
 
             // Compile the generated parsers
-            compileGeneratedSources(outputDir);
+            compileGeneratedSources(outputDirPath);
 
             // Run parsers
-            boolean hasErrors = runParser(pluginType, inputFile, fileToBeTested, outputDir);
+            boolean success = runParser(fileToBeTested);
 
             // Clean all created classes
-            factory.cleanup(outputDir);
+            cleanupParsers();
 
-            if(!hasErrors) {
+            if(success) {
                 System.out.println("The given DSL file pass the plugin as expected!\n");
             } else {
                 System.out.println("The given DSL file didn't pass the plugin as expected!\n");
             }
 
-            return !hasErrors;
+            return success;
 
         } catch (Exception e) {
-            e.printStackTrace();
             return false;
         }
     }
 
 
 
-    private boolean runParser(String pluginType, String grammarName, String fileToBeTested, Path outputDir) throws Exception {
-
-        Path inputPath = Paths.get("shodrone.core/src/main/resources/" + pluginType + "Files/", fileToBeTested);
-        CharStream input = CharStreams.fromPath(inputPath);
-
-        // To load the already compiled files
-        URL[] urls = { outputDir.toUri().toURL() };
-        URLClassLoader classLoader = new URLClassLoader(urls);
-
-        // Path to the classes with the expected name according to grammar name
-        String packagePath = "shodrone.pluginManagement.domain." + pluginType + "Plugin.";
-        String lexerClassName = packagePath + grammarName + "Lexer";
-        String parserClassName = packagePath + grammarName + "Parser";
-
-        // "Loads" classes according to the grammar name (Lexer)
-        Class<?> lexerClass = classLoader.loadClass(lexerClassName);
-        Constructor<?> lexerConstructor = lexerClass.getConstructor(CharStream.class);
-        Lexer lexer = (Lexer) lexerConstructor.newInstance(input);
-
-        CommonTokenStream tokens = new CommonTokenStream(lexer);
-
-        // "Loads" classes according to the grammar name (Parser)
-        Class<?> parserClass = classLoader.loadClass(parserClassName);
-        Constructor<?> parserConstructor = parserClass.getConstructor(TokenStream.class);
-        Parser parser = (Parser) parserConstructor.newInstance(tokens);
-
-        /* Listener to check errors existence,
-        in case of error the errors won't be displayed
-        since that specific information is not needed
-        to show to the user
-         */
-
-        SyntaxErrorListener errorListener = new SyntaxErrorListener();
-
-        lexer.removeErrorListeners();
-        parser.removeErrorListeners();
-
-        lexer.addErrorListener(errorListener);
-        parser.addErrorListener(errorListener);
+    public boolean runParser(String fileToBeTested) {
 
 
+        try {
+            Path inputPath = Paths.get(fileToBeTestedPath.toString(), fileToBeTested);
+            CharStream input = CharStreams.fromPath(inputPath);
 
-        Method startRuleMethod = parserClass.getMethod("start");
-        startRuleMethod.invoke(parser);
+            System.out.println("\nTesting if the given file is correct according to the chosen plugin...");
 
-        return errorListener.hasErrors();
 
+            // To load the already compiled files
+            URL[] urls = { outputDirPath.toUri().toURL() };
+            URLClassLoader classLoader = new URLClassLoader(urls);
+
+            // Path to the classes with the expected name according to grammar name
+            String packagePath = "shodrone.pluginManagement.domain." + pluginType + "Plugin.";
+            String lexerClassName = packagePath + grammar + "Lexer";
+            String parserClassName = packagePath + grammar + "Parser";
+
+            // "Loads" classes according to the grammar name (Lexer)
+            Class<?> lexerClass = classLoader.loadClass(lexerClassName);
+            Constructor<?> lexerConstructor = lexerClass.getConstructor(CharStream.class);
+            Lexer lexer = (Lexer) lexerConstructor.newInstance(input);
+
+            CommonTokenStream tokens = new CommonTokenStream(lexer);
+
+            // "Loads" classes according to the grammar name (Parser)
+            Class<?> parserClass = classLoader.loadClass(parserClassName);
+            Constructor<?> parserConstructor = parserClass.getConstructor(TokenStream.class);
+            Parser parser = (Parser) parserConstructor.newInstance(tokens);
+
+            /* Listener to check errors existence,
+            in case of error the errors won't be displayed
+            since that specific information is not needed
+            to show to the user
+             */
+
+            SyntaxErrorListener errorListener = new SyntaxErrorListener();
+
+            lexer.removeErrorListeners();
+            parser.removeErrorListeners();
+
+            lexer.addErrorListener(errorListener);
+            parser.addErrorListener(errorListener);
+
+            Method startRuleMethod = parserClass.getMethod("start");
+            startRuleMethod.invoke(parser);
+
+            if(!errorListener.hasErrors()) {
+                System.out.println("\nThe given file pass the plugin as expected!");
+            } else {
+                System.out.println("\nThe given file didn't pass the plugin as expected!");
+            }
+
+            return !errorListener.hasErrors();
+
+        } catch (Exception e) {
+            System.out.println("\nFile not found!");
+        }
+
+        return false;
+    }
+
+    public void generateParsers() throws IOException, InterruptedException {
+        factory.generateParsers(pluginType, grammarPath, outputDirPath);
+    }
+
+    public void cleanupParsers() {
+        factory.cleanup(outputDirPath);
     }
 
 
-
-    private void compileGeneratedSources(Path outputDir) throws Exception {
+    public void compileGeneratedSources(Path outputDir) throws Exception {
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) {
             throw new IllegalStateException("JDK not found (are you using JRE instead of JDK?)");

@@ -1,8 +1,6 @@
 package shodrone.templateManagement.application;
 
 import shodrone.pluginManagement.application.PluginService;
-import shodrone.showProposalManagement.domain.ShowProposal;
-import shodrone.showProposalPlugin.domain.DocumentGenerator;
 import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 import shodrone.templateManagement.domain.TemplateFactory;
