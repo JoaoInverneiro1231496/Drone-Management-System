@@ -6,14 +6,12 @@ import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.infrastructure.authz.domain.model.SystemUserBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import shodrone.common.domain.Address;
-import shodrone.common.domain.ShowDroneQtd;
-import shodrone.common.domain.ShowDuration;
-import shodrone.common.domain.ShowPlace;
+import shodrone.common.domain.*;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerMembership;
 import shodrone.customerManagement.domain.CustomerName;
 import shodrone.customerManagement.domain.VATNumber;
+import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
 import shodrone.showRequestManagement.domain.ShowDate;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.showRequestManagement.domain.ShowRequestBuilder;
@@ -60,7 +58,9 @@ class ShowProposalBuilderTest {
                 .withDate(date, time).withDroneQtd(droneQtd).withDescriptionFile(ShowRequestDescriptionFile.valueOf("description.txt"))
                 .withCustomerMembership(CustomerMembership.REGULAR).withShodroneUser(user).build();
 
-        template = TemplateFactory.makeTemplate("Template name", "template.txt");
+        ShowProposalPlugin showProposalPlugin = new ShowProposalPlugin(PluginName.valueOf("Show Proposal Plugin: PT EN ENVIP"), PluginFileName.valueOf("ShowProposal.g4"));
+
+        template = TemplateFactory.makeTemplate("Template name", "template.txt", showProposalPlugin);
     }
 
     private ShowProposalBuilder validBuilder() {

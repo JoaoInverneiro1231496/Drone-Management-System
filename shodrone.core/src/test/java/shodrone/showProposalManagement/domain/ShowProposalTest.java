@@ -13,6 +13,7 @@ import shodrone.customerManagement.domain.CustomerName;
 import shodrone.customerManagement.domain.VATNumber;
 import shodrone.droneModelManagement.domain.DroneModel;
 import shodrone.droneModelManagement.domain.ModelName;
+import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
 import shodrone.showRequestManagement.domain.ShowDate;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.showRequestManagement.domain.ShowRequestBuilder;
@@ -64,7 +65,9 @@ class ShowProposalTest {
                 .withDate(date).withDroneQtd(droneQtd).withDescriptionFile(ShowRequestDescriptionFile.valueOf("description.txt"))
                 .withCustomerMembership(CustomerMembership.REGULAR).withShodroneUser(user).build();
 
-        template = TemplateFactory.makeTemplate("Template name", "template.txt");
+        ShowProposalPlugin showProposalPlugin = new ShowProposalPlugin(PluginName.valueOf("Show Proposal Plugin: PT EN ENVIP"), PluginFileName.valueOf("ShowProposal.g4"));
+
+        template = TemplateFactory.makeTemplate("Template name", "template.txt", showProposalPlugin);
         video = ShowProposalVideo.valueOf("example.com/video");
 
         modelEntry = new DroneModelEntry(new DroneModel(ModelName.valueOf("TestModel_A1")), ShowDroneQtd.valueOf(5));
