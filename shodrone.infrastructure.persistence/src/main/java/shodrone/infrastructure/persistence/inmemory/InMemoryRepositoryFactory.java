@@ -34,6 +34,7 @@ import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.persistence.RepositoryFactory;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
+import shodrone.showProposalPlugin.repositories.ShowProposalPluginRepository;
 import shodrone.templateManagement.repositories.TemplateRepository;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
@@ -137,6 +138,17 @@ public class InMemoryRepositoryFactory implements RepositoryFactory {
 	public DSLVersionRepository dslVersions() {
 		return dslVersions(null);
 	}
+
+	@Override
+	public ShowProposalPluginRepository showProposalPlugins(TransactionalContext autoTx) {
+		return new InMemoryShowProposalPluginRepository();
+	}
+
+	@Override
+	public ShowProposalPluginRepository showProposalPlugins() {
+		return showProposalPlugins(null);
+	}
+
 
 	@Override
 	public TransactionalContext newTransactionalContext() {

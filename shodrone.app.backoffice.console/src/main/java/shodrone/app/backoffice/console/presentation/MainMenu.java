@@ -48,6 +48,11 @@ import shodrone.app.backoffice.console.presentation.figures.CatalogUI;
 import shodrone.app.backoffice.console.presentation.figures.DecommissionFigureUI;
 import shodrone.app.backoffice.console.presentation.figures.RegisterFigureUI;
 import shodrone.app.backoffice.console.presentation.showProposals.*;
+import shodrone.app.backoffice.console.presentation.showProposalTemplates.RegisterShowProposalTemplateUI;
+import shodrone.app.backoffice.console.presentation.showProposals.AddDronesUI;
+import shodrone.app.backoffice.console.presentation.showProposals.AddFigureToProposalUI;
+import shodrone.app.backoffice.console.presentation.showProposals.AddVideoUI;
+import shodrone.app.backoffice.console.presentation.showProposals.RegisterProposalUI;
 import shodrone.app.backoffice.console.presentation.showRequests.EditShowRequestUI;
 import shodrone.app.backoffice.console.presentation.showRequests.ListShowRequestUI;
 import shodrone.app.backoffice.console.presentation.showRequests.RegisterShowRequestUI;
@@ -121,6 +126,12 @@ public class MainMenu extends AbstractUI {
             mainMenu.addSubMenu(++menuOption, adminMenu);
         }
 
+        // The menu for the CRM manager
+        if(authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_MANAGER, ShodroneRoles.POWER_USER)){
+            final Menu managerMenu = buildCRMManagerMenu();
+            mainMenu.addSubMenu(++menuOption, managerMenu);
+        }
+
         // The menu for the CRM collaborator
         if(authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.POWER_USER)){
             final Menu collaboratorMenu = buildCRMCollaboratorMenu();
@@ -173,6 +184,19 @@ public class MainMenu extends AbstractUI {
 
         return adminMenu;
     }
+
+    private Menu buildCRMManagerMenu(){
+        final Menu adminMenu = new Menu("CRM Manager >");
+
+        // Attributes the option values for the CRM manager menu
+        int menuOption = 0;
+
+        adminMenu.addItem(++menuOption, "Register Template", new RegisterShowProposalTemplateUI()::show);
+        adminMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving CRM Manager Menu..."));
+
+        return adminMenu;
+    }
+
 
     private Menu buildCRMCollaboratorMenu(){
         final Menu collaboratorMenu = new Menu("CRM Collaborator >");

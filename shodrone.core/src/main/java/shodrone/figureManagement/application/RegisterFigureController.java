@@ -26,8 +26,6 @@ public class RegisterFigureController {
     private final FigureManagerService figureSvc;
     private final CustomerManagementService customerSvc;
     private final DSLVersionService dslVersionSvc;
-    private final PluginService pluginSvc;
-
     /**
      * Constructs a new {@code RegisterFigureController}, initializing required services.
      */
@@ -41,7 +39,6 @@ public class RegisterFigureController {
         this.figureSvc = new FigureManagerService(new FigureBuilder(), figureRepository, shodroneUserRepository);
         this.customerSvc = new CustomerManagementService(null, customerRepository);
         this.dslVersionSvc = new DSLVersionService(dslVersionRepository);
-        this.pluginSvc = new PluginService();
     }
 
     public Iterable<Customer> getListOfCustomers(){
@@ -80,7 +77,7 @@ public class RegisterFigureController {
         // Ensure the user performing the action has the proper privileges
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.SHOW_DESIGNER);
 
-        if(pluginSvc.runPlugin("dsl", FilenameUtils.getBaseName(version.pluginFile()), dsl)){
+        if(runPlugin(dsl, version.pluginFile())){
             try{
                 // Register the figure
                 figureSvc.registerNewFigure(name, description, exclusivityStatus, endDate, keywords, categories, customer, systemUser, dsl, version);
@@ -92,5 +89,10 @@ public class RegisterFigureController {
             return false;
         }
 
+    }
+
+    private boolean runPlugin(String dslToBeTested, String grammar){
+        PluginService pluginSvc = new PluginService("dsl", grammar);
+        return pluginSvc.runDSLPlugin(dslToBeTested);
     }
 }

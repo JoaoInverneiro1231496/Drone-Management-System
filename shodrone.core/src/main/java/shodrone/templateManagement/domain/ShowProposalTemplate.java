@@ -3,12 +3,13 @@ package shodrone.templateManagement.domain;
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
+import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
 
 /**
  * Represents a template for a show proposal.
  * <p>
- * Each template is uniquely identified by its {@link TemplateName} and includes a specific
- * {@link TemplateFormat}.
+ * Each template is uniquely identified by its {@link TemplateName}, includes a specific
+ * {@link TemplateFormat} and an associated plugin {@link ShowProposalPlugin}.
  * </p>
  */
 @Entity
@@ -38,6 +39,12 @@ public class ShowProposalTemplate implements AggregateRoot<Long> {
     private TemplateFormat format;
 
     /**
+     * The ShowProposal Plugin this version is associated with.
+     */
+    @ManyToOne
+    private ShowProposalPlugin plugin;
+
+    /**
      * Version field for optimistic concurrency control.
      */
     @Version
@@ -48,12 +55,14 @@ public class ShowProposalTemplate implements AggregateRoot<Long> {
      *
      * @param name   the template's name (must be non-null and valid)
      * @param format the template's format (must be non-null and valid)
+     * @param plugin the template's plugin (must be non-null and valid)
      * @throws IllegalArgumentException if any of the arguments are null
      */
-    public ShowProposalTemplate(TemplateName name, TemplateFormat format) {
-        Preconditions.noneNull(name, format);
+    public ShowProposalTemplate(TemplateName name, TemplateFormat format, ShowProposalPlugin plugin) {
+        Preconditions.noneNull(name, format, plugin);
         this.name = name;
         this.format = format;
+        this.plugin = plugin;
     }
 
     /**

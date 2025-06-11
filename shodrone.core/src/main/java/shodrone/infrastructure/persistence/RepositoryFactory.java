@@ -35,6 +35,7 @@ import shodrone.droneModelManagement.repositories.DroneModelRepository;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
+import shodrone.showProposalPlugin.repositories.ShowProposalPluginRepository;
 import shodrone.templateManagement.repositories.TemplateRepository;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
@@ -210,4 +211,18 @@ public interface RepositoryFactory {
 	 * @return
 	 */
 	DSLVersionRepository dslVersions();
+
+	/**
+	 * @param autoTx the transactional context to enroll
+	 *
+	 * @return
+	 */
+	ShowProposalPluginRepository showProposalPlugins(TransactionalContext autoTx);
+
+	/**
+	 * repository will be created in auto transaction mode
+	 *
+	 * @return
+	 */
+	ShowProposalPluginRepository showProposalPlugins();
 }

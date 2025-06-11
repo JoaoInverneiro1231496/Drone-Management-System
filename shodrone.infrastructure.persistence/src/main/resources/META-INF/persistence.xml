@@ -22,6 +22,7 @@
 		<class>shodrone.showRequestManagement.domain.ShowRequestHistory</class>
 		<class>shodrone.categoryManagement.domain.Category</class>
 		<class>shodrone.templateManagement.domain.ShowProposalTemplate</class>
+		<class>shodrone.showProposalPlugin.domain.ShowProposalPlugin</class>
 		<class>shodrone.showProposalManagement.domain.ShowProposal</class>
 		<class>shodrone.droneModelManagement.domain.DroneModel</class>
 		<class>shodrone.droneManagement.domain.Drone</class>

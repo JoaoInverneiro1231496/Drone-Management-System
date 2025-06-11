@@ -41,6 +41,7 @@ import shodrone.infrastructure.Application;
 import shodrone.infrastructure.persistence.RepositoryFactory;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
+import shodrone.showProposalPlugin.repositories.ShowProposalPluginRepository;
 import shodrone.templateManagement.repositories.TemplateRepository;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 
@@ -157,6 +158,16 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	@Override
 	public DSLVersionRepository dslVersions() {
 		return new JpaDSLVersionRepository(Application.settings().persistenceUnitName());
+	}
+
+	@Override
+	public ShowProposalPluginRepository showProposalPlugins(TransactionalContext autoTx) {
+		return new JpaShowProposalPluginRepository(autoTx);
+	}
+
+	@Override
+	public ShowProposalPluginRepository showProposalPlugins() {
+		return new JpaShowProposalPluginRepository(Application.settings().persistenceUnitName());
 	}
 
 	@Override

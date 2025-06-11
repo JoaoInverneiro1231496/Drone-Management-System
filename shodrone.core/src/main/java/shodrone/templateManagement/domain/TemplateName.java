@@ -20,7 +20,7 @@ public class TemplateName implements ValueObject {
      * Regular expression pattern for validating allowed characters:
      * only alphanumeric characters and spaces.
      */
-    private static final Pattern VALID_NAME = Pattern.compile("^[a-zA-Z0-9 ]+$");
+    private static final Pattern VALID_NAME = Pattern.compile("^[\\p{L}0-9 ]+$");
 
     @Column(nullable = false)
     private String name;

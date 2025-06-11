@@ -117,11 +117,11 @@ public class RegisterFigureUI extends AbstractUI {
             boolean createFigure = controller.registerFigure(name, description, status, endDate, keywords, categories, customer, systemUser, dsl, version);
 
             if(!createFigure) {
-                System.out.println("\u001B[31mSomething went wrong while registering the figure!\u001B[0m");
+                System.out.println("\u001B[31m\nSomething went wrong while registering the figure!\u001B[0m");
                 return false;
             }
 
-            System.out.println("\u001B[32mFigure was successfully registered!\u001B[0m");
+            System.out.println("\u001B[32m\nFigure was successfully registered!\u001B[0m");
         }
 
         return false;
