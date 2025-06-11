@@ -49,7 +49,7 @@ public class RegisterDroneUI extends AbstractUI {
     }
 
     private DroneModel showDroneModels(Iterable<DroneModel> droneModels) {
-        SelectWidget<DroneModel> selectWidget = new SelectWidget<>("Select a drone model:", droneModels, new DroneModelPrinter());
+        SelectWidget<DroneModel> selectWidget = new SelectWidget<>(String.format("Select a Drone Model:\n#  %-20s", "Model"), droneModels, new DroneModelPrinter());
         DroneModel selected;
 
         if(droneModels.iterator().hasNext()) {

@@ -77,7 +77,7 @@ public class AddFigureToProposalUI extends AbstractUI {
             return null;
         }
 
-        SelectWidget<ShowProposal> selectWidget = new SelectWidget<>("Select a Show Proposal", showProposals, new ShowProposalPrinter());
+        SelectWidget<ShowProposal> selectWidget = new SelectWidget<>(String.format("Select a Show Proposal:\n#  %-8s%-10s%-5s%-12s", "Status", "Date", "Time", "Duration"), showProposals, new ShowProposalPrinter());
         ShowProposal selected;
 
         do{
@@ -103,7 +103,7 @@ public class AddFigureToProposalUI extends AbstractUI {
             return null;
         }
 
-        SelectWidget<Figure> selectWidget = new SelectWidget<>("Select a Figure", figures, new FigurePrinter());
+        SelectWidget<Figure> selectWidget = new SelectWidget<>(String.format("Select a Figure:\n#  %-20s%-25s%-40s%-30s%-30s", "Code", "Name", "Description", "Keywords", "Categories"), figures, new FigurePrinter());
         Figure selected;
 
         do{

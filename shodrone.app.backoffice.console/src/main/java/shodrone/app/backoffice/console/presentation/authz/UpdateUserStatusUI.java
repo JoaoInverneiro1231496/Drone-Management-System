@@ -97,7 +97,7 @@ public class UpdateUserStatusUI extends AbstractUI {
      * @return the index (1-based) of the selected user, or 0 if none selected.
      */
     private int showUsers(Iterable<SystemUser> users){
-        SelectWidget<SystemUser> selectWidget = new SelectWidget<>(String.format("#  %-30s%-25s%-12s", "NAME", "EMAIL", "STATUS"), users, new SystemUserPrinter());
+        SelectWidget<SystemUser> selectWidget = new SelectWidget<>(String.format("Select User:\n#  %-30s%-25s%-12s", "Name", "Email", "Status"), users, new SystemUserPrinter());
         selectWidget.show();
         return selectWidget.selectedOption();
     }

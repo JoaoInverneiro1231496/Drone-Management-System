@@ -100,7 +100,7 @@ public class EditShowRequestUI extends AbstractUI {
      * @return the selected {@link Customer}
      */
     private Customer showCustomers(){
-        SelectWidget<Customer> selectWidget = new SelectWidget<>("Select a Customer", controller.getListOfCustomers(), new CustomerPrinter());
+        SelectWidget<Customer> selectWidget = new SelectWidget<>(String.format("Select a Customer:\n#  %-30s%-25s%-12s", "Name", "VAT Number", "Membership"), controller.getListOfCustomers(), new CustomerPrinter());
         Customer selected;
 
         do{
@@ -114,7 +114,7 @@ public class EditShowRequestUI extends AbstractUI {
     }
 
     private ShowRequest showRequestSelect(Customer selected){
-        SelectWidget<ShowRequest> selectWidget = new SelectWidget<>("Select a ShowRequest", controller.getShowRequests(selected), new ShowRequestPrinter());
+        SelectWidget<ShowRequest> selectWidget = new SelectWidget<>(String.format("Select a Show Request:\n#  %-20s%-25s%-12s%-30s", "Status", "Date", "Duration", "History"), controller.getShowRequests(selected), new ShowRequestPrinter());
         ShowRequest selectedShowRequest;
 
         do{

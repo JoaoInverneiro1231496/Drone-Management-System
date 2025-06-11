@@ -6,6 +6,7 @@ import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
 import eapli.framework.strings.util.StringPredicates;
 import shodrone.app.common.console.util.InputValidation;
+import shodrone.customerManagement.application.CustomerMembershipPrinter;
 import shodrone.customerManagement.application.RegisterCustomerController;
 import shodrone.customerManagement.domain.CustomerMembership;
 import shodrone.userManagement.domain.ShodronePasswordPolicy;
@@ -109,7 +110,7 @@ public class RegisterCustomerUI extends AbstractUI {
      */
     private CustomerMembership showCustomerMembership() {
         // Makes the menu to select the membership
-        SelectWidget<CustomerMembership> selectWidget = new SelectWidget<>("Select membership", List.of(CustomerMembership.values()));
+        SelectWidget<CustomerMembership> selectWidget = new SelectWidget<>(String.format("Select a Membership:\n#  %-8s", "Membership"), List.of(CustomerMembership.values()), new CustomerMembershipPrinter());
         CustomerMembership selected;
 
         do {

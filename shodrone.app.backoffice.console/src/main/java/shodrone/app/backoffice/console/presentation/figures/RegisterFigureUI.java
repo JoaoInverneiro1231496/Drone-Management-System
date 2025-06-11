@@ -191,7 +191,7 @@ public class RegisterFigureUI extends AbstractUI {
      */
     private DSLVersion requestVersions() {
         Iterable<DSLVersion> dslVersions = controller.getVersions();
-        SelectWidget<DSLVersion> selectWidget = new SelectWidget<>("", dslVersions, new DSLVersionPrinter());
+        SelectWidget<DSLVersion> selectWidget = new SelectWidget<>("Select a DSL Version:\n#  Version", dslVersions, new DSLVersionPrinter());
         DSLVersion version;
 
         do{
@@ -201,7 +201,6 @@ public class RegisterFigureUI extends AbstractUI {
                 return null;
             }
 
-            System.out.printf("%s\n%s", "Select a DSL Version:", "#  Version");
             selectWidget.show();
 
             version = selectWidget.selectedElement();

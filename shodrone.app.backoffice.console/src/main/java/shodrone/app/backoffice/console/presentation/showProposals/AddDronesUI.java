@@ -97,7 +97,8 @@ public class AddDronesUI extends AbstractUI {
         ShowProposal showProposal = null;
         do{
             // Select the customer
-            SelectWidget<Customer> customerSelectWidget = new SelectWidget<>("Select a Customer", customers, new CustomerPrinter());
+            SelectWidget<Customer> customerSelectWidget = new SelectWidget<>(String.format("Select a Customer:\n#  %-30s%-25s%-12s", "Name", "VAT Number", "Membership"), customers, new CustomerPrinter());
+
             customerSelectWidget.show();
             Customer selectedCustomer = customerSelectWidget.selectedElement();
 

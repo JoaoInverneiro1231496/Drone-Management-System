@@ -88,7 +88,7 @@ public class EditCategoryUI extends AbstractUI {
      * @return the selected {@link Category}
      */
     private Category displayCategories(){
-        SelectWidget<Category> selectWidget = new SelectWidget<>("Select a Category", controller.getCategoryCatalogue(), new CategoryPrinter());
+        SelectWidget<Category> selectWidget = new SelectWidget<>(String.format("Select a Category:\n#  %-30s%-40s%-12s", "Name", "Description", "Status"), controller.getCategoryCatalogue(), new CategoryPrinter());
         Category selected;
 
         do{

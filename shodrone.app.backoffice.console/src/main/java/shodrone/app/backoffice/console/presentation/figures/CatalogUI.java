@@ -111,7 +111,7 @@ public class CatalogUI extends AbstractUI {
 
     public Set<Figure> selectFromFigureCatalog(List<Figure> list) {
 
-        SelectWidget<Figure> selectWidget = new SelectWidget<>("\nFigures:\n", list, new FigurePrinter());
+        SelectWidget<Figure> selectWidget = new SelectWidget<>(String.format("Select a Figure:\n#  %-20s%-25s%-40s%-30s%-30s", "Code", "Name", "Description", "Keywords", "Categories"), list, new FigurePrinter());
         Set<Figure> selected = new HashSet<>();
 
         Figure select;

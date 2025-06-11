@@ -92,7 +92,7 @@ public class SelectCategoriesUI extends AbstractUI {
 
             } else {
 
-                ListWidget<Category> categoryListWidget = new ListWidget<>("Figure Categories", categoryController.getActiveCategoryCatalogue(), new CategoryPrinter());
+                ListWidget<Category> categoryListWidget = new ListWidget<>(String.format("Figure Categories:\n#  %-30s%-40s%-12s", "Name", "Description", "Status"), categoryController.getActiveCategoryCatalogue(), new CategoryPrinter());
                 categoryListWidget.show();
 
                 confirm = Console.readBoolean("\nDo you want to create more category(ies) to associate with this figure? (y/n)");
