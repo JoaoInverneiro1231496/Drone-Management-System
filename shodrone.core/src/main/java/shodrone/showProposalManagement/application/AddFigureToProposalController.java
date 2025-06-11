@@ -12,12 +12,24 @@ import shodrone.userManagement.domain.ShodroneRoles;
 
 import java.util.List;
 
+/**
+ * Controller responsible for managing the addition of figures to customer show proposals.
+ * <p>
+ * It provides access to available show proposals and exclusive figure catalogues, while ensuring
+ * appropriate authorization for each operation. The controller delegates operations to the underlying application
+ * services and repositories.
+ * </p>
+ */
 public class AddFigureToProposalController {
 
     private final AuthorizationService authz;
     private final ShowProposalManagementService showProposalSvc;
     private final FigureManagerService figureSvc;
 
+    /**
+     * Constructs a new {@code AddFigureToProposalController}, initializing the show proposal and figure management services
+     * with their corresponding repositories.
+     */
     public AddFigureToProposalController() {
         ShowProposalRepository showRepository = PersistenceContext.repositories().showProposals();
         FigureRepository figureRepository = PersistenceContext.repositories().figures();
@@ -27,18 +39,51 @@ public class AddFigureToProposalController {
         this.figureSvc = new FigureManagerService(null, figureRepository, null);
     }
 
+    /**
+     * Retrieves all available show proposals in the system.
+     * <p>
+     * Requires the authenticated user to have either {@code POWER_USER} or {@code CRM_COLLABORATOR} roles.
+     * </p>
+     *
+     * @return an {@code Iterable} of all {@link ShowProposal} entities
+     */
     public Iterable<ShowProposal> getAllProposals() {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
         return showProposalSvc.allProposals();
     }
 
+    /**
+     * Retrieves the exclusive figure catalogue for a given show proposal.
+     * <p>
+     * This provides a list of available figures that are exclusive to the given proposal.
+     * Requires the authenticated user to have either {@code POWER_USER} or {@code CRM_COLLABORATOR} roles.
+     * </p>
+     *
+     * @param proposal the proposal for which the exclusive figure catalogue is to be retrieved
+     * @return a list of {@link Figure} entities available exclusively for the proposal
+     */
     public List<Figure> getExclusiveCatalogue(ShowProposal proposal) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
         return figureSvc.exclusiveCatalogue(proposal);
     }
 
+    /**
+     * Adds a list of figures to a given show proposal.
+     * <p>
+     * This method attempts to add the figures to the specified proposal. If the addition is not successful
+     * due to invalid input or an invalid proposal state, {@code false} is returned.
+     * Requires the authenticated user to have either {@code POWER_USER} or {@code CRM_COLLABORATOR} roles.
+     * </p>
+     *
+     * @param proposal the show proposal to which figures will be added
+     * @param figures  the list of figures to add
+     * @return {@code true} if the figures were successfully added; {@code false} otherwise
+     */
     public boolean addFigureToProposal(ShowProposal proposal, List<Figure> figures) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
         try {
             showProposalSvc.addFigureToProposal(proposal, figures);
             return true;
