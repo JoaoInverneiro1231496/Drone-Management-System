@@ -14,7 +14,7 @@ public class RegisterDroneUI extends AbstractUI {
 
     private final RegisterDroneController controller = new RegisterDroneController();
 
-    private static final Pattern SERIAL_NUMBER_REGEX = Pattern.compile("^[A-Z]{2,3}-\\d{4,8}$\n");
+    private static final Pattern SERIAL_NUMBER_REGEX = Pattern.compile("^[A-Z]{2,3}-\\d{4,8}$");
 
     @Override
     protected boolean doShow() {
@@ -26,7 +26,8 @@ public class RegisterDroneUI extends AbstractUI {
             final DroneModel droneModel = showDroneModels(models);
 
             final String serialNumber = InputValidation.getValidStringInput("Enter serial number: ",
-                    inputNumber -> SERIAL_NUMBER_REGEX.matcher(inputNumber).matches(), () -> "Invalid serial number");
+                    inputNumber -> SERIAL_NUMBER_REGEX.matcher(inputNumber).matches(),
+                    () -> "Invalid serial number. Format must be 2 or 3 uppercase letters, a dash, and 4 to 8 digits. \nExample: AB-1234 or ABC-98765432");
 
 
             boolean confirm = Console.readBoolean("Confirm drone? (y/n): ");

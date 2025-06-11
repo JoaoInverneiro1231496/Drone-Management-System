@@ -124,6 +124,18 @@ public class ShowProposalManagementService {
         return this.proposalRepository.save(proposal);
     }
 
+    /**
+     * Accepts the given {@link ShowProposal} by updating its status and persisting the change.
+     * <p>
+     * The proposal must be in a state that allows acceptance (typically {@code SENT} status).
+     * The proposal is updated internally and saved to the repository.
+     * </p>
+     *
+     * @param proposal the {@link ShowProposal} to accept
+     * @return the updated and persisted {@link ShowProposal}
+     * @throws IllegalStateException if the proposal cannot be accepted (e.g., invalid status transition)
+     * @throws IllegalArgumentException if the {@code proposal} argument is {@code null}
+     */
     public ShowProposal acceptProposal(ShowProposal proposal) {
         proposal.accept();
         return this.proposalRepository.save(proposal);

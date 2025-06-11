@@ -18,7 +18,8 @@ public class RegisterDroneModelUI extends AbstractUI {
     protected boolean doShow() {
 
         //Data for the ModelName
-        final String modelName = InputValidation.getValidStringInput("Enter model name: ", inputName -> MODEL_NAME_REGEX.matcher(inputName).matches(), () -> "Invalid model name");
+        final String modelName = InputValidation.getValidStringInput("Enter model name: ", inputName -> MODEL_NAME_REGEX.matcher(inputName).matches(),
+                () -> "Invalid model name. Must start with a letter, be 3–30 characters, and may include letters, numbers, spaces, '-', or '_'. \nExample: Falcon_X-200");
 
         //Asks for confirmation
         boolean confirm = Console.readBoolean("Confirm model name? (y/n): ");

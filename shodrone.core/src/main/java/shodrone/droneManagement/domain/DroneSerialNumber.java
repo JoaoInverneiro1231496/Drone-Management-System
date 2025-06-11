@@ -21,7 +21,7 @@ public class DroneSerialNumber implements ValueObject, Comparable<DroneSerialNum
     private static final long serialVersionUID = 1L;
 
     /** Regular expression used to validate the serial number format. */
-    private static final Pattern SERIAL_NUMBER_REGEX = Pattern.compile("^[A-Z]{2,3}-\\d{4,8}$\n");
+    private static final Pattern SERIAL_NUMBER_REGEX = Pattern.compile("^[A-Z]{2,3}-\\d{4,8}$");
 
     @Column
     private String serialNumber;
