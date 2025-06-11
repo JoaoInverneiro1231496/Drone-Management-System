@@ -329,12 +329,26 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.status = ShowProposalStatus.CLOSED;
     }
 
+    /**
+     * Checks if the proposal contains an identical figure entry adjacent to the specified entry.
+     *
+     * @param entry the {@link FigureEntry} to check against adjacent entries
+     * @return {@code true} if an identical figure entry exists next to the specified entry,
+     *         {@code false} otherwise
+     */
     public boolean checkIdenticalAdjacent(FigureEntry entry) {
         return figureEntries.stream()
                 .anyMatch(adjEntry -> adjEntry.figure().equals(entry.figure()) &&
                         adjEntry.figurePosition() == entry.figurePosition() - 1);
     }
 
+    /**
+     * Adds a new {@link FigureEntry} to the proposal.
+     *
+     * @param entry the figure entry to add
+     * @throws NullPointerException if the {@code entry} is {@code null}
+     * @throws IllegalArgumentException if adding the entry would result in consecutive identical figures
+     */
     public void addFigureEntry(FigureEntry entry) {
         Preconditions.nonNull(entry, "Figure entry cannot be null");
         if(!this.figureEntries.isEmpty()) {
@@ -392,6 +406,11 @@ public class ShowProposal implements AggregateRoot<Long> {
         return this.modelEntries.add(modelEntry);
     }
 
+    /**
+     * Gets the position of the last figure in the proposal.
+     *
+     * @return the position (index) of the last figure in the proposal
+     */
     public int lastFigurePosition() {
         return this.figureEntries.size() - 1;
     }
