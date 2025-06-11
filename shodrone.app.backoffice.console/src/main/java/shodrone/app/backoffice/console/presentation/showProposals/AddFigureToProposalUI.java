@@ -12,9 +12,26 @@ import shodrone.showProposalManagement.domain.ShowProposal;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * User interface for adding a {@link Figure} to a {@link ShowProposal} in the backoffice console.
+ * <p>
+ * This UI allows authenticated users to:
+ * <ul>
+ *     <li>Select a show proposal from the list of available proposals</li>
+ *     <li>Browse and select figures available for the selected proposal</li>
+ *     <li>Confirm and add selected figures to the show proposal</li>
+ * </ul>
+ * </p>
+ */
 public class AddFigureToProposalUI extends AbstractUI {
+
     private final AddFigureToProposalController controller = new AddFigureToProposalController();
 
+    /**
+     * Executes the user interface flow for adding figures to a show proposal.
+     *
+     * @return {@code false} always, as this UI flow does not repeat
+     */
     @Override
     protected boolean doShow() {
         ShowProposal showProposal = displayShowProposals();
@@ -48,6 +65,11 @@ public class AddFigureToProposalUI extends AbstractUI {
         return false;
     }
 
+    /**
+     * Displays a list of available show proposals and allows the user to select one.
+     *
+     * @return the selected {@link ShowProposal}, or {@code null} if no selection is made
+     */
     public ShowProposal displayShowProposals() {
         Iterable<ShowProposal> showProposals = controller.getAllProposals();
         if(!showProposals.iterator().hasNext()) {
@@ -68,6 +90,12 @@ public class AddFigureToProposalUI extends AbstractUI {
         return selected;
     }
 
+    /**
+     * Displays a list of exclusive figures for the selected show proposal and allows the user to select one.
+     *
+     * @param showProposal the selected {@link ShowProposal}
+     * @return the selected {@link Figure}, or {@code null} if no selection is made
+     */
     public Figure displayExclusiveFigures(ShowProposal showProposal) {
         List<Figure> figures = controller.getExclusiveCatalogue(showProposal);
         if(!figures.iterator().hasNext()) {
