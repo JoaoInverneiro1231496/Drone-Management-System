@@ -146,7 +146,7 @@ public class RegisterProposalUI extends AbstractUI {
         ShowRequest showRequest = null;
         do{
             // Select the customer
-            SelectWidget<Customer> customerSelectWidget = new SelectWidget<>("Select a Customer", customers, new CustomerPrinter());
+            SelectWidget<Customer> customerSelectWidget = new SelectWidget<>(String.format("Select a Customer:\n#  %-30s%-25s%-12s", "Name", "VAT Number", "Membership"), customers, new CustomerPrinter());
             customerSelectWidget.show();
             Customer selectedCustomer = customerSelectWidget.selectedElement();
 
@@ -166,8 +166,7 @@ public class RegisterProposalUI extends AbstractUI {
             }
 
             // Select the show request
-            SelectWidget<ShowRequest> requestSelectWidget = new SelectWidget<>("", showRequests, new ShowRequestPrinter());
-            System.out.printf("%s\n%-20s%-25s%-12s%-30s", "Select a Show Request:", "Status", "Date", "Duration", "History");
+            SelectWidget<ShowRequest> requestSelectWidget = new SelectWidget<>(String.format("Select a Show Request:\n#  %-20s%-25s%-12s%-30s", "Status", "Date", "Duration", "History"), showRequests, new ShowRequestPrinter());
             requestSelectWidget.show();
             showRequest = requestSelectWidget.selectedElement();
 
@@ -213,8 +212,7 @@ public class RegisterProposalUI extends AbstractUI {
         ShowProposalTemplate showProposalTemplate;
         do {
             // Select the template
-            SelectWidget<ShowProposalTemplate> selectWidget = new SelectWidget<>("", templates, new TemplatePrinter());
-            System.out.printf("%s\n%-30s%-25s", "Select a Template:", "Template name", "Template file format");
+            SelectWidget<ShowProposalTemplate> selectWidget = new SelectWidget<>(String.format("Select a Template:\n#  %-30s%-25s", "Name", "File"), templates, new TemplatePrinter());
             selectWidget.show();
             showProposalTemplate = selectWidget.selectedElement();
 
@@ -244,6 +242,7 @@ public class RegisterProposalUI extends AbstractUI {
         System.out.println("Customer: " + customer.name().toString());
         System.out.println("Location: " + address + ", Altitude of " + height + " meters");
         System.out.println("Date: " + date + " " + time);
+        System.out.println("Duration: " + duration + " minutes");
         System.out.println("Drone quantity: " + droneQuantity + " units");
         System.out.println("Description: " + descriptionFile);
         System.out.println("Template: " + template.name());

@@ -19,14 +19,14 @@ public class ListShowRequestUI extends AbstractUI {
 
         final Customer customer = showCustomers();
 
-        ListWidget<ShowRequest> showRequestListWidget = new ListWidget<>("Show Requests", controller.getShowRequests(customer), new ShowRequestPrinter());
+        ListWidget<ShowRequest> showRequestListWidget = new ListWidget<>(String.format("Show Requests:\n#  %-20s%-25s%-12s%-30s", "Status", "Date", "Duration", "History"), controller.getShowRequests(customer), new ShowRequestPrinter());
         showRequestListWidget.show();
 
         return false;
     }
 
     private Customer showCustomers(){
-        SelectWidget<Customer> selectWidget = new SelectWidget<>("Select a Customer", controller.getAllCustomers(), new CustomerPrinter());
+        SelectWidget<Customer> selectWidget = new SelectWidget<>(String.format("Select a Customer:\n#  %-30s%-25s%-12s", "Name", "VAT Number", "Membership"), controller.getAllCustomers(), new CustomerPrinter());
 
         selectWidget.show();
 

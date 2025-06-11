@@ -40,7 +40,7 @@ public class ListUsersUI extends AbstractListUI<SystemUser> {
      */
     @Override
     protected String elementName() {
-        return "User";
+        return "";
     }
 
     /**
@@ -50,7 +50,7 @@ public class ListUsersUI extends AbstractListUI<SystemUser> {
      */
     @Override
     protected String listHeader() {
-        return String.format("#  %-30s%-25s%-12s", "NAME", "EMAIL", "STATUS");
+        return String.format("#  %-30s%-25s%-12s", "Name", "Email", "Status");
     }
 
     /**

@@ -9,6 +9,7 @@ import eapli.framework.presentation.console.SelectWidget;
 import eapli.framework.strings.util.StringPredicates;
 import shodrone.app.common.console.util.InputValidation;
 import shodrone.userManagement.application.RegisterUserController;
+import shodrone.userManagement.application.RolePrinter;
 import shodrone.userManagement.domain.ShodronePasswordPolicy;
 
 import java.util.HashSet;
@@ -84,22 +85,20 @@ public class RegisterUserUI extends AbstractUI {
         Set<Role> selectedRoles = new HashSet<>();
 
         // Makes the menu to select the roles
-        SelectWidget<Role> selectWidget = new SelectWidget<>("Select user role", List.of(roleTypes));
+        SelectWidget<Role> selectWidget = new SelectWidget<>(String.format("Select a Role:\n#  %-17s", "Role"), List.of(roleTypes), new RolePrinter());
         Role selected;
 
-        // TODO: Uncomment the code if the user is able to select multiple roles
         do {
             selectWidget.show();
             selected = selectWidget.selectedElement();
 
             if (selected != null) {
-                /*if (selectedRoles.contains(selected)) System.out.println("Role already selected.");*/
-                /*else*/ selectedRoles.add(selected); // Add the selected role to the set
-            } else /*if(selectedRoles.isEmpty())*/{
+                selectedRoles.add(selected); // Add the selected role to the set
+            } else {
                 System.out.println("No role selected, please try again!");
             }
 
-        } while (selectedRoles.isEmpty() /*&& selected == null*/);
+        } while (selectedRoles.isEmpty());
 
         return selectedRoles;
     }
@@ -118,7 +117,6 @@ public class RegisterUserUI extends AbstractUI {
         System.out.println("E-Mail: " + email);
         System.out.println("Phone number: " + phoneNumber);
 
-        // TODO: If needed update it to be able to show multiple roles
         System.out.print("Role: ");
         for (Role role : roles) {
             System.out.print(role + " ");

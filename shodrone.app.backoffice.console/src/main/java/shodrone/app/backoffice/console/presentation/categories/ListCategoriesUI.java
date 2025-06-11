@@ -18,7 +18,7 @@ public class ListCategoriesUI extends AbstractUI {
     @Override
     protected boolean doShow() {
         //Displays a list of all categories
-        ListWidget<Category> categoryListWidget = new ListWidget<>("Figure Categories", controller.getCategoryCatalogue(), new CategoryPrinter());
+        ListWidget<Category> categoryListWidget = new ListWidget<>(String.format("Figure Categories:\n#  %-30s%-40s%-12s", "Name", "Description", "Status"), controller.getCategoryCatalogue(), new CategoryPrinter());
         categoryListWidget.show();
         return false;
     }

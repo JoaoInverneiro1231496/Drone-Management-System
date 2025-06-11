@@ -102,7 +102,7 @@ public class RegisterShowRequestUI extends AbstractUI {
      * @return the selected {@link Customer}
      */
     private Customer showCustomers(Iterable<Customer> customers){
-        SelectWidget<Customer> selectWidget = new SelectWidget<>("Select a Customer", customers, new CustomerPrinter());
+        SelectWidget<Customer> selectWidget = new SelectWidget<>(String.format("Select a Customer:\n#  %-30s%-25s%-12s", "Name", "VAT Number", "Membership"), customers, new CustomerPrinter());
         Customer selected;
 
         if(customers.iterator().hasNext()) {
