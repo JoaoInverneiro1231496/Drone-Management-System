@@ -78,7 +78,7 @@ public class ShowProposal implements AggregateRoot<Long> {
     private ShowRequest showRequest;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "figure_entry_id", nullable = false)
+    @JoinColumn(name = "show_proposal_id", nullable = false)
     private Set<FigureEntry> figureEntries = new HashSet<>();;
 
     /**
