@@ -9,6 +9,7 @@ import shodrone.showProposalManagement.application.AddFigureToProposalController
 import shodrone.showProposalManagement.application.ShowProposalPrinter;
 import shodrone.showProposalManagement.domain.ShowProposal;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class AddFigureToProposalUI extends AbstractUI {
@@ -18,6 +19,7 @@ public class AddFigureToProposalUI extends AbstractUI {
     protected boolean doShow() {
         ShowProposal showProposal = displayShowProposals();
         if(showProposal == null) {return false;}
+        List<Figure> figures = new ArrayList<>();
 
         do {
             Figure figure = displayExclusiveFigures(showProposal);
@@ -27,22 +29,22 @@ public class AddFigureToProposalUI extends AbstractUI {
 
             System.out.println("Show Proposal: ");
             new ShowProposalPrinter().visit(showProposal);
-            System.out.println("Figure: ");
+            System.out.println("\nFigure: ");
             new FigurePrinter().visit(figure);
 
-            boolean confirm = Console.readBoolean("Confirm category alteration? (y/n): ");
-
+            boolean confirm = Console.readBoolean("\nConfirm figure addition? (y/n): ");
             if (confirm) {
-                boolean addedFigure = controller.addFigureToProposal(showProposal, figure);
-
-                if (!addedFigure) {
-                    return false;
-                }
-
+                figures.add(figure);
                 System.out.println("Figure added successfully!");
             }
+
         } while(Console.readBoolean("Do you wish to add another figure? (y/n): "));
 
+        boolean addedFigures = controller.addFigureToProposal(showProposal, figures);
+        if (!addedFigures) {
+            return false;
+        }
+        System.out.println("Figure(s) successfully added to the Show Proposal");
         return false;
     }
 
