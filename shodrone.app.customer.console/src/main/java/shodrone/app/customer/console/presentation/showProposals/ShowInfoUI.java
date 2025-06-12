@@ -54,7 +54,7 @@ public class ShowInfoUI extends AbstractUI {
         System.out.println("Video link: " + show.video());
 
         System.out.println("Drone Models:");
-        for(Pair<String, Integer> entry : show.models()) {
+        for(Pair<String, Integer> entry : show.modelsWithQuantities()) {
             System.out.println("\t" + entry.getFirst() + " : " + entry.getSecond() + " units");
         }
 
