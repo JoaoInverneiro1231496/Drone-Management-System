@@ -38,7 +38,8 @@ public class TemplateManagementService {
         PluginService pluginService = new PluginService("showProposal", plugin.pluginFile());
 
         try {
-            if (pluginService.runParser("templateFiles/" + fileName)) {
+            boolean success = pluginService.runParser("templateFiles/" + fileName);
+            if (success) {
                 return (this.templateRepository.save(template) != null);
             }
             return false;

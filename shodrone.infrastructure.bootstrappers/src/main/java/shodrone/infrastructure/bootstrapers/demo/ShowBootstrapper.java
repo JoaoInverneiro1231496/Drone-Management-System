@@ -26,6 +26,7 @@ public class ShowBootstrapper implements Action {
     @Override
     public boolean execute() {
         Iterable<ShowProposalTemplate> templates = proposalController.templates();
+
         ShowProposalTemplate template1 = getElementByIdentity(templates, 1L);
         ShowProposalTemplate template2 = getElementByIdentity(templates, 2L);
         ShowProposalTemplate template3 = getElementByIdentity(templates, 3L);
