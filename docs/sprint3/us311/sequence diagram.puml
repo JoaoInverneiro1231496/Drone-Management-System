@@ -16,6 +16,7 @@ participant "RepositoryFactory" as RF <<factory>>
 participant "AuthorizationService" as AUS <<service>>
 
 participant "ShowProposalManagementService" as SPMS <<service>>
+participant "DroneModelManagementService" as DMMS <<service>>
 participant "DroneManagementService" as DMS <<service>>
 
 participant "showProposal\n:ShowProposal" as SP <<domain>>
@@ -62,17 +63,18 @@ activate crm
                 RF --> controller: droneRepository
             deactivate RF
 
-            controller -> SPMS**: create(null, showProposalRepository)
-            controller -> DMS**: create(null, droneModelRepository, droneRepository)
+            controller -> SPMS**: create(showProposalBuilder, showProposalRepository)
+            controller -> DMMS**: create(droneModelBuilder, droneModelRepository)
+            controller -> DMS**: create(droneBuilder, droneRepository)
         deactivate controller
 
-        UI -> controller: getAllProposals()
+        UI -> controller: getShowProposals(customer)
         activate controller
 
-            controller -> SPMS: allProposals()
+            controller -> SPMS: proposalByCustomerAndStatus(customer, status)
             activate SPMS
 
-                SPMS -> SPR: findAll()
+                SPMS -> SPR: findShowByCustomerAndStatus(customer, status)
                 activate SPR
 
                     SPR --> SPMS: showProposals
@@ -90,20 +92,20 @@ activate crm
     crm -> UI: Select a show proposal
     activate UI
 
-        UI -> controller: getAllDroneModels()
+        UI -> controller: getDroneModels()
         activate controller
 
-            controller -> DMS: allDroneModels()
-            activate DMS
+            controller -> DMMS: allDroneModels()
+            activate DMMS
 
-                DMS -> DMR: findAll()
+                DMMS -> DMR: findAll()
                 activate DMR
 
-                    DMR --> DMS: droneModels
+                    DMR --> DMMS: droneModels
                 deactivate DMR
 
-                DMS --> controller: droneModels
-            deactivate DMS
+                DMMS --> controller: droneModels
+            deactivate DMMS
 
             controller --> UI: droneModels
         deactivate controller
@@ -120,19 +122,21 @@ activate crm
     crm -> UI: Inserts quantity
     activate UI
 
-        UI -> controller: addDronesToProposal(showProposal, droneModel, quantity)
+        UI -> controller: addDrones(showProposal, droneModel, quantity)
         activate controller
 
-            controller -> DMS: verifyQuantityOf(droneModel, quantity)
+            controller -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+
+            controller -> DMS: validateDroneQuantityByModel(droneModel, quantity)
             activate DMS
 
                 DMS --> controller: true/false
             deactivate DMS
 
-            controller -> SPMS: addDronesToProposal(showProposal, droneModel, quantity)
+            controller -> SPMS: addDroneToProposal(showProposal, droneModel, quantity)
             activate SPMS
 
-                SPMS -> SP: addDrones(droneModel, quantity)
+                SPMS -> SP: addDroneModelEntry(droneModel, quantity)
                 activate SP
 
                 deactivate SP

@@ -82,27 +82,214 @@ E como chegaram a essa brilhante conclusão?
 
 ### 4.3. Applied Patterns
 
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
+
 ### 4.4. Acceptance Tests
 
 Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
 
-**Test 1:** *Verifies that it is not possible to ...*
+**Test 1:** *Verifies that the DroneModelEntry returns the correct inserted quantity*
 
-**Refers to Acceptance Criteria:** US101.1
+**Refers to Acceptance Criteria:** US311.2.
 
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+```java
+@Test
+void entryShouldReturnCorrectQuantity(){
+    assertEquals(50, entry.quantity());
 }
 ````
 
+**Test 2:** *Verifies that the DroneModelEntry returns the correct inserted DroneModel*
+
+```java
+@Test
+void entryShouldReturnCorrectModel() {
+    assertEquals(model.getName(), entry.droneModel());
+}
+````
+
+**Test 3:** *Verifies that is not possible to create a DroneModelEntry with a null DroneModel*
+
+```java
+@Test
+void creatingEntryWithNullModelShouldThrowException(){
+    assertThrows(IllegalArgumentException.class, () -> DroneModelEntry.valueOf(null, 40));
+}
+````
+
+**Test 3:** *Verifies that is not possible to create a DroneModelEntry with negative drone quantity*
+
+```java
+@Test
+void creatingEntryWithNegativeQuantityShouldThrowException(){
+    assertThrows(IllegalArgumentException.class, () -> DroneModelEntry.valueOf(model, -3));
+}
+```
+
+**Test 4:** *Verifies that is not possible to create a DroneModelEntry with zero drone quantity*
+
+```java
+@Test
+void creatingEntryWithZeroQuantityShouldThrowException(){
+    assertThrows(IllegalArgumentException.class, () -> DroneModelEntry.valueOf(model, 0));
+}
+```
+
+
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**AddDronesController**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+```java
+public class AddDronesController {
+    private final AuthorizationService authz;
+    private final ShowProposalManagementService showProposalSvc;
+    private final DroneModelManagementService droneModelSvc;
+    private final DroneManagementService droneSvc;
+    private final CustomerManagementService customerSvc;
+
+    public AddDronesController(){
+        CustomerRepository customerRepository = PersistenceContext.repositories().customers();
+        ShowProposalRepository showProposalRepository = PersistenceContext.repositories().showProposals();
+        DroneModelRepository droneModelRepository = PersistenceContext.repositories().droneModels();
+        DroneRepository droneRepository = PersistenceContext.repositories().drones();
+
+        this.authz = AuthzRegistry.authorizationService();
+        this.customerSvc = new CustomerManagementService(new CustomerBuilder(), customerRepository);
+        this.showProposalSvc = new ShowProposalManagementService(new ShowProposalBuilder(), showProposalRepository);
+        this.droneModelSvc = new DroneModelManagementService(new DroneModelBuilder(), droneModelRepository);
+        this.droneSvc = new DroneManagementService(new DroneBuilder(), droneRepository);
+    }
+
+    public Iterable<Customer> getAllCustomers(){
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        return customerSvc.allCustomers();
+    }
+
+    public Iterable<ShowProposal> getShowProposals(Customer customer){
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        return showProposalSvc.proposalsByCustomerAndStatus(customer, "OPEN");
+    }
+
+    public Iterable<DroneModel> getDroneModels(){
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        return droneModelSvc.allDroneModels();
+    }
+
+    public boolean addDrones(ShowProposal proposal, DroneModel droneModel, int quantity){
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        if (droneSvc.validateDroneQuantityByModel(droneModel, quantity)){
+            try{
+                showProposalSvc.addDroneToProposal(proposal, droneModel, quantity);
+                return true;
+            }catch (IllegalArgumentException e){
+                return false;
+            }
+        }else{
+            return false;
+        }
+    }
+}
+```
+
+**ShowProposalManagementService**
+
+````java
+public class ShowProposalManagementService {
+    private final ShowProposalRepository proposalRepository;
+    private final ShowProposalBuilder proposalBuilder;
+
+
+    public ShowProposalManagementService(ShowProposalBuilder proposalBuilder, ShowProposalRepository proposalRepository) {
+        this.proposalBuilder = proposalBuilder;
+        this.proposalRepository = proposalRepository;
+    }
+
+    public Iterable<ShowProposal> proposalsByCustomerAndStatus(Customer customer, String status) {
+        return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), status);
+    }
+
+    public ShowProposal addDroneToProposal(ShowProposal proposal, DroneModel droneModel, int droneQtd) {
+        proposal.addDroneModelEntry(DroneModelEntry.valueOf(droneModel, droneQtd));
+        return this.proposalRepository.save(proposal);
+    }
+}
+````
+
+**ShowProposal**
+
+````java
+public class ShowProposal implements AggregateRoot<Long> {
+
+
+    private Long id;
+
+    private ShowPlace place;
+
+    private ShowDuration duration;
+
+    private ShowDate date;
+
+    private ShowDroneQtd droneQtd;
+
+    private ShowProposalStatus status;
+
+    private ShowProposalTemplate template;
+
+    private ShowRequest showRequest;
+
+    private Set<FigureEntry> figureEntries = new HashSet<>();
+
+    private ShowProposalVideo video;
+
+    private List<DroneModelEntry> modelEntries = new ArrayList<>();
+
+    private Long version;
+
+    public ShowProposal(ShowRequest request, ShowPlace place, ShowDuration duration,
+                        ShowDate date, ShowDroneQtd quantity, ShowProposalTemplate template) {
+        Preconditions.noneNull(request, place, duration, date, quantity, template);
+        this.showRequest = request;
+        this.place = place;
+        this.duration = duration;
+        this.date = date;
+        this.droneQtd = quantity;
+        this.template = template;
+        this.status = ShowProposalStatus.OPEN;
+    }
+
+    public int droneQtd() {
+        return this.droneQtd.value();
+    }
+
+    public int totalDroneModelQuantity() {
+        return modelEntries.stream().mapToInt(DroneModelEntry::quantity).sum();
+    }
+
+    public boolean addDroneModelEntry(DroneModelEntry modelEntry) {
+        Preconditions.nonNull(modelEntry, "DroneModelEntry cannot be null");
+        Preconditions.ensure(status.isOpen(), "Only open proposals can add drone models");
+
+        //Checks if the current quantity of drones exceeds the quantity specified by the proposal
+        int totalDroneModelQuantity = totalDroneModelQuantity() + modelEntry.quantity();
+        if (totalDroneModelQuantity > droneQtd()) {
+            throw new IllegalArgumentException("Adding this Drone Model entry exceeds the total drone quantity for the proposal.");
+        }
+
+        return this.modelEntries.add(modelEntry);
+    }
+}
+````
 
 ## 6. Integration/Demonstration
 
