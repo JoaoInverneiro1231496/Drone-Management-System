@@ -240,7 +240,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      *         and its quantoty (integer)
      * @throws IllegalStateException if {@code modelEntries} is empty or null
      */
-    public List<Pair<String, Integer>> modelsWithQuantities() {
+    public List<Pair<String, Integer>> models() {
         Preconditions.nonEmpty(this.modelEntries, "There are no Drone Models associated with the Show Proposal");
 
         // Get all the drone models into a list
@@ -249,31 +249,6 @@ public class ShowProposal implements AggregateRoot<Long> {
             list.add(Pair.of(entry.droneModel(), entry.quantity()));
         }
         return list;
-    }
-
-    /**
-     * Returns a list of associated drone models without their respective quantities
-     *
-     * @return a list of {@link String} values of the drone models
-     *
-     * @throws IllegalStateException if {@code modelEntries} is empty or null
-     */
-    public List<String> models() {
-        Preconditions.nonEmpty(this.modelEntries, "There are no Drone Models associated with the Show Proposal");
-
-        List<String> list = new ArrayList<>();
-        for(DroneModelEntry entry : this.modelEntries) {
-            list.add(entry.toString());
-        }
-        return list;
-    }
-
-    public DroneModelEntry getDroneModelEntry(String droneModel) {
-        Preconditions.nonEmpty(this.modelEntries, "There are no Drone Models associated with the Show Proposal");
-        for(DroneModelEntry entry : this.modelEntries) {
-            if(entry.droneModel().equals(droneModel)) return entry;
-        }
-        return null;
     }
 
     /**

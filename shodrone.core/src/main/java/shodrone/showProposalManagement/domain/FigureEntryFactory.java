@@ -3,8 +3,6 @@ package shodrone.showProposalManagement.domain;
 import shodrone.figureManagement.domain.Figure;
 import shodrone.userManagement.domain.ShodroneUser;
 
-import java.util.List;
-
 /**
  * Factory class for creating instances of {@link FigureEntry}
  *
@@ -20,8 +18,8 @@ public class FigureEntryFactory {
      * @param position The position of the figure entry.
      * @return A new {@link FigureEntry} instance with the provided figure and position.
      */
-    public static FigureEntry makeFigureEntry(Figure figure, int position, List<DroneTypeModel> droneTypeModels) {
+    public static FigureEntry makeFigureEntry(Figure figure, int position) {
         FigurePosition figurePosition = FigurePosition.valueOf(position);
-        return new FigureEntry(figure, figurePosition, droneTypeModels);
+        return new FigureEntry(figure, figurePosition);
     }
 }

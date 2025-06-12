@@ -6,8 +6,6 @@ import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
 import shodrone.figureManagement.domain.Figure;
 
-import java.util.List;
-
 /**
  * Represents an entry of a {@link Figure} with an associated {@link FigurePosition} in a proposal.
  * This is a domain entity mapped to the {@code T_FIGURE_ENTRY} table.
@@ -52,9 +50,6 @@ public class FigureEntry implements AggregateRoot<Long> {
     @Embedded
     private FigurePosition figurePosition;
 
-    @OneToMany
-    private List<DroneTypeModel> models;
-
     /**
      * Creates a new {@code FigureEntry} with the specified {@link Figure} and {@link FigurePosition}.
      *
@@ -62,14 +57,11 @@ public class FigureEntry implements AggregateRoot<Long> {
      * @param figurePosition the position of the figure (cannot be null)
      * @throws NullPointerException if either parameter is null
      */
-    public FigureEntry(Figure figure, FigurePosition figurePosition, List<DroneTypeModel> models) {
+    public FigureEntry(Figure figure, FigurePosition figurePosition) {
         Preconditions.nonNull(figure);
         Preconditions.nonNull(figurePosition);
-        Preconditions.nonNull(models);
-        Preconditions.nonEmpty(models);
         this.figure = figure;
         this.figurePosition = figurePosition;
-        this.models = models;
     }
 
     /**

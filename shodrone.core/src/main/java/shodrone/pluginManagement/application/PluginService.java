@@ -16,7 +16,6 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -197,117 +196,6 @@ public class PluginService {
 
         public boolean hasErrors() {
             return hasErrors;
-        }
-    }
-
-    public List<String> getDroneTypes(String pluginType, String inputFile, String fileToBeTested) {
-        System.out.println("\nExtracting drone types from DSL file...\n");
-
-        try {
-            File grammar = Path.of("shodrone.app.backoffice.console/src/main/resources/plugin",
-                    pluginType + "Plugin", inputFile + ".g4").toFile();
-
-            Path outputDir = Path.of("shodrone.core/src/main/java/shodrone/pluginManagement/domain", pluginType + "Plugin");
-
-            factory.generateParsers(pluginType, grammar, outputDir);
-            compileGeneratedSources(outputDir);
-
-            List<String> droneTypes = extractDroneTypesWithVisitor(pluginType, inputFile, fileToBeTested, outputDir);
-
-            factory.cleanup(outputDir);
-
-            System.out.println("Found " + droneTypes.size() + " drone type(s): " + droneTypes + "\n");
-            return droneTypes;
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return new ArrayList<>();
-        }
-    }
-
-    private List<String> extractDroneTypesWithVisitor(String pluginType, String grammarName, String fileToBeTested, Path outputDir) throws Exception {
-        Path inputPath = Paths.get("shodrone.core/src/main/resources/" + pluginType + "Files/", fileToBeTested);
-        CharStream input = CharStreams.fromPath(inputPath);
-
-        URL[] urls = { outputDir.toUri().toURL() };
-        URLClassLoader classLoader = new URLClassLoader(urls);
-
-        String packagePath = "shodrone.pluginManagement.domain." + pluginType + "Plugin.";
-        String lexerClassName = packagePath + grammarName + "Lexer";
-        String parserClassName = packagePath + grammarName + "Parser";
-
-        // Load lexer and parser
-        Class<?> lexerClass = classLoader.loadClass(lexerClassName);
-        Constructor<?> lexerConstructor = lexerClass.getConstructor(CharStream.class);
-        Lexer lexer = (Lexer) lexerConstructor.newInstance(input);
-
-        CommonTokenStream tokens = new CommonTokenStream(lexer);
-
-        Class<?> parserClass = classLoader.loadClass(parserClassName);
-        Constructor<?> parserConstructor = parserClass.getConstructor(TokenStream.class);
-        Parser parser = (Parser) parserConstructor.newInstance(tokens);
-
-        // Parse to get the parse tree
-        Method startRuleMethod = parserClass.getMethod("start");
-        Object parseTree = startRuleMethod.invoke(parser);
-
-        // Create and use our custom visitor
-        DroneTypeVisitor visitor = new DroneTypeVisitor();
-        return visitor.extractDroneTypes(parseTree);
-    }
-
-    // Custom visitor class to extract drone types
-    private static class DroneTypeVisitor {
-
-        public List<String> extractDroneTypes(Object parseTree) {
-            List<String> droneTypes = new ArrayList<>();
-            visitNode(parseTree, droneTypes);
-            return droneTypes;
-        }
-
-        private void visitNode(Object node, List<String> droneTypes) {
-            try {
-                // Get the class name to identify the node type
-                String className = node.getClass().getSimpleName();
-
-                // Check if this is a DroneTypeDeclContext
-                if (className.equals("DroneTypeDeclContext")) {
-                    String droneType = extractDroneTypeFromContext(node);
-                    if (droneType != null && !droneType.isEmpty()) {
-                        droneTypes.add(droneType);
-                    }
-                }
-
-                // Visit all children
-                Method getChildCountMethod = node.getClass().getMethod("getChildCount");
-                int childCount = (Integer) getChildCountMethod.invoke(node);
-
-                for (int i = 0; i < childCount; i++) {
-                    Method getChildMethod = node.getClass().getMethod("getChild", int.class);
-                    Object child = getChildMethod.invoke(node, i);
-                    if (child != null) {
-                        visitNode(child, droneTypes);
-                    }
-                }
-
-            } catch (Exception e) {
-                // Ignore reflection errors and continue traversing
-            }
-        }
-
-        private String extractDroneTypeFromContext(Object droneTypeDeclContext) {
-            try {
-                // Based on your grammar, the structure might be: "DroneType" IDENTIFIER ";"
-                // So the IDENTIFIER should be at child index 1
-                Method getChildMethod = droneTypeDeclContext.getClass().getMethod("getChild", int.class);
-                Object identifierNode = getChildMethod.invoke(droneTypeDeclContext, 1);
-
-                Method getTextMethod = identifierNode.getClass().getMethod("getText");
-                return (String) getTextMethod.invoke(identifierNode);
-
-            } catch (Exception e) {
-                return null;
-            }
         }
     }
 }
