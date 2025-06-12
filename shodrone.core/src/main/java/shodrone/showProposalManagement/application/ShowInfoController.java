@@ -31,7 +31,7 @@ public class ShowInfoController {
         CustomerRepository customerRepository = PersistenceContext.repositories().customers();
         this.authz = AuthzRegistry.authorizationService();
         this.customerSvc = new CustomerManagementService(new CustomerBuilder(), customerRepository);
-        this.showService = new ShowProposalManagementService(new ShowProposalBuilder(), showRepository);
+        this.showService = new ShowProposalManagementService(new ShowProposalBuilder(), showRepository, null);
     }
 
     /**

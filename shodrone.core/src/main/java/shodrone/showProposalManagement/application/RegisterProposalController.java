@@ -30,7 +30,7 @@ public class RegisterProposalController {
         this.authz = AuthzRegistry.authorizationService();
         ShowProposalRepository showRepository = PersistenceContext.repositories().showProposals();
         TemplateRepository templateRepository = PersistenceContext.repositories().templates();
-        this.showService = new ShowProposalManagementService(new ShowProposalBuilder(), showRepository);
+        this.showService = new ShowProposalManagementService(new ShowProposalBuilder(), showRepository, null);
         this.templateService = new TemplateManagementService(templateRepository);
     }
 

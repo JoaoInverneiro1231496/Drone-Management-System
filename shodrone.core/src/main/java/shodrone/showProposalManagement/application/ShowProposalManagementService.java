@@ -1,15 +1,20 @@
 package shodrone.showProposalManagement.application;
 
+import org.apache.commons.io.FilenameUtils;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.droneModelManagement.domain.DroneModel;
+import shodrone.droneModelManagement.repositories.DroneModelRepository;
 import shodrone.figureManagement.domain.Figure;
+import shodrone.pluginManagement.application.PluginService;
 import shodrone.showProposalManagement.domain.DroneModelEntry;
 import shodrone.showProposalManagement.domain.*;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Application service responsible for managing {@link ShowProposal} instances.
@@ -17,6 +22,7 @@ import java.util.List;
 public class ShowProposalManagementService {
     private final ShowProposalRepository proposalRepository;
     private final ShowProposalBuilder proposalBuilder;
+    private final PluginService pluginSvc;
 
     /**
      * Constructs the service with required dependencies.
@@ -24,9 +30,10 @@ public class ShowProposalManagementService {
      * @param proposalBuilder    the builder used to construct {@code ShowProposal} instances
      * @param proposalRepository the repository used to persist show proposals
      */
-    public ShowProposalManagementService(ShowProposalBuilder proposalBuilder, ShowProposalRepository proposalRepository) {
+    public ShowProposalManagementService(ShowProposalBuilder proposalBuilder, ShowProposalRepository proposalRepository, PluginService pluginSvc) {
         this.proposalBuilder = proposalBuilder;
         this.proposalRepository = proposalRepository;
+        this.pluginSvc = pluginSvc;
     }
 
     /**
@@ -73,21 +80,55 @@ public class ShowProposalManagementService {
     }
 
     /**
-     * Adds a list of {@link Figure} instances to the specified {@link ShowProposal}.
+     * Adds a {@link Figure} instance to the specified {@link ShowProposal}.
      *
      * @param proposal the {@link ShowProposal} to which the figures will be added
-     * @param figures  the list of {@link Figure} instances to add
-     * @return the updated {@link ShowProposal} with the figures added
-     * @throws IllegalArgumentException if the proposal is {@code null}, the figures are {@code null},
-     *                                  or adding the figures violates domain constraints
+     * @param figure  the {@link Figure} instance to add
+     * @return the updated {@link ShowProposal} with the figure added
+     * @throws IllegalArgumentException if the proposal is {@code null} or the figure is {@code null}
      */
-    public ShowProposal addFigureToProposal(ShowProposal proposal, List<Figure> figures) {
-        for(Figure f : figures) {
-            FigureEntry entry = FigureEntryFactory.makeFigureEntry(f, proposal.lastFigurePosition() + 1);
-            proposal.addFigureEntry(entry);
-            proposal = this.proposalRepository.save(proposal);
-        }
+    public ShowProposal addFigureToProposal(ShowProposal proposal, Figure figure, Map<String, String> modelTypeMap) {
+            List<DroneTypeModel> droneTypeModels = getDroneTypeModels(proposal, modelTypeMap);
+            FigureEntry entry = FigureEntryFactory.makeFigureEntry(figure, proposal.lastFigurePosition() + 1, droneTypeModels);
+
+            List<String> droneTypes = pluginSvc.getDroneTypes("dsl", FilenameUtils.getBaseName(figure.dslVersion().pluginFile()), figure.dsl().toString());
+            if(validateFigureCompatibility(proposal, droneTypes)) {
+                proposal.addFigureEntry(entry);
+                proposal = this.proposalRepository.save(proposal);
+            } else throw new IllegalArgumentException("The figure is incompatible with the proposal's drone model inventory.");
+
         return proposal;
+    }
+
+//    /**
+//     * Adds a list of {@link Figure} instances to the specified {@link ShowProposal}.
+//     *
+//     * @param proposal the {@link ShowProposal} to which the figures will be added
+//     * @param figures  the list of {@link Figure} instances to add
+//     * @return the updated {@link ShowProposal} with the figures added
+//     * @throws IllegalArgumentException if the proposal is {@code null}, the figures are {@code null},
+//     *                                  or adding the figures violates domain constraints
+//     */
+//    public ShowProposal addFigureToProposal(ShowProposal proposal, List<Figure> figures) {
+//        for(Figure f : figures) {
+//            FigureEntry entry = FigureEntryFactory.makeFigureEntry(f, proposal.lastFigurePosition() + 1);
+//            proposal.addFigureEntry(entry);
+//            proposal = this.proposalRepository.save(proposal);
+//        }
+//        return proposal;
+//    }
+
+    public boolean validateFigureCompatibility(ShowProposal proposal, List<String> droneTypes) {
+        return droneTypes.size() > proposal.modelsWithQuantities().size();
+    }
+
+    public List<DroneTypeModel> getDroneTypeModels(ShowProposal proposal, Map<String, String> modelTypeMap) {
+        List<DroneTypeModel> droneTypeModels = new ArrayList<>();
+        modelTypeMap.forEach((k, v) -> {
+            DroneTypeModel droneTypeModel = DroneTypeModelFactory.makeDroneTypeModel(proposal.getDroneModelEntry(k), v);
+            droneTypeModels.add(droneTypeModel);
+        });
+        return droneTypeModels;
     }
 
     /**

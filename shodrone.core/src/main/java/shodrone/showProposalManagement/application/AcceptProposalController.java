@@ -30,7 +30,7 @@ public class AcceptProposalController {
 
         this.authz = AuthzRegistry.authorizationService();
         this.customerSvc = new CustomerManagementService(new CustomerBuilder(), customerRepository);
-        this.showProposalSvc = new ShowProposalManagementService(new ShowProposalBuilder(), showProposalRepository);
+        this.showProposalSvc = new ShowProposalManagementService(new ShowProposalBuilder(), showProposalRepository, null);
 
     }
 
