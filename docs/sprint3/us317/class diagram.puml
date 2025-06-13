@@ -9,7 +9,7 @@
     {
         class AcceptProposalController{
             + AcceptProposalController()
-            + getSentProposalsOfCustomer(Customer) : Iterable<ShowProposal>
+            + getSentShowProposals(Customer) : Iterable<ShowProposal>
             + acceptProposal(ShowProposal) : boolean
         }
 
@@ -23,7 +23,7 @@
 
         class ShowProposalManagementService{
             + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
-            + proposalByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
+            + proposalsByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
             + acceptProposal(ShowProposal) : ShowProposal
         }
     }

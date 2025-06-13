@@ -51,10 +51,10 @@ activate crm
             controller -> SPMS**: create(showProposalBuilder, showProposalRepository)
         deactivate controller
 
-        UI -> controller: getSentProposalsOfCustomer(customer)
+        UI -> controller: getSentShowProposals(customer)
         activate controller
 
-            controller -> SPMS: sentProposalsOfCustomer(customer)
+            controller -> SPMS: proposalsByCustomerAndStatus(customer)
             activate SPMS
 
                 SPMS -> SPR: findShowByCustomerAndStatus(customerVAT, status)
