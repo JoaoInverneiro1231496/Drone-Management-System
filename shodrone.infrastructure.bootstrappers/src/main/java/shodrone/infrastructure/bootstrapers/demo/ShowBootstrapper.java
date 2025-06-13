@@ -71,12 +71,6 @@ public class ShowBootstrapper implements Action {
                 CustomerMembership.VIP, template1, "www.shodrone.com/simulation-video/bioShowIntro"
         );
 
-        registerWithVideo(getElementByIdentity(customers, VATNumber.valueOf("PT50223344556677")),
-                "Travessa Boa Esperança 18, 1400-444 Lisboa", 22, 55,
-                "12/09/2030", "21:00", 950, "nutriEvent.pdf",
-                CustomerMembership.REGULAR, template2, "www.shodrone.com/simulation-video/nutriShowTeaser"
-        );
-
         Iterable<DroneModel> models = addDronesController.getDroneModels();
         DroneModel model1 = BootstrapperHelper.getElementByIdentity(models, 1L);
         DroneModel model2 = BootstrapperHelper.getElementByIdentity(models, 2L);

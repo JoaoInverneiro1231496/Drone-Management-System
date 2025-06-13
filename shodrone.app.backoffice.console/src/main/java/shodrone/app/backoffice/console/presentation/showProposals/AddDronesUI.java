@@ -118,8 +118,7 @@ public class AddDronesUI extends AbstractUI {
             }
 
             // Select the show proposal
-            SelectWidget<ShowProposal> proposalSelectWidget = new SelectWidget<>("", showProposals, new ShowProposalPrinter());
-            System.out.printf("%s\n%-8s%-10s%-5s%-12s", "Select a Show Proposal:", "Status", "Date", "Time", "Duration");
+            SelectWidget<ShowProposal> proposalSelectWidget = new SelectWidget<>(String.format("Select a Show Proposal:\n#  %-8s%-10s%-5s%-12s", "Status", "Date", "Time", "Duration"), showProposals, new ShowProposalPrinter());
             proposalSelectWidget.show();
             showProposal = proposalSelectWidget.selectedElement();
 
@@ -141,7 +140,7 @@ public class AddDronesUI extends AbstractUI {
         }
 
         DroneModel selectedDroneModel = null;
-        SelectWidget<DroneModel> selectWidget = new SelectWidget<>("Select a Drone Model:", droneModelsToAdd, new DroneModelPrinter());
+        SelectWidget<DroneModel> selectWidget = new SelectWidget<>(String.format("Select a Drone Model:\n#  %-20s", "Model"), droneModelsToAdd, new DroneModelPrinter());
         selectWidget.show();
         selectedDroneModel = selectWidget.selectedElement();
 
