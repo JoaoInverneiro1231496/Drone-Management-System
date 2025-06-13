@@ -5,8 +5,8 @@ import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
 import shodrone.app.common.console.util.InputValidation;
 import shodrone.templateManagement.application.RegisterTemplateController;
-import shodrone.showProposalPlugin.application.ShowProposalPluginPrinter;
-import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
+import shodrone.showProposalPluginManagement.application.ShowProposalPluginPrinter;
+import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 
 import java.util.regex.Pattern;
 

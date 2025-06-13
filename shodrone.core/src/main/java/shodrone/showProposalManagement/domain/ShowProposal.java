@@ -92,6 +92,10 @@ public class ShowProposal implements AggregateRoot<Long> {
     @JoinColumn(name = "model_entry_id")
     private List<DroneModelEntry> modelEntries = new ArrayList<>();
 
+
+    @Embedded
+    private ShowProposalDocument document;
+
     // TODO: Add remaining columns here
 
     /**
@@ -286,7 +290,25 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     public void test() {
         if (!status.isOpen()) throw new IllegalStateException("Only open proposals can be tested.");
+        if(!hasModels() && !hasFigures()) throw new IllegalStateException("Only proposals with drone models and figures associated can be tested.");
+
         this.status = ShowProposalStatus.TESTED;
+    }
+
+    public boolean isCompleted() {
+        return (hasVideo() && hasModels() && hasFigures());
+    }
+
+    public boolean hasModels() {
+        return !modelEntries.isEmpty();
+    }
+
+    public boolean hasFigures() {
+        return !figureEntries.isEmpty();
+    }
+
+    public boolean hasDocument() {
+        return document != null;
     }
 
     /**
@@ -296,6 +318,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     public void send() {
         if (!status.isTested()) throw new IllegalStateException("Only tested proposals can be sent.");
+        if (document == null) throw new IllegalStateException("Only proposals with generated document can be sent.");
         this.status = ShowProposalStatus.SENT;
     }
 
@@ -370,6 +393,12 @@ public class ShowProposal implements AggregateRoot<Long> {
         Preconditions.ensure(this.video == null, "Link to simulation video already exists");
         Preconditions.ensure(status.isOpen() || status.isTested(), "Only open or tested proposal can add a video");
         this.video = video;
+    }
+
+    public void addDocument(ShowProposalDocument documentfileName){
+        Preconditions.ensure(status.isTested(), "Only tested proposals can be added a document");
+        Preconditions.ensure(hasVideo(), "Only completed proposals can be added a document. Video not found!");
+        this.document = documentfileName;
     }
 
     /**

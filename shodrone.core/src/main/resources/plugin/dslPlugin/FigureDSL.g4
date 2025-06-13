@@ -2,12 +2,14 @@ grammar FigureDSL;
 
 // Parser Rules
 start
-    : versionDecl statement* action* EOF
+    : versionDecl statements action* EOF
     ;
 
 versionDecl
     : 'DSL' 'version' VERSION_NUMBER ';'
     ;
+
+statements: statement*;
 
 statement
     : droneTypeDecl

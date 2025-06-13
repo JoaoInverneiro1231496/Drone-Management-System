@@ -4,10 +4,10 @@ import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.application.exceptions.UnauthenticatedException;
 import shodrone.infrastructure.persistence.PersistenceContext;
-import shodrone.showProposalPlugin.application.ShowProposalPluginService;
-import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
+import shodrone.showProposalPluginManagement.application.ShowProposalPluginService;
+import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
-import shodrone.showProposalPlugin.repositories.ShowProposalPluginRepository;
+import shodrone.showProposalPluginManagement.repositories.ShowProposalPluginRepository;
 import shodrone.templateManagement.repositories.TemplateRepository;
 import shodrone.userManagement.domain.ShodroneRoles;
 

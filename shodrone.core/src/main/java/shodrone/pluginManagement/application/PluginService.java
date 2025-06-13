@@ -47,49 +47,11 @@ public class PluginService {
     }
 
 
-
-    public boolean runDSLPlugin(String fileToBeTested) {
-
-        try {
-
-            System.out.println("\nTesting if the given DSL File is correct according to the chosen version plugin...\n");
-
-            // Automatic generation with ANTLR
-            generateParsers();
-
-            // Compile the generated parsers
-            compileGeneratedSources(outputDirPath);
-
-            // Run parsers
-            boolean success = runParser(fileToBeTested);
-
-            // Clean all created classes
-            cleanupParsers();
-
-            if(success) {
-                System.out.println("The given DSL file pass the plugin as expected!\n");
-            } else {
-                System.out.println("The given DSL file didn't pass the plugin as expected!\n");
-            }
-
-            return success;
-
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-
-
-    public boolean runParser(String fileToBeTested) {
-
+    public boolean runPlugin(String fileToBeTested) {
 
         try {
             Path inputPath = Paths.get(fileToBeTestedPath.toString(), fileToBeTested);
             CharStream input = CharStreams.fromPath(inputPath);
-
-            System.out.println("\nTesting if the given file is correct according to the chosen plugin...");
-
 
             // To load the already compiled files
             URL[] urls = { outputDirPath.toUri().toURL() };
@@ -129,12 +91,6 @@ public class PluginService {
             Method startRuleMethod = parserClass.getMethod("start");
             startRuleMethod.invoke(parser);
 
-            if(!errorListener.hasErrors()) {
-                System.out.println("\nThe given file pass the plugin as expected!");
-            } else {
-                System.out.println("\nThe given file didn't pass the plugin as expected!");
-            }
-
             return !errorListener.hasErrors();
 
         } catch (Exception e) {
@@ -146,6 +102,7 @@ public class PluginService {
 
     public void generateParsers() throws IOException, InterruptedException {
         factory.generateParsers(pluginType, grammarPath, outputDirPath);
+        compileGeneratedSources();
     }
 
     public void cleanupParsers() {
@@ -153,32 +110,42 @@ public class PluginService {
     }
 
 
-    public void compileGeneratedSources(Path outputDir) throws Exception {
-        JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-        if (compiler == null) {
-            throw new IllegalStateException("JDK not found (are you using JRE instead of JDK?)");
-        }
+    public boolean compileGeneratedSources() {
+        try {
+            JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
+            if (compiler == null) {
+                System.err.println("Erro: JDK não encontrado (está a usar um JRE em vez de um JDK?)");
+                return false;
+            }
 
-        // List all .java files to be compiled
-        File[] javaFiles = outputDir.toFile().listFiles((dir, name) -> name.endsWith(".java"));
-        if (javaFiles == null || javaFiles.length == 0) {
-            throw new IllegalStateException("No .java files found in: " + outputDir.toAbsolutePath());
-        }
+            // List all .java files to compile
+            File[] javaFiles = outputDirPath.toFile().listFiles((dir, name) -> name.endsWith(".java"));
+            if (javaFiles == null || javaFiles.length == 0) {
+                System.err.println("Erro: Nenhum ficheiro .java encontrado em: " + outputDirPath.toAbsolutePath());
+                return false;
+            }
 
-        // Compile with explicit output directory
-        StandardJavaFileManager fileManager = compiler.getStandardFileManager(null, null, null);
-        Iterable<? extends JavaFileObject> compilationUnits = fileManager.getJavaFileObjects(javaFiles);
+            // Compile
+            StandardJavaFileManager fileManager = compiler.getStandardFileManager(null, null, null);
+            Iterable<? extends JavaFileObject> compilationUnits = fileManager.getJavaFileObjects(javaFiles);
+            List<String> options = List.of("-d", outputDirPath.toString());
 
-        // Force output to the same directory
-        List<String> options = List.of("-d", outputDir.toString());
+            boolean success = compiler.getTask(null, fileManager, null, options, null, compilationUnits).call();
+            fileManager.close();
 
-        boolean success = compiler.getTask(null, fileManager, null, options, null, compilationUnits).call();
-        fileManager.close();
+            if (!success) {
+                System.err.println("Error: Compilation failed for files: " + Arrays.toString(javaFiles));
+                return false;
+            }
 
-        if (!success) {
-            throw new RuntimeException("Compilation failed for: " + Arrays.toString(javaFiles));
+            return true;
+        } catch (Exception e) {
+            System.err.println("Error during compilation: " + e.getMessage());
+            e.printStackTrace();
+            return false;
         }
     }
+
 
 
 

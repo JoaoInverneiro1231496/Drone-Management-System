@@ -1,8 +1,9 @@
 package shodrone.infrastructure.persistence.inmemory;
 
 import eapli.framework.infrastructure.repositories.impl.inmemory.InMemoryDomainRepository;
-import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
-import shodrone.showProposalPlugin.repositories.ShowProposalPluginRepository;
+import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
+import shodrone.showProposalPluginManagement.repositories.ShowProposalPluginRepository;
+import shodrone.templateManagement.domain.ShowProposalTemplate;
 
 public class InMemoryShowProposalPluginRepository extends InMemoryDomainRepository<ShowProposalPlugin, Long>
         implements ShowProposalPluginRepository {
@@ -10,4 +11,5 @@ public class InMemoryShowProposalPluginRepository extends InMemoryDomainReposito
     static {
         InMemoryInitializer.init();
     }
+
 }
