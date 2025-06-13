@@ -25,6 +25,8 @@ import shodrone.userManagement.domain.ShodroneRoles;
 import shodrone.userManagement.domain.ShodroneUser;
 import shodrone.userManagement.domain.ShodroneUserFactory;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShowProposalTest {
@@ -73,7 +75,7 @@ class ShowProposalTest {
 
         FigureTest figureTest = new FigureTest();
         figureTest.setUp();
-        figureEntry = new FigureEntry(figureTest.createFigure(), new FigurePosition(1));
+        figureEntry = new FigureEntry(figureTest.createFigure(), new FigurePosition(1), List.of(new DroneTypeModel(modelEntry, DroneType.valueOf("droneTypeA"))));
 
         document = new ShowProposalDocument("generatedDocument.txt");
     }

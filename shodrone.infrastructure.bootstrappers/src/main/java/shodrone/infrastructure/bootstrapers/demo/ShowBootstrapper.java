@@ -23,6 +23,7 @@ import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
 import java.util.List;
+import java.util.Map;
 
 import static shodrone.infrastructure.bootstrapers.util.BootstrapperHelper.getElementByIdentity;
 
@@ -73,7 +74,6 @@ public class ShowBootstrapper implements Action {
 
         Iterable<DroneModel> models = addDronesController.getDroneModels();
         DroneModel model1 = BootstrapperHelper.getElementByIdentity(models, 1L);
-        DroneModel model2 = BootstrapperHelper.getElementByIdentity(models, 2L);
 
         Iterable<Figure> figures = catalogController.getPublicCatalog();
         Figure figure1 = BootstrapperHelper.getElementByIdentity(figures, 1L);
@@ -84,9 +84,9 @@ public class ShowBootstrapper implements Action {
                 "Travessa Boa Esperança 18, 1400-444 Lisboa", 22, 55,
                 "12/09/2030", "21:00", 10, "nutriEvent.pdf",
                 CustomerMembership.REGULAR, template2, "www.shodrone.com/simulation-video/nutriShowTeaser",
-                List.of(Pair.of(model1, 5), Pair.of(model2, 5)),
-                List.of(figure1, figure2, figure3)
-        );
+                List.of(Pair.of(model1, 5)),
+                List.of(figure1, figure2, figure3), Map.of(model1.getName(), "droneTypeA")
+                );
 
         return false;
     }
@@ -150,7 +150,7 @@ public class ShowBootstrapper implements Action {
             Customer customer, String address, int height, int duration,
             String date, String time, int droneQtd, String descriptionFile,
             CustomerMembership customerMembership, ShowProposalTemplate template, String video,
-            List<Pair<DroneModel, Integer>> models, List<Figure> figures
+            List<Pair<DroneModel, Integer>> models, List<Figure> figures, Map<String, String> modelTypeMap
     ) {
         // Add the show
         registerWithDroneModels(
@@ -158,9 +158,11 @@ public class ShowBootstrapper implements Action {
                 models
         );
 
-        // Add the last data
-        ShowProposal proposal = BootstrapperHelper.getLastElement(addDronesController.getShowProposals(customer));
-        addFigureController.addFigureToProposal(proposal, figures);
+        for(Figure figure : figures) {
+            // Add the last data
+            ShowProposal proposal = BootstrapperHelper.getLastElement(addDronesController.getShowProposals(customer));
+            addFigureController.addFigureToProposal(proposal, figure, modelTypeMap);
+        }
     }
 
 }
