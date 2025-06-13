@@ -2,20 +2,22 @@ grammar FigureDSL;
 
 // Parser Rules
 start
-    : versionDecl statements actions EOF
+    : versionDecl NEWLINE+ statements actions EOF
     ;
 
 versionDecl
     : 'DSL' 'version' VERSION_NUMBER ';'
     ;
 
+statements: statement*;
+
 statement
-    : droneTypeDecl
-    | positionDecl
-    | velocityDecl
-    | distanceDecl
-    | rectangleDecl
-    | generalShape
+    : droneTypeDecl NEWLINE+
+    | positionDecl NEWLINE+
+    | velocityDecl NEWLINE+
+    | distanceDecl NEWLINE+
+    | rectangleDecl NEWLINE+
+    | generalShape NEWLINE+
     ;
 
 droneTypeDecl
@@ -53,14 +55,14 @@ actions
     ;
 
 action
-    : command
-    | block
+    : (TAB)? command NEWLINE+
+    | (TAB)? block NEWLINE*
     ;
 
 block
-    : 'before' action* 'endbefore'
-    | 'after' action* 'endafter'
-    | 'group' action* 'endgroup'
+    : 'before' NEWLINE+ action* 'endbefore'
+    | 'after' NEWLINE+ action* 'endafter'
+    | 'group' NEWLINE+ (TAB action)* (TAB)? 'endgroup'
     ;
 
 command
@@ -96,4 +98,9 @@ COLOR: [A-Z]+;
 VERSION_NUMBER: [0-9]+ '.' [0-9]+ '.' [0-9]+;
 IDENTIFIER: [a-zA-Z_][a-zA-Z_0-9]*;
 NUMBER: [0-9]+ ('.' [0-9]+)?;
-WS: [ \t\r\n]+ -> skip;
+
+// NEWLINE and TAB tokens
+NEWLINE: ('\r'? '\n')+;
+TAB: '\t';
+
+WS: [ ]+ -> skip;
