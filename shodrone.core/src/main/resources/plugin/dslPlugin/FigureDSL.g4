@@ -2,11 +2,15 @@ grammar FigureDSL;
 
 // Parser Rules
 start
-    : versionDecl statement* action* EOF
+    : versionDecl statements actions EOF
     ;
 
 versionDecl
     : 'DSL' 'version' VERSION_NUMBER ';'
+    ;
+
+statements
+    : statement*
     ;
 
 statement
@@ -46,6 +50,10 @@ generalShapeType
     : 'Line'
     | 'Circle'
     | 'Circumference'
+    ;
+
+actions
+    : action*
     ;
 
 action
