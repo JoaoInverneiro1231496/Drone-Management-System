@@ -13,7 +13,8 @@ import shodrone.customerManagement.domain.CustomerName;
 import shodrone.customerManagement.domain.VATNumber;
 import shodrone.droneModelManagement.domain.DroneModel;
 import shodrone.droneModelManagement.domain.ModelName;
-import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
+import shodrone.figureManagement.domain.*;
+import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 import shodrone.showRequestManagement.domain.ShowDate;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.showRequestManagement.domain.ShowRequestBuilder;
@@ -23,10 +24,6 @@ import shodrone.templateManagement.domain.TemplateFactory;
 import shodrone.userManagement.domain.ShodroneRoles;
 import shodrone.userManagement.domain.ShodroneUser;
 import shodrone.userManagement.domain.ShodroneUserFactory;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -41,6 +38,8 @@ class ShowProposalTest {
     private String customerVAT;
     private ShowProposalVideo video;
     private DroneModelEntry modelEntry;
+    private FigureEntry figureEntry;
+    private ShowProposalDocument document;
 
     @BeforeEach
     void setup() {
@@ -71,7 +70,24 @@ class ShowProposalTest {
         video = ShowProposalVideo.valueOf("example.com/video");
 
         modelEntry = new DroneModelEntry(new DroneModel(ModelName.valueOf("TestModel_A1")), ShowDroneQtd.valueOf(5));
+
+        FigureTest figureTest = new FigureTest();
+        figureTest.setUp();
+        figureEntry = new FigureEntry(figureTest.createFigure(), new FigurePosition(1));
+
+        document = new ShowProposalDocument("generatedDocument.txt");
     }
+
+    private void completeShowProposal(ShowProposal proposal){
+        addModelsandFigures(proposal);
+        proposal.addVideo(video);
+    }
+
+    private void addModelsandFigures(ShowProposal proposal){
+        proposal.addFigureEntry(figureEntry);
+        proposal.addDroneModelEntry(modelEntry);
+    }
+
 
     private ShowProposal createOpenProposal() {
         return new ShowProposal(request, place, duration, date, droneQtd, template);
@@ -182,6 +198,7 @@ class ShowProposalTest {
     @Test
     void testShouldSetStatusToTested() {
         ShowProposal proposal = createOpenProposal();
+        completeShowProposal(proposal);
         proposal.test();
         assertEquals(ShowProposalStatus.TESTED.toString(), proposal.status());
     }
@@ -196,9 +213,39 @@ class ShowProposalTest {
     @Test
     void sendShouldSetStatusToSent() {
         ShowProposal proposal = createOpenProposal();
+        completeShowProposal(proposal);
         proposal.test();
+        proposal.addDocument(document);
         proposal.send();
         assertEquals(ShowProposalStatus.SENT.toString(), proposal.status());
+    }
+
+    @Test
+    void isCompletedShoudBeTrueIfCompleted() {
+        ShowProposal proposal = createOpenProposal();
+        completeShowProposal(proposal);
+        assertTrue(proposal.isCompleted());
+    }
+    @Test
+    void isCompletedShoudBeFalseIfNoVideoAdded() {
+        ShowProposal proposal = createOpenProposal();
+        proposal.addFigureEntry(figureEntry);
+        proposal.addDroneModelEntry(modelEntry);
+        assertFalse(proposal.isCompleted());
+    }
+    @Test
+    void isCompletedShoudBeFalseIfNoDronesAdded() {
+        ShowProposal proposal = createOpenProposal();
+        proposal.addVideo(video);
+        proposal.addFigureEntry(figureEntry);
+        assertFalse(proposal.isCompleted());
+    }
+    @Test
+    void isCompletedShoudBeFalseIfNoFiguresAdded() {
+        ShowProposal proposal = createOpenProposal();
+        proposal.addVideo(video);
+        proposal.addDroneModelEntry(modelEntry);
+        assertFalse(proposal.isCompleted());
     }
 
     @Test
@@ -208,9 +255,21 @@ class ShowProposalTest {
     }
 
     @Test
+    void sendShouldThrowIfDoesntHaveDocument() {
+        ShowProposal proposal = createOpenProposal();
+        completeShowProposal(proposal);
+        proposal.test();
+        proposal.addDocument(document);
+        proposal.send();
+        assertThrows(IllegalStateException.class, proposal::send);
+    }
+
+    @Test
     void acceptShouldSetStatusToAccepted() {
         ShowProposal proposal = createOpenProposal();
+        completeShowProposal(proposal);
         proposal.test();
+        proposal.addDocument(document);
         proposal.send();
         proposal.accept();
         assertEquals(ShowProposalStatus.ACCEPTED.toString(), proposal.status());
@@ -225,7 +284,9 @@ class ShowProposalTest {
     @Test
     void declineShouldSetStatusToDeclined() {
         ShowProposal proposal = createOpenProposal();
+        completeShowProposal(proposal);
         proposal.test();
+        proposal.addDocument(document);
         proposal.send();
         proposal.decline();
         assertEquals(ShowProposalStatus.DECLINED.toString(), proposal.status());
@@ -247,7 +308,9 @@ class ShowProposalTest {
     @Test
     void closeShouldThrowIfSent() {
         ShowProposal proposal = createOpenProposal();
+        completeShowProposal(proposal);
         proposal.test();
+        proposal.addDocument(document);
         proposal.send();
         assertThrows(IllegalStateException.class, proposal::close);
     }
@@ -274,6 +337,7 @@ class ShowProposalTest {
     @Test
     void addVideoShouldSetVideoWhenTested() {
         ShowProposal proposal = createOpenProposal();
+        addModelsandFigures(proposal);
         proposal.test();
         proposal.addVideo(video);
         assertEquals(video.toString(), proposal.video());
@@ -339,7 +403,9 @@ class ShowProposalTest {
     @Test
     void isAcceptedReturnsTrueWhenAcceptedIsSet() {
         ShowProposal proposal = createOpenProposal();
+        completeShowProposal(proposal);
         proposal.test();
+        proposal.addDocument(document);
         proposal.send();
         proposal.accept();
         assertTrue(proposal.isAccepted());
