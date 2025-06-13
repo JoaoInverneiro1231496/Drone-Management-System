@@ -6,6 +6,8 @@ import shodrone.figureManagement.domain.Figure;
 import shodrone.showProposalManagement.domain.DroneModelEntry;
 import shodrone.showProposalManagement.domain.*;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
+import shodrone.showProposalPluginManagement.application.ShowProposalPluginService;
+import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
@@ -72,6 +74,11 @@ public class ShowProposalManagementService {
         return proposalRepository.findWithoutVideoByCustomer(customer.identity().toString());
     }
 
+
+    public Iterable<ShowProposal> getTestedShowProposals() {
+        return proposalRepository.findTestedShowProposals();
+    }
+
     /**
      * Adds a list of {@link Figure} instances to the specified {@link ShowProposal}.
      *
@@ -100,6 +107,11 @@ public class ShowProposalManagementService {
      */
     public ShowProposal addVideo(ShowProposal proposal, String video) {
         proposal.addVideo(ShowProposalVideo.valueOf(video));
+        return this.proposalRepository.save(proposal);
+    }
+
+    public ShowProposal addDocument(ShowProposal proposal, String documentFileName) {
+        proposal.addDocument(ShowProposalDocument.valueOf(documentFileName));
         return this.proposalRepository.save(proposal);
     }
 
@@ -153,5 +165,27 @@ public class ShowProposalManagementService {
     public ShowProposal acceptProposal(ShowProposal proposal) {
         proposal.accept();
         return this.proposalRepository.save(proposal);
+    }
+
+    public String generateShowProposalDocument(ShowProposal proposal) {
+
+        if(proposal.isCompleted()){
+            ShowProposalPluginService showProposalPluginService = new ShowProposalPluginService(null);
+            String generatedDocument = showProposalPluginService.generateDocument(proposal);
+            if(showProposalPluginService.runPlugin(generatedDocument, proposal)){
+                return generatedDocument;
+            }
+        }
+
+        return null;
+
+    }
+
+    public void send(ShowProposal proposal) {
+        proposal.send();
+    }
+
+    public Iterable<ShowProposal> getTestedAndWithDocumentShowProposals() {
+        return proposalRepository.findTestedAndWithDocumentShowProposals();
     }
 }

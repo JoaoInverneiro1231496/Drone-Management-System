@@ -46,4 +46,25 @@ public class JpaShowProposalRepository extends JpaAutoTxRepository<ShowProposal,
         query.setParameter("customerVAT", VATNumber.valueOf(customerVAT));
         return query.getResultList();
     }
+
+    @Override
+    public Iterable<ShowProposal> findTestedShowProposals() {
+        final TypedQuery<ShowProposal> query = createQuery(
+                "SELECT p FROM ShowProposal p WHERE p.status = :status",
+                ShowProposal.class
+        );
+        query.setParameter("status", ShowProposalStatus.TESTED);
+        return query.getResultList();
+    }
+
+    @Override
+    public Iterable<ShowProposal> findTestedAndWithDocumentShowProposals() {
+        final TypedQuery<ShowProposal> query = createQuery(
+                "SELECT p FROM ShowProposal p " +
+                        "WHERE p.status = :status AND p.document IS NOT NULL",
+                ShowProposal.class
+        );
+        query.setParameter("status", ShowProposalStatus.TESTED);
+        return query.getResultList();
+    }
 }

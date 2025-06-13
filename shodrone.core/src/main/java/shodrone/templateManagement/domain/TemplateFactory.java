@@ -1,6 +1,6 @@
 package shodrone.templateManagement.domain;
 
-import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
+import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 
 /**
  * Factory class for creating {@link ShowProposalTemplate} instances.

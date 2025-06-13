@@ -1,7 +1,7 @@
 package shodrone.templateManagement.application;
 
 import shodrone.pluginManagement.application.PluginService;
-import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
+import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 import shodrone.templateManagement.domain.TemplateFactory;
 import shodrone.templateManagement.repositories.TemplateRepository;
@@ -38,7 +38,7 @@ public class TemplateManagementService {
         PluginService pluginService = new PluginService("showProposal", plugin.pluginFile());
 
         try {
-            boolean success = pluginService.runParser("templateFiles/" + fileName);
+            boolean success = pluginService.runPlugin("templateFiles/" + fileName);
             if (success) {
                 return (this.templateRepository.save(template) != null);
             }

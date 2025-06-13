@@ -1,4 +1,4 @@
-package shodrone.showProposalPlugin.domain;
+package shodrone.showProposalPluginManagement.domain;
 
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;

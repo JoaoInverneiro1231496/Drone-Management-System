@@ -3,7 +3,7 @@ package shodrone.templateManagement.domain;
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
-import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
+import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 
 /**
  * Represents a template for a show proposal.
@@ -109,4 +109,7 @@ public class ShowProposalTemplate implements AggregateRoot<Long> {
     public Long identity() {
         return this.id;
     }
+
+    //Created to be called only in InMemoryTemplateRepository
+    public ShowProposalPlugin plugin() { return this.plugin; }
 }

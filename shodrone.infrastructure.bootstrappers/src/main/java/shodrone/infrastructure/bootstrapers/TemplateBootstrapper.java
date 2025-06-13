@@ -5,8 +5,8 @@ import eapli.framework.domain.model.DomainEntity;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import shodrone.showProposalPlugin.application.RegisterShowProposalPluginController;
-import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
+import shodrone.showProposalPluginManagement.application.RegisterShowProposalPluginController;
+import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 import shodrone.templateManagement.application.RegisterTemplateController;
 
 public class TemplateBootstrapper implements Action {

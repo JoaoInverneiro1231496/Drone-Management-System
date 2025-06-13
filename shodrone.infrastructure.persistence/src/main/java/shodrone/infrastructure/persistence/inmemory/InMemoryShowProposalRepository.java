@@ -1,7 +1,9 @@
 package shodrone.infrastructure.persistence.inmemory;
 
 import eapli.framework.infrastructure.repositories.impl.inmemory.InMemoryDomainRepository;
+import jakarta.persistence.TypedQuery;
 import shodrone.showProposalManagement.domain.ShowProposal;
+import shodrone.showProposalManagement.domain.ShowProposalStatus;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 
 import java.util.ArrayList;
@@ -38,5 +40,31 @@ public class InMemoryShowProposalRepository extends InMemoryDomainRepository<Sho
         }
 
         return filteredShowProposals;
+    }
+
+    @Override
+    public Iterable<ShowProposal> findTestedShowProposals() {
+        List<ShowProposal> testedProposals = new ArrayList<>();
+
+        for (ShowProposal proposal : findAll()) {
+            if (proposal.status().equalsIgnoreCase("TESTED")) {
+                testedProposals.add(proposal);
+            }
+        }
+
+        return testedProposals;
+    }
+
+    @Override
+    public Iterable<ShowProposal> findTestedAndWithDocumentShowProposals() {
+        List<ShowProposal> testedWithDocument = new ArrayList<>();
+
+        for (ShowProposal proposal : findAll()) {
+            if (proposal.status().equalsIgnoreCase("TESTED") && proposal.hasDocument()) {
+                testedWithDocument.add(proposal);
+            }
+        }
+
+        return testedWithDocument;
     }
 }

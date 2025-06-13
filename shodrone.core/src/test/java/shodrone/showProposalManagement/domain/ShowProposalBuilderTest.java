@@ -11,7 +11,7 @@ import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.domain.CustomerMembership;
 import shodrone.customerManagement.domain.CustomerName;
 import shodrone.customerManagement.domain.VATNumber;
-import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
+import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 import shodrone.showRequestManagement.domain.ShowDate;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.showRequestManagement.domain.ShowRequestBuilder;

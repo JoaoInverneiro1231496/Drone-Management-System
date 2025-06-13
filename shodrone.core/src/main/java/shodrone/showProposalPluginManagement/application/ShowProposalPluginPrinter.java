@@ -1,7 +1,7 @@
-package shodrone.showProposalPlugin.application;
+package shodrone.showProposalPluginManagement.application;
 
 import eapli.framework.visitor.Visitor;
-import shodrone.showProposalPlugin.domain.ShowProposalPlugin;
+import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 
 public class ShowProposalPluginPrinter implements Visitor<ShowProposalPlugin> {
 

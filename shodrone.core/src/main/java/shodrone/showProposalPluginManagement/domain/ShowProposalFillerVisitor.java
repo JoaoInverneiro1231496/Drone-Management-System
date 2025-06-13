@@ -1,4 +1,4 @@
-package shodrone.showProposalPlugin.domain;
+package shodrone.showProposalPluginManagement.domain;
 
 
 import shodrone.pluginManagement.domain.showProposalPlugin.ShowProposalBaseVisitor;
