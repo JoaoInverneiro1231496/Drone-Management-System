@@ -83,7 +83,7 @@ public class AcceptProposalUI extends AbstractUI {
             }
 
             // Get the customers show proposals
-            Iterable<ShowProposal> showProposals = controller.getShowProposals(selectedCustomer);
+            Iterable<ShowProposal> showProposals = controller.getSentShowProposals(selectedCustomer);
 
             // Check if a customer has show proposals without videos
             if(!showProposals.iterator().hasNext()) {

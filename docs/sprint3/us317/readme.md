@@ -61,25 +61,162 @@ domain and application logic related to show proposals and their lifecycle.*
 
 ### 4.4. Acceptance Tests
 
-Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
 
-**Test 1:** *Verifies that it is not possible to ...*
+**Test 1:** *Verifies that it is not possible to accept a proposal if it's not already been sent*
 
-**Refers to Acceptance Criteria:** US101.1
+**Refers to Acceptance Criteria:** US317.1.
 
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+```java
+@Test
+void acceptShouldThrowIfNotSent() {
+    ShowProposal proposal = createOpenProposal();
+    assertThrows(IllegalStateException.class, proposal::accept);
+}
+````
+
+**Test 2:** *Verifies that the show proposal is marked as accepted*
+
+**Refers to Acceptance Criteria:** US317.2.
+
+````java
+@Test
+void acceptShouldSetStatusToAccepted() {
+    ShowProposal proposal = createOpenProposal();
+    completeShowProposal(proposal);
+    proposal.test();
+    proposal.addDocument(document);
+    proposal.send();
+    proposal.accept();
+    assertEquals(ShowProposalStatus.ACCEPTED.toString(), proposal.status());
 }
 ````
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**AcceptProposalController**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+````java
+public class AcceptProposalController {
+    private final AuthorizationService authz;
+    private final ShowProposalManagementService showProposalSvc;
+    private final CustomerManagementService customerSvc;
+    
+    public AcceptProposalController(){
+        CustomerRepository customerRepository = PersistenceContext.repositories().customers();
+        ShowProposalRepository showProposalRepository = PersistenceContext.repositories().showProposals();
+
+        this.authz = AuthzRegistry.authorizationService();
+        this.customerSvc = new CustomerManagementService(new CustomerBuilder(), customerRepository);
+        this.showProposalSvc = new ShowProposalManagementService(new ShowProposalBuilder(), showProposalRepository);
+
+    }
+
+    public Iterable<Customer> getAllCustomers() {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        return customerSvc.allCustomers();
+    }
+
+    public Iterable<ShowProposal> getSentShowProposals(Customer customer) {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        return showProposalSvc.proposalsByCustomerAndStatus(customer, "SENT");
+    }
+
+    public boolean acceptProposal(ShowProposal proposal) {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        try{
+            showProposalSvc.acceptProposal(proposal);
+            return true;
+        }catch (IllegalArgumentException e){
+            return false;
+        }
+    }
+
+}
+````
+
+**ShowProposalManagementService**
+
+````java
+public class ShowProposalManagementService {
+    private final ShowProposalRepository proposalRepository;
+    private final ShowProposalBuilder proposalBuilder;
+
+
+    public ShowProposalManagementService(ShowProposalBuilder proposalBuilder, ShowProposalRepository proposalRepository) {
+        this.proposalBuilder = proposalBuilder;
+        this.proposalRepository = proposalRepository;
+    }
+
+    public Iterable<ShowProposal> proposalsByCustomerAndStatus(Customer customer, String status) {
+        return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), status);
+    }
+
+    public ShowProposal acceptProposal(ShowProposal proposal) {
+        proposal.accept();
+        return this.proposalRepository.save(proposal);
+    }
+}
+````
+
+**ShowProposal**
+
+````java
+public class ShowProposal implements AggregateRoot<Long> {
+
+    private Long id;
+
+    private ShowPlace place;
+
+    private ShowDuration duration;
+
+    private ShowDate date;
+
+    private ShowDroneQtd droneQtd;
+
+    private ShowProposalStatus status;
+
+    private ShowProposalTemplate template;
+
+    private ShowRequest showRequest;
+
+    private Set<FigureEntry> figureEntries = new HashSet<>();
+    ;
+
+    private ShowProposalVideo video;
+
+    private List<DroneModelEntry> modelEntries = new ArrayList<>();
+
+    private ShowProposalDocument document;
+
+    private Long version;
+
+
+    public ShowProposal(ShowRequest request, ShowPlace place, ShowDuration duration,
+                        ShowDate date, ShowDroneQtd quantity, ShowProposalTemplate template) {
+        Preconditions.noneNull(request, place, duration, date, quantity, template);
+        this.showRequest = request;
+        this.place = place;
+        this.duration = duration;
+        this.date = date;
+        this.droneQtd = quantity;
+        this.template = template;
+        this.status = ShowProposalStatus.OPEN;
+    }
+
+    public void accept() {
+        if (!status.isSent()) throw new IllegalStateException("Only sent proposals can be accepted.");
+        this.status = ShowProposalStatus.ACCEPTED;
+    }
+
+    public boolean isAccepted() {
+        return this.status.isAccepted();
+    }
+}
+````
 
 ## 6. Integration/Demonstration
 

@@ -57,7 +57,7 @@ public class AcceptProposalController {
      * @param customer the customer whose show proposals are to be retrieved
      * @return an {@code Iterable} of {@link ShowProposal} entities
      */
-    public Iterable<ShowProposal> getShowProposals(Customer customer) {
+    public Iterable<ShowProposal> getSentShowProposals(Customer customer) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
 
         return showProposalSvc.proposalsByCustomerAndStatus(customer, "SENT");
