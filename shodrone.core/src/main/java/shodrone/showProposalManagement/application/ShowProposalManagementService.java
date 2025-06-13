@@ -11,7 +11,9 @@ import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Application service responsible for managing {@link ShowProposal} instances.
@@ -80,21 +82,36 @@ public class ShowProposalManagementService {
     }
 
     /**
-     * Adds a list of {@link Figure} instances to the specified {@link ShowProposal}.
+     * Adds a {@link Figure} instance to the specified {@link ShowProposal}.
      *
      * @param proposal the {@link ShowProposal} to which the figures will be added
-     * @param figures  the list of {@link Figure} instances to add
-     * @return the updated {@link ShowProposal} with the figures added
-     * @throws IllegalArgumentException if the proposal is {@code null}, the figures are {@code null},
-     *                                  or adding the figures violates domain constraints
+     * @param figure  the {@link Figure} instance to add
+     * @return the updated {@link ShowProposal} with the figure added
+     * @throws IllegalArgumentException if the proposal is {@code null} or the figure is {@code null}
      */
-    public ShowProposal addFigureToProposal(ShowProposal proposal, List<Figure> figures) {
-        for(Figure f : figures) {
-            FigureEntry entry = FigureEntryFactory.makeFigureEntry(f, proposal.lastFigurePosition() + 1);
-            proposal.addFigureEntry(entry);
-            proposal = this.proposalRepository.save(proposal);
-        }
+    public ShowProposal addFigureToProposal(ShowProposal proposal, Figure figure, Map<String, String> modelTypeMap, List<String> droneTypes) {
+            List<DroneTypeModel> droneTypeModels = getDroneTypeModels(proposal, modelTypeMap);
+            FigureEntry entry = FigureEntryFactory.makeFigureEntry(figure, proposal.lastFigurePosition() + 1, droneTypeModels);
+
+            if(validateFigureCompatibility(proposal, droneTypes)) {
+                proposal.addFigureEntry(entry);
+                proposal = this.proposalRepository.save(proposal);
+            } else throw new IllegalArgumentException("The figure is incompatible with the proposal's drone model inventory.");
+
         return proposal;
+    }
+
+    public boolean validateFigureCompatibility(ShowProposal proposal, List<String> droneTypes) {
+        return droneTypes.size() > proposal.models().size();
+    }
+
+    public List<DroneTypeModel> getDroneTypeModels(ShowProposal proposal, Map<String, String> modelTypeMap) {
+        List<DroneTypeModel> droneTypeModels = new ArrayList<>();
+        modelTypeMap.forEach((k, v) -> {
+            DroneTypeModel droneTypeModel = DroneTypeModelFactory.makeDroneTypeModel(proposal.getDroneModelEntry(k), v);
+            droneTypeModels.add(droneTypeModel);
+        });
+        return droneTypeModels;
     }
 
     /**

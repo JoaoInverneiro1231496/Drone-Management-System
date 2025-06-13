@@ -256,6 +256,31 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Returns a list of associated drone models without their respective quantities
+     *
+     * @return a list of {@link String} values of the drone models
+     *
+     * @throws IllegalStateException if {@code modelEntries} is empty or null
+     */
+    public List<String> modelsWithoutQuantities() {
+        Preconditions.nonEmpty(this.modelEntries, "There are no Drone Models associated with the Show Proposal");
+
+        List<String> list = new ArrayList<>();
+        for(DroneModelEntry entry : this.modelEntries) {
+            list.add(entry.toString());
+        }
+        return list;
+    }
+
+    public DroneModelEntry getDroneModelEntry(String droneModel) {
+        Preconditions.nonEmpty(this.modelEntries, "There are no Drone Models associated with the Show Proposal");
+        for(DroneModelEntry entry : this.modelEntries) {
+            if(entry.droneModel().equals(droneModel)) return entry;
+        }
+        return null;
+    }
+
+    /**
      * Gets a list of all figures associated with this show proposal, sorted by their position.
      *
      * @return A sorted list of {@link Pair}, where each pair contains a figure's position (integer)

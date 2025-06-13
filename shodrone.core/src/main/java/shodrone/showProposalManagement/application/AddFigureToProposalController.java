@@ -11,6 +11,7 @@ import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.userManagement.domain.ShodroneRoles;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Controller responsible for managing the addition of figures to customer show proposals.
@@ -53,6 +54,17 @@ public class AddFigureToProposalController {
         return showProposalSvc.allProposals();
     }
 
+    public List<String> getFigureDroneTypes(Figure figure) {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+        throw new UnsupportedOperationException("This method should not be called");
+    }
+
+    public boolean validateFigureCompatibility(ShowProposal proposal, Figure figure) {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        return showProposalSvc.validateFigureCompatibility(proposal, getFigureDroneTypes(figure));
+    }
+
     /**
      * Retrieves the exclusive figure catalogue for a given show proposal.
      * <p>
@@ -70,22 +82,22 @@ public class AddFigureToProposalController {
     }
 
     /**
-     * Adds a list of figures to a given show proposal.
+     * Adds a figure to a given show proposal.
      * <p>
-     * This method attempts to add the figures to the specified proposal. If the addition is not successful
+     * This method attempts to add the figure to the specified proposal. If the addition is not successful
      * due to invalid input or an invalid proposal state, {@code false} is returned.
      * Requires the authenticated user to have either {@code POWER_USER} or {@code CRM_COLLABORATOR} roles.
      * </p>
      *
-     * @param proposal the show proposal to which figures will be added
-     * @param figures  the list of figures to add
-     * @return {@code true} if the figures were successfully added; {@code false} otherwise
+     * @param proposal the show proposal to which the figure will be added
+     * @param figure  the figure to add
+     * @return {@code true} if the figure was successfully added; {@code false} otherwise
      */
-    public boolean addFigureToProposal(ShowProposal proposal, List<Figure> figures) {
+    public boolean addFigureToProposal(ShowProposal proposal, Figure figure, Map<String, String> modelTypeMap) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
 
         try {
-            showProposalSvc.addFigureToProposal(proposal, figures);
+            showProposalSvc.addFigureToProposal(proposal, figure, modelTypeMap, getFigureDroneTypes(figure));
             return true;
         } catch(IllegalArgumentException e) {
             System.out.println("Error adding figure to proposal: " + e.getMessage());

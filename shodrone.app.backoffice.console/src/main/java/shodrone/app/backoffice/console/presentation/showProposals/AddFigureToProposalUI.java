@@ -9,8 +9,9 @@ import shodrone.showProposalManagement.application.AddFigureToProposalController
 import shodrone.showProposalManagement.application.ShowProposalPrinter;
 import shodrone.showProposalManagement.domain.ShowProposal;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * User interface for adding a {@link Figure} to a {@link ShowProposal} in the backoffice console.
@@ -36,32 +37,51 @@ public class AddFigureToProposalUI extends AbstractUI {
     protected boolean doShow() {
         ShowProposal showProposal = displayShowProposals();
         if(showProposal == null) {return false;}
-        List<Figure> figures = new ArrayList<>();
+
+        Figure figure = displayExclusiveFigures(showProposal);
+        if (figure == null) {
+            return false;
+        }        System.out.println("Show Proposal: ");
+        new ShowProposalPrinter().visit(showProposal);
+        System.out.println("\nFigure: ");
+        new FigurePrinter().visit(figure);
+
+        List<String> droneTypes = controller.getFigureDroneTypes(figure);
+
+        if (!controller.validateFigureCompatibility(showProposal, figure)) {
+            System.out.printf("Error: The Figure has %d drone type(s), which are insufficient to utilize all %d drone models in the Proposal.", droneTypes.size(), showProposal.models().size());
+            return false;
+        }
+
+        Map<String, String> modelTypeMap;
 
         do {
-            Figure figure = displayExclusiveFigures(showProposal);
-            if (figure == null) {
+             modelTypeMap = mapModelsToTypes(showProposal, droneTypes);
+
+            if (modelTypeMap == null) {
+                System.out.println("Mapping cancelled by user.");
                 return false;
             }
 
-            System.out.println("Show Proposal: ");
-            new ShowProposalPrinter().visit(showProposal);
-            System.out.println("\nFigure: ");
-            new FigurePrinter().visit(figure);
+        } while (!verifyMapping(showProposal.modelsWithoutQuantities(), modelTypeMap));
 
-            boolean confirm = Console.readBoolean("\nConfirm figure addition? (y/n): ");
-            if (confirm) {
-                figures.add(figure);
-                System.out.println("Figure added successfully!");
+        System.out.println("----- SUMMARY -----");
+        System.out.println("Show Proposal: ");
+        new ShowProposalPrinter().visit(showProposal);
+        System.out.println("\nFigure: ");
+        new FigurePrinter().visit(figure);
+        System.out.println("\nDrone model to type mapping:");
+        modelTypeMap.forEach((model, type) -> System.out.println(model + " -> " + type));
+
+        boolean confirm = Console.readBoolean("\nConfirm figure addition? (y/n): ");
+        if (confirm) {
+            boolean addedFigure = controller.addFigureToProposal(showProposal, figure, modelTypeMap);
+            if (!addedFigure) {
+                return false;
             }
-
-        } while(Console.readBoolean("Do you wish to add another figure? (y/n): "));
-
-        boolean addedFigures = controller.addFigureToProposal(showProposal, figures);
-        if (!addedFigures) {
-            return false;
+            System.out.println("Figure added successfully with drone mappings!");
         }
-        System.out.println("Figure(s) successfully added to the Show Proposal");
+
         return false;
     }
 
@@ -114,6 +134,55 @@ public class AddFigureToProposalUI extends AbstractUI {
         }while(selected == null && selectWidget.selectedOption() != 0);
 
         return selected;
+    }
+
+    /**
+     * Creates a mapping between drone models and drone types interactively.
+     *
+     * @param showProposal the proposal containing drone models
+     * @param droneTypes the list of drone types from the figure
+     * @return a map of drone model names to drone type names, or null if cancelled
+     */
+    private Map<String, String> mapModelsToTypes(ShowProposal showProposal, List<String> droneTypes) {
+        Map<String, String> mapping = new HashMap<>();
+
+        System.out.println("\n----- DRONE MODEL TO TYPE MAPPING -----");
+        System.out.println("All drone models must be mapped to at least one drone type.");
+
+        SelectWidget<String> modelWidget = new SelectWidget<>("Select a drone model", showProposal.modelsWithoutQuantities());
+
+        for (String type : droneTypes) {
+
+            System.out.println("For drone type '" + type + "':");
+
+            String selectedModel;
+
+            do{
+                modelWidget.show();
+                selectedModel = modelWidget.selectedElement();
+
+                if(modelWidget.selectedOption() != 0) System.out.println("Please select a drone model.");
+            }while(modelWidget.selectedOption() != 0);
+
+            if(selectedModel == null) {
+                return null;
+            }
+
+
+            mapping.put(selectedModel, type);
+            System.out.printf("Mapped: %s -> %s", selectedModel, type);
+        }
+
+        return mapping;
+    }
+
+    public boolean verifyMapping(List<String> models, Map<String, String> mapping) {
+        if(!models.stream().allMatch(mapping::containsKey)) {
+            System.out.println("Error: Drone model exclusion. All drone models must be mapped to at least one drone type.");
+            System.out.println("Restarting mapping procedure...");
+            return false;
+        }
+        return true;
     }
 
     /**
