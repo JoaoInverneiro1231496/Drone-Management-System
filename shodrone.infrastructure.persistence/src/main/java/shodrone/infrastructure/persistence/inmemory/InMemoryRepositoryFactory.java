@@ -34,7 +34,7 @@ import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.persistence.RepositoryFactory;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.showRequestManagement.repositories.ShowRequestRepository;
-import shodrone.showProposalPlugin.repositories.ShowProposalPluginRepository;
+import shodrone.showProposalPluginManagement.repositories.ShowProposalPluginRepository;
 import shodrone.templateManagement.repositories.TemplateRepository;
 import shodrone.userManagement.repositories.ShodroneUserRepository;
 

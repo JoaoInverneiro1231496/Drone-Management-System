@@ -9,10 +9,6 @@ versionDecl
     : 'DSL' 'version' VERSION_NUMBER ';'
     ;
 
-statements
-    : statement*
-    ;
-
 statement
     : droneTypeDecl
     | positionDecl

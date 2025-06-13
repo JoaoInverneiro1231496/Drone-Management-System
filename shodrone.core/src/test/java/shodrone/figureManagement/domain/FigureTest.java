@@ -124,7 +124,7 @@ public class FigureTest {
     private DSLVersion dslVersion;
 
     @BeforeEach
-    void setUp() {
+    public void setUp() {
 
         Calendar startDate = Calendar.getInstance();
         Calendar endDate = Calendar.getInstance();
@@ -165,6 +165,10 @@ public class FigureTest {
         return new Customer(CustomerName.valueOf("Test"),
                 Address.valueOf("Address"), VATNumber.valueOf("PT987654321"),
                 CustomerMembership.REGULAR);
+    }
+
+    public Figure createFigure() {
+        return new Figure(name, description, exclusivityStatusPrivateLifetime, keywords, customer, showDesigner, figureDSL, dslVersion);
     }
 
 

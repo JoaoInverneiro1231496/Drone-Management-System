@@ -3,14 +3,15 @@ package shodrone.figureManagement.application;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
-import org.apache.commons.io.FilenameUtils;
 import shodrone.dslManagement.application.DSLVersionService;
+import shodrone.dslManagement.domain.DSLPlugin;
 import shodrone.dslManagement.domain.DSLVersion;
 import shodrone.dslManagement.repositories.DSLVersionRepository;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.application.CustomerManagementService;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.repositories.CustomerRepository;
+import shodrone.dslPluginManagement.application.DslPluginService;
 import shodrone.figureManagement.domain.FigureBuilder;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.persistence.PersistenceContext;
@@ -26,6 +27,8 @@ public class RegisterFigureController {
     private final FigureManagerService figureSvc;
     private final CustomerManagementService customerSvc;
     private final DSLVersionService dslVersionSvc;
+    private final DslPluginService dslPluginSvc;
+
     /**
      * Constructs a new {@code RegisterFigureController}, initializing required services.
      */
@@ -39,6 +42,7 @@ public class RegisterFigureController {
         this.figureSvc = new FigureManagerService(new FigureBuilder(), figureRepository, shodroneUserRepository);
         this.customerSvc = new CustomerManagementService(null, customerRepository);
         this.dslVersionSvc = new DSLVersionService(dslVersionRepository);
+        this.dslPluginSvc = new DslPluginService();
     }
 
     public Iterable<Customer> getListOfCustomers(){
@@ -92,7 +96,6 @@ public class RegisterFigureController {
     }
 
     private boolean runPlugin(String dslToBeTested, String grammar){
-        PluginService pluginSvc = new PluginService("dsl", grammar);
-        return pluginSvc.runDSLPlugin(dslToBeTested);
+        return dslPluginSvc.runPluginValidation(dslToBeTested, grammar);
     }
 }
