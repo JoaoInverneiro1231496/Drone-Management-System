@@ -28,8 +28,7 @@ public class ShowInfoUI extends AbstractUI {
         }
 
         // Select a show
-        SelectWidget<ShowProposal> selectWidget = new SelectWidget<>("", shows, new ShowProposalPrinter());
-        System.out.printf("%s\n%-8s%-10s%-5s%-12s", "Select a Show:", "Status", "Date", "Time", "Duration");
+        SelectWidget<ShowProposal> selectWidget = new SelectWidget<>(String.format("Select a Show Proposal:\n#  %-9s%-10s%-5s%-12s", "Status", "Date", "Time", "Duration"), shows, new ShowProposalPrinter());
         selectWidget.show();
         ShowProposal show = selectWidget.selectedElement();
 
@@ -53,14 +52,14 @@ public class ShowInfoUI extends AbstractUI {
         System.out.println("Template: " + show.templateName());
         System.out.println("Video link: " + show.video());
 
-        System.out.println("Drone Models:");
+        System.out.println("\nDrone Models:");
         for(Pair<String, Integer> entry : show.models()) {
             System.out.println("\t" + entry.getFirst() + " : " + entry.getSecond() + " units");
         }
 
         System.out.println("Figures:");
         for(Pair<Integer, String> entry : show.figures()) {
-            System.out.println("\t" + entry.getFirst() + " : " + entry.getSecond());
+            System.out.println("\t" + (entry.getFirst() + 1) + " : " + entry.getSecond());
         }
 
         // TODO: Add remaining info
