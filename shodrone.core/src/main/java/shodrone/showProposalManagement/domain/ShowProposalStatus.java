@@ -27,6 +27,11 @@ public enum ShowProposalStatus {
     ACCEPTED("Accepted"),
 
     /**
+     * Show proposal has been accepted by the CRM Collaborator.
+     */
+    SCHEDULED("Scheduled"),
+
+    /**
      * Show proposal has been rejected by the customer.
      */
     DECLINED("Declined"),
@@ -86,6 +91,13 @@ public enum ShowProposalStatus {
     public boolean isAccepted() {
         return this == ACCEPTED;
     }
+
+    /**
+     * Checks if the status is {@code SCHEDULED}.
+     *
+     * @return {@code true} if the proposal is scheduled, {@code false} otherwise
+     */
+    public boolean isScheduled() {return  this == SCHEDULED;}
 
     /**
      * Checks if the status is {@code DECLINED}.

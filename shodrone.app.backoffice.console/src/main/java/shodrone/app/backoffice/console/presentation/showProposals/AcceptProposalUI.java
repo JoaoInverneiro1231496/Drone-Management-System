@@ -10,12 +10,12 @@ import shodrone.showProposalManagement.application.ShowProposalPrinter;
 import shodrone.showProposalManagement.domain.ShowProposal;
 
 /**
- * User interface for accepting a {@link ShowProposal} in the backoffice console.
+ * User interface for scheduling a {@link ShowProposal} in the backoffice console.
  * <p>
  * This UI allows authenticated users to:
  * <ul>
  *     <li>Select a customer from the list of registered customers</li>
- *     <li>Select one of that customer's show proposals (with SENT status)</li>
+ *     <li>Select one of that customer's show proposals (with ACCEPTED status)</li>
  *     <li>View the details of the selected show proposal</li>
  *     <li>Confirm whether to accept the selected proposal</li>
  * </ul>
@@ -39,23 +39,23 @@ public class AcceptProposalUI extends AbstractUI {
         System.out.println("Show Proposal information: ");
         showProposalData(proposal);
 
-        boolean confirm = Console.readBoolean("Do you want to accept this proposal? (y/n): ");
+        boolean confirm = Console.readBoolean("Do you want to schedule this proposal? (y/n): ");
         if(confirm) {
-            boolean success = controller.acceptProposal(proposal);
+            boolean success = controller.scheduleProposal(proposal);
 
             if(!success) {
-                System.out.println("Error accepting this proposal");
+                System.out.println("Error scheduling this proposal");
                 return false;
             }
 
-            System.out.println("Successfully accepted this proposal");
+            System.out.println("Successfully scheduled this proposal");
         }
 
         return false;
     }
 
     /**
-     * Handles the selection of a customer and one of their show proposals that lacks a video.
+     * Handles the selection of a customer and one of their show proposals.
      *
      * @return the selected {@link ShowProposal} without a video, or {@code null} if no selection is made
      */
@@ -83,7 +83,7 @@ public class AcceptProposalUI extends AbstractUI {
             }
 
             // Get the customers show proposals
-            Iterable<ShowProposal> showProposals = controller.getSentShowProposals(selectedCustomer);
+            Iterable<ShowProposal> showProposals = controller.getAcceptedShowProposals(selectedCustomer);
 
             // Check if a customer has show proposals without videos
             if(!showProposals.iterator().hasNext()) {
@@ -127,6 +127,6 @@ public class AcceptProposalUI extends AbstractUI {
      */
     @Override
     public String headline() {
-        return "Accept a proposal";
+        return "Schedule a proposal";
     }
 }

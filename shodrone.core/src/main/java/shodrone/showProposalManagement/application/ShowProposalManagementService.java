@@ -184,6 +184,23 @@ public class ShowProposalManagementService {
         return this.proposalRepository.save(proposal);
     }
 
+    /**
+     * Schedule the given {@link ShowProposal} by updating its status and persisting the change.
+     * <p>
+     * The proposal must be in a state that allows it to be scheduled (typically {@code ACCEPTED} status).
+     * The proposal is updated internally and saved to the repository.
+     * </p>
+     *
+     * @param proposal the {@link ShowProposal} to schedule
+     * @return the updated and persisted {@link ShowProposal}
+     * @throws IllegalStateException if the proposal cannot be scheduled (e.g., invalid status transition)
+     * @throws IllegalArgumentException if the {@code proposal} argument is {@code null}
+     */
+    public ShowProposal scheduleProposal(ShowProposal proposal) {
+        proposal.schedule();
+        return this.proposalRepository.save(proposal);
+    }
+
     public String generateShowProposalDocument(ShowProposal proposal) {
 
         if(proposal.isCompleted()){

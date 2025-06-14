@@ -215,8 +215,8 @@ public class MainMenu extends AbstractUI {
         collaboratorMenu.addItem(++menuOption, "Add a Figure to a Show Proposal", new AddFigureToProposalUI()::show);
         collaboratorMenu.addItem(++menuOption, "Add Video Link to Show Proposal", new AddVideoUI()::show);
         collaboratorMenu.addItem(++menuOption, "Add Drone to Proposal", new AddDronesUI()::show);
-        collaboratorMenu.addItem(++menuOption, "Accept a Show Proposal", new AcceptProposalUI()::show);
         collaboratorMenu.addItem(++menuOption, "Send a Show Proposal", new SendShowProposalUI()::show);
+        collaboratorMenu.addItem(++menuOption, "Accept a Show Proposal", new AcceptProposalUI()::show);
         collaboratorMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving CRM Collaborator Menu..."));
 
         return collaboratorMenu;

@@ -372,6 +372,16 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Marks the proposal as being scheduled.
+     *
+     * @throws IllegalStateException if the proposal is not in the ACCEPTED state
+     */
+    public void schedule() {
+        if (!status.isAccepted()) throw new IllegalStateException("Only accepted proposals can be scheduled.");
+        this.status = ShowProposalStatus.SCHEDULED;
+    }
+
+    /**
      * Marks the proposal as being declined.
      *
      * @throws IllegalStateException if the proposal is not in the SENT state

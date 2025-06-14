@@ -49,7 +49,7 @@ public class AcceptProposalController {
     }
 
     /**
-     * Retrieves all show proposals associated with a given customer and with SENT status.
+     * Retrieves all show proposals associated with a given customer and with ACCEPTED status.
      * <p>
      * Requires the authenticated user to have either {@code POWER_USER} or {@code CRM_COLLABORATOR} roles.
      * </p>
@@ -57,27 +57,27 @@ public class AcceptProposalController {
      * @param customer the customer whose show proposals are to be retrieved
      * @return an {@code Iterable} of {@link ShowProposal} entities
      */
-    public Iterable<ShowProposal> getSentShowProposals(Customer customer) {
+    public Iterable<ShowProposal> getAcceptedShowProposals(Customer customer) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
 
-        return showProposalSvc.proposalsByCustomerAndStatus(customer, "SENT");
+        return showProposalSvc.proposalsByCustomerAndStatus(customer, "ACCEPTED");
     }
 
     /**
-     * Attempts to accept the specified show proposal.
+     * Attempts to schedule the specified show proposal.
      * <p>
      * Requires the authenticated user to have either {@code POWER_USER} or {@code CRM_COLLABORATOR} roles.
      * </p>
      *
-     * @param proposal the {@link ShowProposal} to be accepted (must not be {@code null})
-     * @return {@code true} if the proposal was successfully accepted; {@code false} otherwise
-     * @throws IllegalArgumentException if the proposal cannot be accepted due to business rule violations
+     * @param proposal the {@link ShowProposal} to be scheduled (must not be {@code null})
+     * @return {@code true} if the proposal was successfully scheduled; {@code false} otherwise
+     * @throws IllegalArgumentException if the proposal cannot be scheduled due to business rule violations
      */
-    public boolean acceptProposal(ShowProposal proposal) {
+    public boolean scheduleProposal(ShowProposal proposal) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
 
         try{
-            showProposalSvc.acceptProposal(proposal);
+            showProposalSvc.scheduleProposal(proposal);
             return true;
         }catch (IllegalArgumentException e){
             return false;
