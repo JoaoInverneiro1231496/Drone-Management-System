@@ -13,11 +13,13 @@ import shodrone.showProposalManagement.domain.ShowProposalBuilder;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 import shodrone.userManagement.domain.ShodroneRoles;
 
+import java.util.Optional;
+
 /**
  * Controller responsible for retrieving {@link ShowProposal} instances associated with
  * the currently authenticated customer.
  */
-public class ShowsToBeAorDController {
+public class ShowProposalInfoController {
     private final AuthorizationService authz;
     private final CustomerManagementService customerSvc;
     private final ShowProposalManagementService showService;
@@ -26,7 +28,7 @@ public class ShowsToBeAorDController {
      * Constructs a new {@code ScheduledShowsInfoController} and initializes its dependencies
      * from the {@code PersistenceContext} and {@code AuthzRegistry}.
      */
-    public ShowsToBeAorDController() {
+    public ShowProposalInfoController() {
         ShowProposalRepository showRepository = PersistenceContext.repositories().showProposals();
         CustomerRepository customerRepository = PersistenceContext.repositories().customers();
         this.authz = AuthzRegistry.authorizationService();
@@ -55,5 +57,27 @@ public class ShowsToBeAorDController {
 
         // Get the customer's scheduled shows
         return showService.proposalsByCustomerAndStatus(customer, "SENT");
+    }
+
+    public void accept(Long showProposalId) {
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
+
+        showService.acceptProposal(showProposalId);
+    }
+
+    public void decline(Long showProposalId) {
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
+
+        showService.declineProposal(showProposalId);
+    }
+
+    public String getDocument(Long showProposalId) {
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
+
+        return showService.getDocumentByProposalId(showProposalId);
+
     }
 }

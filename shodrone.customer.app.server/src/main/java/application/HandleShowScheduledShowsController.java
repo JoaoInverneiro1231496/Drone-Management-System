@@ -25,6 +25,7 @@ public class HandleShowScheduledShowsController implements HTTPServerHandler {
                         String time = d.time() != null ? d.time().toString() : "";
                         String address = d.address() != null ? d.address().toString() : "";
                         int height = d.height();
+                        int duration = d.duration();
                         String coordinates = d.coordinates() != null ? d.coordinates().toString() : "";
 
                         date = escapeJsonString(date);
@@ -33,8 +34,8 @@ public class HandleShowScheduledShowsController implements HTTPServerHandler {
                         coordinates = escapeJsonString(coordinates);
 
                         return String.format(
-                                "{\"id\":%d,\"date\":\"%s\",\"time\":\"%s\",\"address\":\"%s\",\"height\":%d,\"coordinates\":\"%s\"}",
-                                d.identity(), date, time, address, height, coordinates);
+                                "{\"id\":%d,\"date\":\"%s\",\"time\":\"%s\",\"duration\":%d,\"address\":\"%s\",\"height\":%d,\"coordinates\":\"%s\"}",
+                                d.identity(), date, time, duration, address, height, coordinates);
                     })
                     .collect(Collectors.joining(",", "[", "]"));
 

@@ -1,24 +1,16 @@
 package application;
 
-import eapli.framework.infrastructure.authz.application.AuthorizationService;
-import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.domain.model.SystemUser;
-import shodrone.customerManagement.application.CustomerManagementService;
-import shodrone.customerManagement.domain.Customer;
-import shodrone.customerManagement.repositories.CustomerRepository;
-import shodrone.infrastructure.persistence.PersistenceContext;
-import shodrone.showProposalManagement.application.ShowProposalManagementService;
-import shodrone.showProposalManagement.domain.ShowProposal;
-import shodrone.showProposalManagement.repositories.ShowProposalRepository;
+import shodrone.showProposalManagement.application.ShowProposalInfoController;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.util.Optional;
 
 public class HandleAcceptDeclineProposal implements HTTPServerHandler {
 
     protected void handleProposalAction(String path, OutputStream outputStream) {
         try {
+
+            ShowProposalInfoController controller = new ShowProposalInfoController();
 
             String[] pathParts = path.split("/");
             if (pathParts.length != 4) {
@@ -28,6 +20,7 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
             }
 
             long proposalId;
+
             try {
                 proposalId = Long.parseLong(pathParts[2]);
             } catch (NumberFormatException e) {
@@ -43,60 +36,19 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
                 return;
             }
 
-
-            // Get services and repositories
-            AuthorizationService authz = AuthzRegistry.authorizationService();
-            ShowProposalRepository repo = PersistenceContext.repositories().showProposals();
-            ShowProposalManagementService svc = new ShowProposalManagementService(null, repo);
-            CustomerRepository crepo = PersistenceContext.repositories().customers();
-            CustomerManagementService csvc = new CustomerManagementService(null, crepo);
-
-
-            SystemUser author = authz.session().get().authenticatedUser();
-
-            Customer customer = csvc.customerByUser(author);
-            if (customer == null) {
-                System.out.println("[handleProposalAction] ERROR: No customer associated with user: " + author.username());
-                sendResponse(outputStream, "403 Forbidden", "application/json", "{\"error\":\"No customer associated with user\"}");
-                return;
-            }
-
-            // Find the proposal
-            Optional<ShowProposal> proposalOpt = repo.ofIdentity(proposalId);
-            if (!proposalOpt.isPresent()) {
-                System.out.println("[handleProposalAction] ERROR: Proposal not found: " + proposalId);
-                sendResponse(outputStream, "404 Not Found", "application/json", "{\"error\":\"Proposal not found\"}");
-                return;
-            }
-
-            ShowProposal proposal = proposalOpt.get();
-            String currentStatus = proposal.status();
-
-            // Check if proposal is SENT
-            if (!"Sent".equals(currentStatus)) {
-                System.out.println("[handleProposalAction] ERROR: Proposal is not in OPEN/TESTED status. Current: " + currentStatus);
-                sendResponse(outputStream, "400 Bad Request", "application/json",
-                        "{\"error\":\"Proposal is not in OPEN/TESTED status. Current status: " + currentStatus + "\"}");
-                return;
-            }
-
-
             // Perform the action
             try {
 
                 if ("accept".equals(action)) {
-                    svc.acceptProposal(proposal);
+                    controller.accept(proposalId);
                 } else {
-                    svc.declineProposal(proposal);
+                    controller.decline(proposalId);
                 }
 
-                repo.save(proposal);
-
-                // Send success response
-                String response = String.format("{\"message\":\"Proposal %d has been %s successfully\",\"status\":\"%s\"}",
-                        proposalId, action + "ed", proposal.status());
-
-                sendResponse(outputStream, "200 OK", "application/json", response);
+                // CORREÇÃO: Enviar resposta de sucesso após a operação ser completada
+                String successMessage = "{\"success\":true,\"message\":\"Proposal " + action + "ed successfully\",\"proposalId\":" + proposalId + "}";
+                sendResponse(outputStream, "200 OK", "application/json", successMessage);
+                System.out.println("[handleProposalAction] SUCCESS: Proposal " + proposalId + " " + action + "ed successfully");
 
             } catch (Exception e) {
                 System.err.println("[handleProposalAction] ERROR performing action: " + e.getMessage());

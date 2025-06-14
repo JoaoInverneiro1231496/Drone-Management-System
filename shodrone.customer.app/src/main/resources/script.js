@@ -113,7 +113,7 @@ function createProposalsTable(showProposals) {
     // Create header
     const thead = document.createElement("thead");
     const headerRow = document.createElement("tr");
-    const headers = ["ID", "Date", "Time", "Address", "Height", "Coordinates", "Document", "Actions"];
+    const headers = ["ID", "Date", "Address", "Height", "Coordinates", "Duration", "Document", "Actions"];
 
     headers.forEach(text => {
         const th = document.createElement("th");
@@ -128,8 +128,19 @@ function createProposalsTable(showProposals) {
     showProposals.forEach(proposal => {
         const tr = document.createElement("tr");
 
+        // Id column
+        const idTd = document.createElement("td");
+        idTd.textContent = proposal.id;
+        tr.appendChild(idTd);
+
+        // Date column (combining date and time)
+        const dateTd = document.createElement("td");
+        const fullDate = proposal.date && proposal.time ? `${proposal.date} ${proposal.time}` : (proposal.date || proposal.time || '');
+        dateTd.textContent = fullDate;
+        tr.appendChild(dateTd);
+
         // Add data columns
-        const dataColumns = [proposal.id, proposal.date, proposal.time, proposal.address, proposal.height, proposal.coordinates];
+        const dataColumns = [proposal.address, proposal.height + " m", proposal.coordinates, proposal.duration + " min"];
         dataColumns.forEach(text => {
             const td = document.createElement("td");
             td.textContent = text;
@@ -182,7 +193,7 @@ function createScheduledShowsTable(scheduledShows) {
     // Create header
     const thead = document.createElement("thead");
     const headerRow = document.createElement("tr");
-    const headers = ["ID", "Date", "Time", "Address", "Height", "Coordinates", "Document"];
+    const headers = ["ID", "Date", "Address", "Height", "Coordinates", "Duration", "Document"];
 
     headers.forEach(text => {
         const th = document.createElement("th");
@@ -197,8 +208,19 @@ function createScheduledShowsTable(scheduledShows) {
     scheduledShows.forEach(proposal => {
         const tr = document.createElement("tr");
 
+        // Id column
+        const idTd = document.createElement("td");
+        idTd.textContent = proposal.id;
+        tr.appendChild(idTd);
+
+        // Date column (combining date and time)
+        const dateTd = document.createElement("td");
+        const fullDate = proposal.date && proposal.time ? `${proposal.date} ${proposal.time}` : (proposal.date || proposal.time || '');
+        dateTd.textContent = fullDate;
+        tr.appendChild(dateTd);
+
         // Add data columns
-        const dataColumns = [proposal.id, proposal.date, proposal.time, proposal.address, proposal.height, proposal.coordinates];
+        const dataColumns = [proposal.address, proposal.height + " m", proposal.coordinates, proposal.duration + " min"];
         dataColumns.forEach(text => {
             const td = document.createElement("td");
             td.textContent = text;
@@ -232,7 +254,7 @@ function createAllShowsTable(allShows) {
     // Create header with all the new columns
     const thead = document.createElement("thead");
     const headerRow = document.createElement("tr");
-    const headers = ["ID", "Date", "Address", "Height", "Coordinates", "Duration", "Drone Qty", "Video Link", "Figures", "Drones", "Document"];
+    const headers = ["ID", "Date", "Address", "Height", "Coordinates",  "Duration", "Drone Qty", "Video Link", "Figures", "Drone Models", "Document"];
 
     headers.forEach(text => {
         const th = document.createElement("th");
@@ -258,6 +280,7 @@ function createAllShowsTable(allShows) {
         dateTd.textContent = fullDate;
         tr.appendChild(dateTd);
 
+
         // Address column
         const addressTd = document.createElement("td");
         addressTd.textContent = proposal.address || '';
@@ -265,7 +288,7 @@ function createAllShowsTable(allShows) {
 
         // Height column
         const heightTd = document.createElement("td");
-        heightTd.textContent = proposal.height || '';
+        heightTd.textContent = proposal.height ? `${proposal.height} m` : '';
         tr.appendChild(heightTd);
 
         // Coordinates column

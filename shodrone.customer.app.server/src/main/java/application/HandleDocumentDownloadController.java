@@ -1,6 +1,7 @@
 package application;
 
 import shodrone.infrastructure.persistence.PersistenceContext;
+import shodrone.showProposalManagement.application.ShowProposalInfoController;
 import shodrone.showProposalManagement.domain.ShowProposal;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 
@@ -29,21 +30,9 @@ public class HandleDocumentDownloadController implements HTTPServerHandler {
                 return;
             }
 
-            // Get services and repositories
-            ShowProposalRepository repo = PersistenceContext.repositories().showProposals();
+            ShowProposalInfoController controller = new ShowProposalInfoController();
 
-
-            // Find the proposal
-            Optional<ShowProposal> proposalOpt = repo.ofIdentity(proposalId);
-            if (!proposalOpt.isPresent()) {
-                sendResponse(outputStream, "404 Not Found", "application/json", "{\"error\":\"Proposal not found\"}");
-                return;
-            }
-
-            ShowProposal proposal = proposalOpt.get();
-
-            // Get document filename from proposal
-            String documentFilename = proposal.document();
+            String documentFilename = controller.getDocument(proposalId);
 
             if (documentFilename == null || documentFilename.trim().isEmpty()) {
                 System.out.println("[handleDocumentDownload] No document filename available");
