@@ -293,6 +293,24 @@ class ShowProposalTest {
     }
 
     @Test
+    void scheduleShouldSetStatusToScheduled() {
+        ShowProposal proposal = createOpenProposal();
+        completeShowProposal(proposal);
+        proposal.test();
+        proposal.addDocument(document);
+        proposal.send();
+        proposal.accept();
+        proposal.schedule();
+        assertEquals(ShowProposalStatus.SCHEDULED.toString(), proposal.status());
+    }
+
+    @Test
+    void scheduleShouldThrowIfNotAccepted() {
+        ShowProposal proposal = createOpenProposal();
+        assertThrows(IllegalStateException.class, proposal::schedule);
+    }
+
+    @Test
     void declineShouldSetStatusToDeclined() {
         ShowProposal proposal = createOpenProposal();
         completeShowProposal(proposal);
