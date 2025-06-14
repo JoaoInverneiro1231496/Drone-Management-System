@@ -1,0 +1,45 @@
+@startuml
+
+
+
+package "Main Process" {
+    component [Collision Thread] as CT
+    component [Report Thread] as RT
+    interface "Conditional Variables" as CV
+    component [Random] as RA
+}
+
+package "Child Processes" {
+    component [Drone] as DR
+}
+
+component ReportDirectory as RD
+component LogsDirectory as LD
+component ResourcesDirectory as RED
+
+interface Signal
+interface "Shared Memory" as SM
+
+
+CT -- Signal : sends signals >
+Signal -- DR
+CT -- DR : creates\ndrone processes >
+
+DR - SM : sends coordinates >
+CT -- SM
+
+
+LD -- RT : logs drone collisions <
+RD -- RT : makes simulator report <
+
+RA -- RED : makes random scripts >
+CT -- RED : gets script quantity >
+
+RED -- DR : gets coordinates <
+
+
+CV -- CT : notifies thread of collision <
+RT -- CV
+
+
+@enduml
