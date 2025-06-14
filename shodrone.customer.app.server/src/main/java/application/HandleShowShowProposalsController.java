@@ -1,16 +1,7 @@
 package application;
 
-import eapli.framework.infrastructure.authz.application.AuthorizationService;
-import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.domain.model.SystemUser;
-import shodrone.customerManagement.application.CustomerManagementService;
-import shodrone.customerManagement.domain.Customer;
-import shodrone.customerManagement.repositories.CustomerRepository;
-import shodrone.infrastructure.persistence.PersistenceContext;
-import shodrone.showProposalManagement.application.ShowProposalManagementService;
+import shodrone.showProposalManagement.application.ShowsToBeAorDController;
 import shodrone.showProposalManagement.domain.ShowProposal;
-import shodrone.showProposalManagement.repositories.ShowProposalRepository;
-import shodrone.userManagement.domain.ShodroneRoles;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -22,25 +13,15 @@ public class HandleShowShowProposalsController implements HTTPServerHandler {
 
     protected void showProposals(OutputStream outputStream) {
         try {
-            AuthorizationService authz = AuthzRegistry.authorizationService();
-            ShowProposalRepository repo = PersistenceContext.repositories().showProposals();
-            ShowProposalManagementService svc = new ShowProposalManagementService(null, repo);
-            CustomerRepository crepo = PersistenceContext.repositories().customers();
-            CustomerManagementService csvc = new CustomerManagementService(null, crepo);
+            ShowsToBeAorDController controller = new ShowsToBeAorDController();
 
-            authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
-
-            SystemUser author = authz.session().get().authenticatedUser();
-
-            Customer customer = csvc.customerByUser(author);
-            Iterable<ShowProposal> showProposals = svc.proposalsByCustomerAndStatus(customer, "SENT");
+            Iterable<ShowProposal> showProposals = controller.getProposals();
 
             List<ShowProposal> all = new ArrayList<>();
             showProposals.forEach(all::add);
 
             String json = all.stream()
                     .map(d -> {
-                        // Converter para string com verificação de null
                         String date = d.date() != null ? d.date().toString() : "";
                         String time = d.time() != null ? d.time().toString() : "";
                         String address = d.address() != null ? d.address().toString() : "";

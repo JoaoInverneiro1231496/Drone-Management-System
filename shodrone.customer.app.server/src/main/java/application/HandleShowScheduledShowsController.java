@@ -1,16 +1,7 @@
 package application;
 
-import eapli.framework.infrastructure.authz.application.AuthorizationService;
-import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.domain.model.SystemUser;
-import shodrone.customerManagement.application.CustomerManagementService;
-import shodrone.customerManagement.domain.Customer;
-import shodrone.customerManagement.repositories.CustomerRepository;
-import shodrone.infrastructure.persistence.PersistenceContext;
-import shodrone.showProposalManagement.application.ShowProposalManagementService;
+import shodrone.showProposalManagement.application.ScheduledShowsInfoController;
 import shodrone.showProposalManagement.domain.ShowProposal;
-import shodrone.showProposalManagement.repositories.ShowProposalRepository;
-import shodrone.userManagement.domain.ShodroneRoles;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -22,17 +13,8 @@ public class HandleShowScheduledShowsController implements HTTPServerHandler {
 
     protected void showProposals(OutputStream outputStream) {
         try {
-            AuthorizationService authz = AuthzRegistry.authorizationService();
-            ShowProposalRepository repo = PersistenceContext.repositories().showProposals();
-            ShowProposalManagementService svc = new ShowProposalManagementService(null, repo);
-            CustomerRepository crepo = PersistenceContext.repositories().customers();
-            CustomerManagementService csvc = new CustomerManagementService(null, crepo);
-
-            authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
-
-            SystemUser author = authz.session().get().authenticatedUser();
-            Customer customer = csvc.customerByUser(author);
-            Iterable<ShowProposal> showProposals = svc.proposalsByCustomerAndStatus(customer, "SCHEDULED");
+            ScheduledShowsInfoController controller = new ScheduledShowsInfoController();
+            Iterable<ShowProposal> showProposals = controller.getProposals();
 
             List<ShowProposal> all = new ArrayList<>();
             showProposals.forEach(all::add);
