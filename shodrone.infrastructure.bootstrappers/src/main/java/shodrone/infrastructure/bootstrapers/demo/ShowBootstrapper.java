@@ -49,25 +49,25 @@ public class ShowBootstrapper implements Action {
         Iterable<Customer> customers = listController.getAllCustomers();
 
         register(getElementByIdentity(customers, VATNumber.valueOf("PT54830354393672")),
-                "Jefferey Valley 2232, 1150-084", 20, 50,
+                "Jefferey Valley 2232, 1150-084", 20, "41°9'38.9\"N 8°36'38.7\"W", 50,
                 "10/05/2030", "21:30", 1000, "fileExample.pdf",
                 CustomerMembership.REGULAR, template1
         );
 
         register(getElementByIdentity(customers, VATNumber.valueOf("PT50987654321098")),
-                "Rua Verde 10, 1000-001 Lisboa", 25, 45,
+                "Rua Verde 10, 1000-001 Lisboa", 25, "41°9'38.9\"N 8°36'38.7\"W", 45,
                 "15/06/2030", "20:00", 1200, "greenEvent.pdf",
                 CustomerMembership.VIP, template2
         );
 
         register(getElementByIdentity(customers, VATNumber.valueOf("PT50765432109876")),
-                "Avenida Central 55, 1200-500 Lisboa", 30, 60,
+                "Avenida Central 55, 1200-500 Lisboa", 30, "41°9'38.9\"N 8°36'38.7\"W", 60,
                 "20/07/2030", "22:00", 1500, "freshRootsShow.pdf",
                 CustomerMembership.REGULAR, template3
         );
 
         registerWithVideo(getElementByIdentity(customers, VATNumber.valueOf("PT50765432109876")),
-                "Rua da Saúde 77, 1300-333 Lisboa", 18, 40,
+                "Rua da Saúde 77, 1300-333 Lisboa", 18, "41°9'38.9\"N 8°36'38.7\"W", 40,
                 "01/08/2030", "19:30", 800, "bioShow.pdf",
                 CustomerMembership.VIP, template1, "www.shodrone.com/simulation-video/bioShowIntro"
         );
@@ -81,18 +81,18 @@ public class ShowBootstrapper implements Action {
         Figure figure3 = BootstrapperHelper.getElementByIdentity(figures, 3L);
 
         registerFinalProposal(getElementByIdentity(customers, VATNumber.valueOf("PT50223344556677")),
-                "Travessa Boa Esperança 18, 1400-444 Lisboa", 22, 55,
+                "Travessa Boa Esperança 18, 1400-444 Lisboa", 22, "41°9'38.9\"N 8°36'38.7\"W", 55,
                 "12/09/2030", "21:00", 10, "nutriEvent.pdf",
                 CustomerMembership.REGULAR, template2, "www.shodrone.com/simulation-video/nutriShowTeaser",
                 List.of(Pair.of(model1, 5)),
                 List.of(figure1, figure2, figure3), Map.of(model1.getName(), "droneTypeA")
-                );
+        );
 
         return false;
     }
 
     private void register(
-            Customer customer, String address, int height, int duration,
+            Customer customer, String address, int height, String coordinates, int duration,
             String date, String time, int droneQtd, String descriptionFile,
             CustomerMembership customerMembership, ShowProposalTemplate template
     ) {
@@ -107,20 +107,20 @@ public class ShowBootstrapper implements Action {
         ShowRequest request = BootstrapperHelper.getLastElement(listController.getShowRequests(customer));
 
         if(!proposalController.registerProposal(
-                request, address, height, duration, date, time, droneQtd, template
+                request, address, height, coordinates, duration, date, time, droneQtd, template
         )) {
             LOGGER.warn("Assuming {} already exists", "proposal");
         }
     }
 
     private void registerWithVideo(
-            Customer customer, String address, int height, int duration,
+            Customer customer, String address, int height, String coordinates, int duration,
             String date, String time, int droneQtd, String descriptionFile,
             CustomerMembership customerMembership, ShowProposalTemplate template, String video
     ) {
         // Add the show
         register(
-                customer, address, height, duration, date, time, droneQtd, descriptionFile, customerMembership, template
+                customer, address, height, coordinates, duration, date, time, droneQtd, descriptionFile, customerMembership, template
         );
 
         // Add the video
@@ -129,14 +129,14 @@ public class ShowBootstrapper implements Action {
     }
 
     private void registerWithDroneModels(
-            Customer customer, String address, int height, int duration,
+            Customer customer, String address, int height, String coordinates, int duration,
             String date, String time, int droneQtd, String descriptionFile,
             CustomerMembership customerMembership, ShowProposalTemplate template, String video,
             List<Pair<DroneModel, Integer>> models
     ) {
         // Add the show
         registerWithVideo(
-                customer, address, height, duration, date, time, droneQtd, descriptionFile, customerMembership, template, video
+                customer, address, height, coordinates, duration, date, time, droneQtd, descriptionFile, customerMembership, template, video
         );
 
         // Add the last data
@@ -147,22 +147,22 @@ public class ShowBootstrapper implements Action {
     }
 
     private void registerFinalProposal(
-            Customer customer, String address, int height, int duration,
+            Customer customer, String address, int height, String coordinates, int duration,
             String date, String time, int droneQtd, String descriptionFile,
             CustomerMembership customerMembership, ShowProposalTemplate template, String video,
             List<Pair<DroneModel, Integer>> models, List<Figure> figures, Map<String, String> modelTypeMap
     ) {
         // Add the show
         registerWithDroneModels(
-                customer, address, height, duration, date, time, droneQtd, descriptionFile, customerMembership, template, video,
+                customer, address, height, coordinates, duration, date, time, droneQtd, descriptionFile, customerMembership, template, video,
                 models
         );
 
-        for(Figure figure : figures) {
+        /*for(Figure figure : figures) {
             // Add the last data
             ShowProposal proposal = BootstrapperHelper.getLastElement(addDronesController.getShowProposals(customer));
             addFigureController.addFigureToProposal(proposal, figure, modelTypeMap);
-        }
+        }*/
     }
 
 }

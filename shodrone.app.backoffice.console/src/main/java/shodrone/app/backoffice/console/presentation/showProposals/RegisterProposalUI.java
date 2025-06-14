@@ -35,7 +35,9 @@ public class RegisterProposalUI extends AbstractUI {
     private static final Pattern DATE_PATTERN = Pattern.compile("^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/([0-9]{4})$");
     private static final Pattern TIME_PATTERN = Pattern.compile("^([01][0-9]|2[0-3]):[0-5][0-9]$");
     private static final Pattern VALID_FILE_NAME_PATTERN = Pattern.compile("^[\\w,\\s-]+\\.(pdf|txt|docx)$");
-
+    private static final Pattern GPS_COORDINATES_PATTERN = Pattern.compile(
+            "(\\d+)°(\\d+)'(\\d+(?:\\.\\d+)?)\"([NSEW])\\s+(\\d+)°(\\d+)'(\\d+(?:\\.\\d+)?)\"([NSEW])"
+    );
     /**
      * Main logic for displaying the UI and capturing user input to register a show proposal.
      *
@@ -108,14 +110,17 @@ public class RegisterProposalUI extends AbstractUI {
         ShowProposalTemplate template = showProposalTemplate();
         if(template == null) return false;
 
+        String coordinates = InputValidation.getValidStringInput("Enter GPS coordinates: ", inputGPS -> GPS_COORDINATES_PATTERN.matcher(inputGPS).matches(),
+                () -> "Coordinates should be: 11°1'11.1\"N 1°11'11.1\"W");
+
         // Get confirmation
         System.out.println("\n\nShow Proposal information:");
-        showProposalData(showRequest.getCustomer(), address, height, duration, date, time, droneQtd, descriptionFile, template);
+        showProposalData(showRequest.getCustomer(), address, coordinates, height, duration, date, time, droneQtd, descriptionFile, template);
         boolean confirm = Console.readBoolean("Do you want to register the show proposal? (y/n)");
 
         // Register the show proposal
         if(confirm) {
-            boolean success = controller.registerProposal(showRequest, address, height, duration, date, time, droneQtd, template);
+            boolean success = controller.registerProposal(showRequest, address, height, coordinates, duration, date, time, droneQtd, template);
 
             if (!success) {
                 System.out.println("Error registering show proposal!");
@@ -238,9 +243,10 @@ public class RegisterProposalUI extends AbstractUI {
      * @param descriptionFile  file name of the show description
      * @param template         selected proposal template
      */
-    private void showProposalData(Customer customer, String address, int height, int duration, String date, String time, int droneQuantity, String descriptionFile, ShowProposalTemplate template) {
+    private void showProposalData(Customer customer, String address, String coordinates, int height, int duration, String date, String time, int droneQuantity, String descriptionFile, ShowProposalTemplate template) {
         System.out.println("Customer: " + customer.name().toString());
         System.out.println("Location: " + address + ", Altitude of " + height + " meters");
+        System.out.println("GPS Coordinates: " + coordinates);
         System.out.println("Date: " + date + " " + time);
         System.out.println("Duration: " + duration + " minutes");
         System.out.println("Drone quantity: " + droneQuantity + " units");

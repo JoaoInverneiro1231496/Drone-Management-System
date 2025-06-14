@@ -55,8 +55,8 @@ public class FigureBootstrapper implements Action {
             Set<Category> categories, String dsl, DSLVersion version
     ){
         if(!controller.registerFigure(
-            name, description, "Public", null, keywords, categories,null,
-            controller.getCurrentSystemUser(), dsl, version
+                name, description, "Public", null, keywords, categories,null,
+                controller.getCurrentSystemUser(), dsl, version
         )){
             LOGGER.warn("Assuming {} already exists", "figure");
         }

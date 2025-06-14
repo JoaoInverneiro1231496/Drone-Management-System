@@ -20,14 +20,8 @@ public class DslPluginService implements RunPluginValidation {
 
             System.out.println("\nTesting if the given DSL File is correct according to the chosen version plugin...\n");
 
-            // Automatic generation and compilation with ANTLR
-            pluginService.generateParsers();
-
             // Run parsers
             boolean success = pluginService.runPlugin(fileToBeTested);
-
-            // Clean all created classes
-            pluginService.cleanupParsers();
 
             if(success) {
                 System.out.println("The given DSL file pass the plugin as expected!\n");

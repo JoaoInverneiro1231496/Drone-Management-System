@@ -28,7 +28,7 @@ public class ShowProposalParser extends Parser {
 		PTREFERENCE=59, ENREFERENCE=60, PTDURATION=61, DRONEUNITS=62, PTDRONEUNITS=63, 
 		ENDURATION=64, ENDRONEUNITS=65, ENVIPBODY=66, PHPROPOSALNUMBER=67, PHDATE=68, 
 		PHDURATION=69, PHDRONEUNITS=70, COMPANYNAME=71, PHMODELNAME=72, PHPOSITION=73, 
-		PHLINK=74, STREET=75, CITY=76, COMPANYCODE=77, MODELNAME=78, DATE=79, 
+		PHLINK=74, COMPANYCODE=75, MODELNAME=76, STREET=77, CITY=78, DATE=79, 
 		TIME=80, LETTER=81, DIGIT=82, WS=83, NEWLINE=84;
 	public static final int
 		RULE_start = 0, RULE_ptVersion = 1, RULE_enVersion = 2, RULE_enVIPVersion = 3, 
@@ -98,7 +98,7 @@ public class ShowProposalParser extends Parser {
 			"ENSURANCEPRICE", "PTREFERENCE", "ENREFERENCE", "PTDURATION", "DRONEUNITS", 
 			"PTDRONEUNITS", "ENDURATION", "ENDRONEUNITS", "ENVIPBODY", "PHPROPOSALNUMBER", 
 			"PHDATE", "PHDURATION", "PHDRONEUNITS", "COMPANYNAME", "PHMODELNAME", 
-			"PHPOSITION", "PHLINK", "STREET", "CITY", "COMPANYCODE", "MODELNAME", 
+			"PHPOSITION", "PHLINK", "COMPANYCODE", "MODELNAME", "STREET", "CITY", 
 			"DATE", "TIME", "LETTER", "DIGIT", "WS", "NEWLINE"
 		};
 	}
@@ -2851,7 +2851,7 @@ public class ShowProposalParser extends Parser {
 			{
 			setState(403);
 			_la = _input.LA(1);
-			if ( !(((((_la - 57)) & ~0x3f) == 0 && ((1L << (_la - 57)) & 2129921L) != 0)) ) {
+			if ( !(((((_la - 57)) & ~0x3f) == 0 && ((1L << (_la - 57)) & 557057L) != 0)) ) {
 			_errHandler.recoverInline(this);
 			}
 			else {
@@ -2929,7 +2929,7 @@ public class ShowProposalParser extends Parser {
 				setState(411); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
-			} while ( ((((_la - 57)) & ~0x3f) == 0 && ((1L << (_la - 57)) & 2129921L) != 0) );
+			} while ( ((((_la - 57)) & ~0x3f) == 0 && ((1L << (_la - 57)) & 557057L) != 0) );
 			setState(414);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
@@ -3182,10 +3182,10 @@ public class ShowProposalParser extends Parser {
 		"\u0001)\u0003)\u01b2\b)\u0001)\u0000\u0000*\u0000\u0002\u0004\u0006\b"+
 		"\n\f\u000e\u0010\u0012\u0014\u0016\u0018\u001a\u001c\u001e \"$&(*,.02"+
 		"468:<>@BDFHJLNPR\u0000\u0011\u0002\u0000\u0004\u000499\u0002\u0000\u0005"+
-		"\u000599\u0002\u0000\u0006\u0006KK\u0002\u0000\u0007\u0007MM\u0002\u0000"+
+		"\u000599\u0002\u0000\u0006\u0006MM\u0002\u0000\u0007\u0007KK\u0002\u0000"+
 		"88JJ\u0002\u0000\u0011\u0011::\u0002\u0000\u0014\u0014::\u0002\u0000\u0019"+
 		"\u001999\u0001\u0000\u001f \u0002\u0000\"\"66\u0002\u0000$$77\u0002\u0000"+
-		"&&OO\u0002\u0000((PP\u0002\u0000@@EE\u0003\u000099HHNN\u0002\u000066I"+
+		"&&OO\u0002\u0000((PP\u0002\u0000@@EE\u0003\u000099HHLL\u0002\u000066I"+
 		"I\u0002\u00005599\u01ae\u0000W\u0001\u0000\u0000\u0000\u0002[\u0001\u0000"+
 		"\u0000\u0000\u0004`\u0001\u0000\u0000\u0000\u0006e\u0001\u0000\u0000\u0000"+
 		"\bj\u0001\u0000\u0000\u0000\nz\u0001\u0000\u0000\u0000\f\u008c\u0001\u0000"+

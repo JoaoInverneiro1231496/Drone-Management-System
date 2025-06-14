@@ -28,6 +28,7 @@ class ShowProposalBuilderTest {
     private ShowRequest request;
     private String address;
     private int height;
+    private String coordinates;
     private int duration;
     private String date;
     private String time;
@@ -38,6 +39,7 @@ class ShowProposalBuilderTest {
     void setup() {
         address = "123 Drone Street";
         height = 15;
+        coordinates = "41°9'38.9\"N 8°36'38.7\"W";
         duration = 10;
         date = "10/10/2030";
         time = "10:10";
@@ -67,6 +69,7 @@ class ShowProposalBuilderTest {
         return new ShowProposalBuilder()
                 .withShowRequest(request)
                 .withPlace(address, height)
+                .withCoordinates(coordinates)
                 .withDuration(duration)
                 .withDate(date, time)
                 .withDroneQtd(droneQtd)
@@ -122,6 +125,7 @@ class ShowProposalBuilderTest {
         ShowProposal proposal = new ShowProposalBuilder()
                 .withShowRequest(request)
                 .withPlace(place)
+                .withCoordinates(coordinates)
                 .withDuration(duration)
                 .withDate(date, time)
                 .withDroneQtd(droneQtd)
@@ -144,6 +148,7 @@ class ShowProposalBuilderTest {
         ShowProposal proposal = new ShowProposalBuilder()
                 .withShowRequest(request)
                 .withPlace(addressObj, height)
+                .withCoordinates(coordinates)
                 .withDuration(duration)
                 .withDate(date, time)
                 .withDroneQtd(droneQtd)
@@ -166,6 +171,7 @@ class ShowProposalBuilderTest {
         ShowProposal proposal = new ShowProposalBuilder()
                 .withShowRequest(request)
                 .withPlace(address, height)
+                .withCoordinates(coordinates)
                 .withDuration(durationObj)
                 .withDate(date, time)
                 .withDroneQtd(droneQtd)
@@ -188,6 +194,7 @@ class ShowProposalBuilderTest {
         ShowProposal proposal = new ShowProposalBuilder()
                 .withShowRequest(request)
                 .withPlace(address, height)
+                .withCoordinates(coordinates)
                 .withDuration(duration)
                 .withDate(dateObj)
                 .withDroneQtd(droneQtd)
@@ -210,6 +217,7 @@ class ShowProposalBuilderTest {
         ShowProposal proposal = new ShowProposalBuilder()
                 .withShowRequest(request)
                 .withPlace(address, height)
+                .withCoordinates(coordinates)
                 .withDuration(duration)
                 .withDate(date, time)
                 .withDroneQtd(droneQtdObj)

@@ -1,4 +1,4 @@
-package shodrone.showProposalPluginManagement.domain;
+package shodrone.showProposalPluginManagement.application;
 
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
@@ -24,7 +24,7 @@ public class DocumentGenerator {
     }
 
 
-    public String generate(ShowProposal showProposal) {
+    public String generate(ShowProposal showProposal, String currentCRMManager) {
 
         String template = showProposal.templateFileName();
 
@@ -42,7 +42,7 @@ public class DocumentGenerator {
             ParseTree tree = parser.start();
 
             // Build example placeholders map
-            Map<String, Object> values = ProposalFiller.getPlaceholders(showProposal);
+            Map<String, Object> values = ProposalFiller.getPlaceholders(showProposal, currentCRMManager);
 
             String filename = "ShowProposal_" + showProposal.identity().toString() + ".txt";
 

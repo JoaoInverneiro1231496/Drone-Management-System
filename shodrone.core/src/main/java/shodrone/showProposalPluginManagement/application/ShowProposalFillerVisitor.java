@@ -1,5 +1,4 @@
-package shodrone.showProposalPluginManagement.domain;
-
+package shodrone.showProposalPluginManagement.application;
 
 import shodrone.pluginManagement.domain.showProposalPlugin.ShowProposalBaseVisitor;
 import shodrone.pluginManagement.domain.showProposalPlugin.ShowProposalParser;
@@ -42,7 +41,6 @@ public class ShowProposalFillerVisitor extends ShowProposalBaseVisitor<String> {
     //Special Cases: Dynamic List, Drone List and Figure List
     @Override
     public String visitDroneLine(ShowProposalParser.DroneLineContext ctx) {
-        System.out.println("PtDroneLine: " + ctx.getText());
         String template = ctx.getText();
 
         StringBuilder sb = new StringBuilder();
@@ -62,7 +60,6 @@ public class ShowProposalFillerVisitor extends ShowProposalBaseVisitor<String> {
 
     @Override
     public String visitFigureLine(ShowProposalParser.FigureLineContext ctx) {
-        System.out.println("PtFigureLine: " + ctx.getText());
         String template = ctx.getText();
 
         StringBuilder sb = new StringBuilder();

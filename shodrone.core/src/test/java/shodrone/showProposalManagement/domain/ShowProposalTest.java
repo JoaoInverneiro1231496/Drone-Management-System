@@ -32,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ShowProposalTest {
     private ShowRequest request;
     private ShowPlace place;
+    private Coordinates coordinates;
     private ShowDuration duration;
     private ShowDate date;
     private ShowDroneQtd droneQtd;
@@ -49,6 +50,7 @@ class ShowProposalTest {
         duration = ShowDuration.valueOf(10);
         date = ShowDate.valueOf("10/10/2030", "10:20");
         droneQtd = ShowDroneQtd.valueOf(10);
+        coordinates = Coordinates.valueOf("41°9'38.9\"N 8°36'38.7\"W");
 
         customerVAT = "PT123456789";
         customer = new Customer(CustomerName.valueOf("Test"),
@@ -92,7 +94,7 @@ class ShowProposalTest {
 
 
     private ShowProposal createOpenProposal() {
-        return new ShowProposal(request, place, duration, date, droneQtd, template);
+        return new ShowProposal(request, place, coordinates, duration, date, droneQtd, template);
     }
 
     @Test
@@ -152,42 +154,49 @@ class ShowProposalTest {
     @Test
     void creatingProposalWithoutRequestShouldThrowException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(null, place, duration, date, droneQtd, template)
+                new ShowProposal(null, place, coordinates, duration, date, droneQtd, template)
         );
     }
 
     @Test
     void creatingProposalWithoutPlaceShouldThrowException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(request, null, duration, date, droneQtd, template)
+                new ShowProposal(request, null, coordinates, duration, date, droneQtd, template)
+        );
+    }
+
+    @Test
+    void creatingProposalWithoutCoordinatesShouldThrowException() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ShowProposal(request, place, null, duration, date, droneQtd, template)
         );
     }
 
     @Test
     void creatingProposalWithoutDurationShouldThrowException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(request, place, null, date, droneQtd, template)
+                new ShowProposal(request, place, coordinates, null, date, droneQtd, template)
         );
     }
 
     @Test
     void creatingProposalWithoutDateShouldThrowException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(request, place, duration, null, droneQtd, template)
+                new ShowProposal(request, place, coordinates, duration, null, droneQtd, template)
         );
     }
 
     @Test
     void creatingProposalWithoutDroneQtdShouldThrowException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(request, place, duration, date, null, template)
+                new ShowProposal(request, place, coordinates, duration, date, null, template)
         );
     }
 
     @Test
     void creatingProposalWithoutTemplateShouldThrowException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(request, place, duration, date, droneQtd, null)
+                new ShowProposal(request, place, coordinates, duration, date, droneQtd, null)
         );
     }
 

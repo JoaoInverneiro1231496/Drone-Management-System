@@ -172,14 +172,14 @@ PHMODELNAME: '[model]';
 PHPOSITION: '[position in show]' ;
 PHLINK: '[link to show video]' | '[link to show' '\'' 's simulation video]';
 
-//Address info, mandatory to have the city mentioned
-STREET: (LETTER | DIGIT)+ ( (WS | LETTER | DIGIT | [,º-]) )* CITY;
-CITY: NAME;
-
 //Company NIF, mandatory to start with at least two letters
 COMPANYCODE: [A-Z][A-Z] ([0-9]|[A-Z])*;
 
 MODELNAME: ([A-Za-z0-9_-]+ (WS? [A-Za-z0-9_-])*);
+
+//Address info, mandatory to have the city mentioned
+STREET: (LETTER | DIGIT)+ ( (WS | LETTER | DIGIT | [,º-]) )* CITY;
+CITY: NAME;
 
 //Date and Time, restrictions are verified, not allowed inexticense dates or hours (chosen hours range 00:00 - 23:59)
 DATE: ([0-2][0-9]|'3'[0-1]) '/' ('0'[0-9]|'1'[0-2]) '/' ([1-2][0-9][0-9][0-9]);

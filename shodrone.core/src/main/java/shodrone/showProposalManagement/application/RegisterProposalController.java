@@ -51,6 +51,7 @@ public class RegisterProposalController {
      * @param showRequest the associated {@link ShowRequest}
      * @param address     the address where the show is proposed
      * @param height      the altitude of the show
+     * @param coordinates the gps coordinates where the show is proposed
      * @param duration    duration of the show in minutes
      * @param date        date of the show (e.g., "01/06/2025")
      * @param time        time of the show (e.g., "20:30")
@@ -58,7 +59,7 @@ public class RegisterProposalController {
      * @param template    template to be used for the show
      * @return {@code true} if the proposal was successfully registered, {@code false} if validation fails
      */
-    public boolean registerProposal(ShowRequest showRequest, String address, int height, int duration,
+    public boolean registerProposal(ShowRequest showRequest, String address, int height, String coordinates, int duration,
                                     String date, String time, int droneQtd, ShowProposalTemplate template) {
 
         // Ensure the user performing the action has the proper privileges
@@ -66,7 +67,7 @@ public class RegisterProposalController {
 
         try {
             // Register the show proposal
-            showService.registerProposal(showRequest, address, height, duration, date, time, droneQtd, template);
+            showService.registerProposal(showRequest, address, height, coordinates, duration, date, time, droneQtd, template);
             return true;
         } catch (IllegalArgumentException e) {
             return false;

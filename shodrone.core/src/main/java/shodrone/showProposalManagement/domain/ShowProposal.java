@@ -40,6 +40,12 @@ public class ShowProposal implements AggregateRoot<Long> {
     private ShowPlace place;
 
     /**
+     * The coordinates at which the drone show is proposed to occur.
+     */
+    @Embedded
+    private Coordinates coordinates;
+
+    /**
      * The duration of the drone show in minutes.
      */
     @Embedded
@@ -116,11 +122,12 @@ public class ShowProposal implements AggregateRoot<Long> {
      * @param template the proposal template
      * @throws IllegalArgumentException if any parameter is null
      */
-    public ShowProposal(ShowRequest request, ShowPlace place, ShowDuration duration,
+    public ShowProposal(ShowRequest request, ShowPlace place, Coordinates coordinates, ShowDuration duration,
                         ShowDate date, ShowDroneQtd quantity, ShowProposalTemplate template) {
-        Preconditions.noneNull(request, place, duration, date, quantity, template);
+        Preconditions.noneNull(request, place, coordinates, duration, date, quantity, template);
         this.showRequest = request;
         this.place = place;
+        this.coordinates = coordinates;
         this.duration = duration;
         this.date = date;
         this.droneQtd = quantity;
@@ -151,8 +158,15 @@ public class ShowProposal implements AggregateRoot<Long> {
      * @return the address
      */
     public String address() {
-        return this.place.getAddress().toString();
+        return this.showRequest.getPlace().getAddress().toString();
     }
+
+    /**
+     * Retrieves the string representation of the proposal's gps coordinates.
+     *
+     * @return the coordinates
+     */
+    public String coordinates() { return this.coordinates();}
 
     /**
      * Retrieves the height in meters at which the show will take place.
@@ -315,7 +329,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     public void test() {
         if (!status.isOpen()) throw new IllegalStateException("Only open proposals can be tested.");
-        if(!hasModels() && !hasFigures()) throw new IllegalStateException("Only proposals with drone models and figures associated can be tested.");
+        if(!hasModels() || !hasFigures()) throw new IllegalStateException("Only proposals with drone models and figures associated can be tested.");
 
         this.status = ShowProposalStatus.TESTED;
     }

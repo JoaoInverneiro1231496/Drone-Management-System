@@ -47,10 +47,10 @@ public class ShowProposalManagementService {
      * @return the registered {@link ShowProposal} instance
      * @throws IllegalArgumentException if any parameter is null, invalid or violates domain rules
      */
-    public ShowProposal registerProposal(ShowRequest showRequest, String address, int height, int duration,
+    public ShowProposal registerProposal(ShowRequest showRequest, String address, int height, String coordinates, int duration,
                                          String date, String time, int droneQtd, ShowProposalTemplate template) {
 
-        this.proposalBuilder.withShowRequest(showRequest).withPlace(address, height).withDuration(duration)
+        this.proposalBuilder.withShowRequest(showRequest).withPlace(address, height).withCoordinates(coordinates).withDuration(duration)
                             .withDate(date, time).withDroneQtd(droneQtd).withTemplate(template);
         ShowProposal proposal = this.proposalBuilder.build();
         return this.proposalRepository.save(proposal);

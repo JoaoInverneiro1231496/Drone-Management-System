@@ -1,18 +1,22 @@
 package shodrone.showProposalPluginManagement.application;
 
+import eapli.framework.infrastructure.authz.application.AuthorizationService;
+import eapli.framework.infrastructure.authz.application.AuthzRegistry;
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import shodrone.common.domain.PluginFileName;
 import shodrone.common.domain.PluginName;
 import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.pluginManagement.application.PluginService;
 import shodrone.pluginManagement.application.RunPluginValidation;
 import shodrone.showProposalManagement.domain.ShowProposal;
-import shodrone.showProposalPluginManagement.domain.DocumentGenerator;
 import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 import shodrone.showProposalPluginManagement.repositories.ShowProposalPluginRepository;
 import shodrone.templateManagement.repositories.TemplateRepository;
+import shodrone.userManagement.domain.ShodroneRoles;
 
 public class ShowProposalPluginService implements RunPluginValidation {
 
+    private final AuthorizationService authz;
     private final ShowProposalPluginRepository showProposalPluginRepository;
     private final TemplateRepository templateRepository;
 
@@ -24,6 +28,7 @@ public class ShowProposalPluginService implements RunPluginValidation {
      * @param showProposalPluginRepository the repository used for persistence operations
      */
     public ShowProposalPluginService(ShowProposalPluginRepository showProposalPluginRepository) {
+        this.authz = AuthzRegistry.authorizationService();
         this.showProposalPluginRepository = showProposalPluginRepository;
         this.templateRepository = PersistenceContext.repositories().templates();
     }
@@ -51,8 +56,11 @@ public class ShowProposalPluginService implements RunPluginValidation {
     }
 
     public String generateDocument(ShowProposal showProposal){
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_MANAGER);
+
+        SystemUser author = authz.session().get().authenticatedUser();
         DocumentGenerator generator = new DocumentGenerator();
-        return generator.generate(showProposal);
+        return generator.generate(showProposal, author.name().toString());
     }
 
     public boolean runPlugin(String fileToBeTested, ShowProposal proposal) {

@@ -1,15 +1,19 @@
-package shodrone.showProposalPluginManagement.domain;
+package shodrone.showProposalPluginManagement.application;
 
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
+import org.springframework.data.util.Pair;
 import shodrone.showProposalManagement.domain.ShowProposal;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class ProposalFiller {
-    public static Map<String, Object> getPlaceholders(ShowProposal showProposal) {
+    public static Map<String, Object> getPlaceholders(ShowProposal showProposal, String currentCRMManager) {
+
         Map<String, Object> values = new HashMap<>();
         LocalDate now = LocalDate.now();
 
@@ -19,26 +23,18 @@ public class ProposalFiller {
         values.put("[VAT Number]", showProposal.showRequest().getCustomer().identity());
         values.put("[proposal number]", showProposal.identity());
         values.put("[date]", now.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-        //values.put("[link to show's simulation video]", showProposal.video());
-        //values.put("[link to show video]", showProposal.video());
+        values.put("[link to show's simulation video]", showProposal.video());
+        values.put("[link to show video]", showProposal.video());
         values.put("[valor do seguro]", "1500,00€");
         values.put("[insurance amount]", "1500,00€");
-        //values.put("[CRM Manager Name]", user.name());
+        values.put("[CRM Manager Name]", currentCRMManager);
         values.put("[show proposal number]", showProposal.identity());
-        values.put("[GPS coordinates of the location]", "FALTAAAAAAAAAAAAAAAA AQUIIIIIIIIIIIII");
+        values.put("[GPS coordinates of the location]", showProposal.coordinates());
         values.put("[date of the event]", showProposal.date());
         values.put("[time of the event]", showProposal.time());
         values.put("[duration]", showProposal.duration());
 
-        values.put("list.drones", List.of(
-                Map.of("[model]", "DJI Phantom", "[quantity]", "3"),
-                Map.of("[model]", "Parrot Anafi", "[quantity]", "2")));
-
-        values.put("list.figures", List.of(
-                Map.of("[position in show]", "1", "[figure name]", "Coração"),
-                Map.of("[position in show]", "2", "[figure name]", "Estrela")));
-
-        /*List<Map<String, String>> droneModels = new ArrayList<>();
+        List<Map<String, String>> droneModels = new ArrayList<>();
 
         for (Pair<String, Integer> droneModel : showProposal.models()){
             droneModels.add(Map.of("[model]", droneModel.getFirst(), "[quantity]", droneModel.getSecond().toString()));
@@ -47,11 +43,11 @@ public class ProposalFiller {
         List<Map<String, String>> figures = new ArrayList<>();
 
         for (Pair<Integer, String> figure : showProposal.figures()){
-            figures.add(Map.of("[position in show]", figure.getFirst().toString(), "[figure name]", figure.getSecond()));
+            figures.add(Map.of("[position in show]", figure.getFirst().toString(), "[figure name]", figure.getSecond() + 1));
         }
 
         values.put("list.drones", droneModels);
-        values.put("list.figures", figures);*/
+        values.put("list.figures", figures);
 
 
         values.put("[page break]", "\f");

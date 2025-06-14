@@ -15,6 +15,7 @@ import shodrone.templateManagement.domain.ShowProposalTemplate;
  */
 public class ShowProposalBuilder implements DomainFactory<ShowProposal> {
     private ShowPlace place;
+    private Coordinates coordinates;
     private ShowDuration duration;
     private ShowDate date;
     private ShowDroneQtd droneQtd;
@@ -53,6 +54,29 @@ public class ShowProposalBuilder implements DomainFactory<ShowProposal> {
     public ShowProposalBuilder withPlace(ShowPlace place) {
         Preconditions.nonNull(place);
         this.place = place;
+        return this;
+    }
+
+    /**
+     * Sets the gps coordinates of the show
+     *
+     * @param coordinates the string gps coordinates
+     * @return the current builder instance
+     */
+    public ShowProposalBuilder withCoordinates(String coordinates) {
+        this.coordinates = Coordinates.valueOf(coordinates);
+        return this;
+    }
+
+    /**
+     * Sets the gps coordinates of the show using an {@link Coordinates} object
+     *
+     * @param coordinates the gps coordinates
+     * @return the current builder instance
+     */
+    public ShowProposalBuilder withCoordinates(Coordinates coordinates) {
+        Preconditions.nonNull(coordinates);
+        this.coordinates = coordinates;
         return this;
     }
 
@@ -158,6 +182,6 @@ public class ShowProposalBuilder implements DomainFactory<ShowProposal> {
      */
     @Override
     public ShowProposal build() {
-        return new ShowProposal(this.showRequest, this.place, this.duration, this.date, this.droneQtd, this.template);
+        return new ShowProposal(this.showRequest, this.place, this.coordinates, this.duration, this.date, this.droneQtd, this.template);
     }
 }
