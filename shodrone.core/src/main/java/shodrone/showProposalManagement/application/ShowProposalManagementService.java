@@ -102,7 +102,7 @@ public class ShowProposalManagementService {
     }
 
     public boolean validateFigureCompatibility(ShowProposal proposal, List<String> droneTypes) {
-        return droneTypes.size() > proposal.models().size();
+        return droneTypes.size() >= proposal.models().size();
     }
 
     public List<DroneTypeModel> getDroneTypeModels(ShowProposal proposal, Map<String, String> modelTypeMap) {

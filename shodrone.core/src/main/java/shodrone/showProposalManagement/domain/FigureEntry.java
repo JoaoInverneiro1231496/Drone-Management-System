@@ -52,7 +52,8 @@ public class FigureEntry implements AggregateRoot<Long> {
     @Embedded
     private FigurePosition figurePosition;
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "figure_entry_id", nullable = false)
     private List<DroneTypeModel> models;
 
     /**
