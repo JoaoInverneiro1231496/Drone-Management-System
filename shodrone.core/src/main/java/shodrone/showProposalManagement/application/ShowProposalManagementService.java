@@ -184,6 +184,11 @@ public class ShowProposalManagementService {
         return this.proposalRepository.save(proposal);
     }
 
+    public ShowProposal declineProposal(ShowProposal proposal) {
+        proposal.decline();
+        return this.proposalRepository.save(proposal);
+    }
+
     public String generateShowProposalDocument(ShowProposal proposal) {
 
         if(proposal.isCompleted()){
@@ -200,6 +205,7 @@ public class ShowProposalManagementService {
 
     public void send(ShowProposal proposal) {
         proposal.send();
+        this.proposalRepository.save(proposal);
     }
 
     public Iterable<ShowProposal> getTestedAndWithDocumentShowProposals() {

@@ -31,7 +31,7 @@ public class Coordinates implements ValueObject {
         Preconditions.nonNull(gps, "Coordinates cannot be null");
         Preconditions.matches(GPS_COORDINATES_PATTERN, gps, "Coordinates should be: 11°1'11.1\"N 1°11'11.1\"W");
 
-        this.coordinates = coordinates;
+        this.coordinates = gps;
     }
 
     /**

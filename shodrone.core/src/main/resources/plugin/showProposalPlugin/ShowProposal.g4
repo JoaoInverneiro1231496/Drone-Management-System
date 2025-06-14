@@ -121,7 +121,7 @@ enLists:
         figureList;
 
 droneLine:
-    (NAME | MODELNAME | '[model]') ' – ' DRONEUNITS NEWLINE;
+    (NAME | MODELFIGURESNAME | '[model]') ' – ' DRONEUNITS NEWLINE;
 
 droneList:
     droneLine+
@@ -129,7 +129,7 @@ droneList:
 ;
 
 figureLine:
-    (DIGITS | '[position in show]') ' – ' (NAME | '[figure name]') NEWLINE?;
+    (DIGITS | '[position in show]') ' – ' (NAME | MODELFIGURESNAME | '[figure name]') NEWLINE?;
 
 figureList:
     figureLine+
@@ -175,7 +175,7 @@ PHLINK: '[link to show video]' | '[link to show' '\'' 's simulation video]';
 //Company NIF, mandatory to start with at least two letters
 COMPANYCODE: [A-Z][A-Z] ([0-9]|[A-Z])*;
 
-MODELNAME: ([A-Za-z0-9_-]+ (WS? [A-Za-z0-9_-])*);
+MODELFIGURESNAME: ([A-Za-z0-9_-]+ (WS? [A-Za-z0-9_-])*);
 
 //Address info, mandatory to have the city mentioned
 STREET: (LETTER | DIGIT)+ ( (WS | LETTER | DIGIT | [,º-]) )* CITY;

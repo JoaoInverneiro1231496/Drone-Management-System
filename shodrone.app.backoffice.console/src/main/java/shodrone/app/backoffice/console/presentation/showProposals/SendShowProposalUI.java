@@ -19,8 +19,10 @@ public class SendShowProposalUI extends AbstractUI {
 
         try{
             controller.send(showProposal);
+
+            System.out.println("The Show Proposal Document was sent successfully.");
         } catch (Exception e) {
-            System.out.println("An error occurred while generating the Show Proposal Document");
+            System.out.println("An error occurred while sending the Show Proposal Document");
         }
 
         return false;
@@ -28,7 +30,7 @@ public class SendShowProposalUI extends AbstractUI {
 
     @Override
     public String headline() {
-        return "Generate Show Proposal Document";
+        return "Send Show Proposal Document";
     }
 
     private ShowProposal getShowProposal() {

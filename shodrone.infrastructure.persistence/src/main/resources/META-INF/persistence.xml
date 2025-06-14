@@ -29,7 +29,6 @@
 		<class>shodrone.showProposalManagement.domain.DroneModelEntry</class>
 		<class>shodrone.showProposalManagement.domain.DroneTypeModel</class>
 		<class>shodrone.showProposalManagement.domain.FigureEntry</class>
-		<class>shodrone.showProposalManagement.domain.DroneTypeModel</class>
 		<class>shodrone.dslManagement.domain.DSLPlugin</class>
 		<class>shodrone.dslManagement.domain.DSLVersion</class>
 

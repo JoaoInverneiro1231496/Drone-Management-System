@@ -1,5 +1,7 @@
 package application;
 
+import eapli.framework.infrastructure.authz.application.AuthorizationService;
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.customerManagement.application.CustomerManagementService;
@@ -9,7 +11,10 @@ import shodrone.droneModelManagement.repositories.DroneModelRepository;
 import shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.framework.infrastructure.authz.application.Authenticator;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.domain.model.Role;
+import shodrone.showProposalManagement.application.ShowProposalManagementService;
+import shodrone.showProposalManagement.domain.ShowProposal;
+import shodrone.showProposalManagement.repositories.ShowProposalRepository;
+import shodrone.userManagement.domain.ShodroneRoles;
 
 import java.io.*;
 import java.net.Socket;
@@ -53,7 +58,8 @@ public class ClientHandler implements Runnable {
 
             // Handle login
             if (path.equals("/login") && "POST".equalsIgnoreCase(method)) {
-                handleLogin(in, headers, outputStream);
+                HandleLoginController handleLoginController = new HandleLoginController();
+                handleLoginController.handleLogin(in, headers, outputStream, validTokens);
                 return;
             }
 
@@ -65,14 +71,22 @@ public class ClientHandler implements Runnable {
                 }
             }
 
-            // Handle endpoints
-            if (path.equals("/customers")) {
-                customers(outputStream);
+            // Handle proposal accept/reject endpoints
+            if (path.matches("/showProposals/\\d+/(accept|reject)") && "POST".equalsIgnoreCase(method)) {
+                HandleAcceptDeclineProposal handleAcceptDeclineProposal = new HandleAcceptDeclineProposal();
+                handleAcceptDeclineProposal.handleProposalAction(path, outputStream);
                 return;
             }
 
-            if (path.equals("/droneModels")) {
-                droneModels(outputStream);
+            if (path.equals("/showProposals")) {
+                HandleShowShowProposalsController handleShowShowProposalsController = new HandleShowShowProposalsController();
+                handleShowShowProposalsController.showProposals(outputStream);
+                return;
+            }
+
+            if (path.matches("/showProposals/\\d+/download") && "GET".equalsIgnoreCase(method)) {
+                HandleDocumentDownloadController handleDocumentDownloadController = new HandleDocumentDownloadController();
+                handleDocumentDownloadController.handleDocumentDownload(path, outputStream);
                 return;
             }
 
@@ -88,30 +102,13 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    private void handleLogin(BufferedReader in, Map<String, String> headers, OutputStream outputStream) throws IOException {
-        int contentLength = Integer.parseInt(headers.getOrDefault("content-length", "0"));
-        char[] body = new char[contentLength];
-        in.read(body);
-        String requestBody = new String(body);
-
-        String email = extractJsonValue(requestBody, "email");
-        String password = extractJsonValue(requestBody, "password");
-
-        Authenticator authenticator = AuthzRegistry.authenticationService();
-        boolean success = authenticator.authenticate(email, password, new Role[0]).isPresent();
-
-        if (success) {
-            String token = UUID.randomUUID().toString();
-            validTokens.add(token);
-            sendResponse(outputStream, "200 OK", "text/plain", token);
-        } else {
-            sendResponse(outputStream, "401 Unauthorized", "text/plain", "Invalid credentials");
-        }
-    }
 
     private boolean isProtectedPath(String path) {
-        // Remove a proteção da página HTML - a autenticação será feita via JavaScript
-        return path.equals("/customers") || path.equals("/droneModels");
+        // Protect API endpoints and proposal actions
+        return
+                path.equals("/showProposals") ||
+                path.matches("/showProposals/\\d+/(accept|reject)") ||
+                path.matches("/showProposals/\\d+/download");
     }
 
     private boolean isAuthenticated(Map<String, String> headers) {
@@ -175,75 +172,5 @@ public class ClientHandler implements Runnable {
             case "gif":  return "image/gif";
             default:     return "application/octet-stream";
         }
-    }
-
-    private void customers(OutputStream outputStream) {
-        try {
-            CustomerRepository repo = PersistenceContext.repositories().customers();
-            CustomerManagementService svc = new CustomerManagementService(null, repo);
-
-            Iterable<Customer> it = svc.allCustomers();
-            List<Customer> all = new ArrayList<>();
-            it.forEach(all::add);
-
-            String json = all.stream()
-                    .map(c -> String.format(
-                            "{\"vat\":\"%s\",\"name\":\"%s\",\"membership\":\"%s\",\"status\":\"%s\"}",
-                            c.identity(), c.name(), c.membership(), c.status()))
-                    .collect(Collectors.joining(",", "[", "]"));
-
-            String header =
-                    "HTTP/1.1 200 OK\r\n" +
-                            "Content-Type: application/json\r\n" +
-                            "Content-Length: " + json.getBytes().length + "\r\n" +
-                            "Access-Control-Allow-Origin: *\r\n\r\n";
-
-            outputStream.write(header.getBytes());
-            outputStream.write(json.getBytes());
-        } catch (IOException e) {
-            System.err.println("Erro ao enviar customers: " + e.getMessage());
-        }
-    }
-
-    private void droneModels(OutputStream outputStream) {
-        try {
-            DroneModelRepository repo = PersistenceContext.repositories().droneModels();
-            DroneModelManagementService svc = new DroneModelManagementService(null, repo);
-
-            Iterable<DroneModel> it = svc.allDroneModels();
-            List<DroneModel> all = new ArrayList<>();
-            it.forEach(all::add);
-
-            String json = all.stream()
-                    .map(d -> String.format(
-                            "{\"id\":%d,\"name\":\"%s\"}",
-                            d.identity(), d.getName()))
-                    .collect(Collectors.joining(",", "[", "]"));
-
-            String header =
-                    "HTTP/1.1 200 OK\r\n" +
-                            "Content-Type: application/json\r\n" +
-                            "Content-Length: " + json.getBytes().length + "\r\n" +
-                            "Access-Control-Allow-Origin: *\r\n\r\n";
-
-            outputStream.write(header.getBytes());
-            outputStream.write(json.getBytes());
-        } catch (IOException e) {
-            System.err.println("Erro ao enviar droneModels: " + e.getMessage());
-        }
-    }
-
-    private String extractJsonValue(String json, String key) {
-        String search = "\"" + key + "\"";
-        int idx = json.indexOf(search);
-        if (idx == -1) return null;
-        int start = json.indexOf(":", idx) + 1;
-        if (start == 0) return null;
-
-        // Ignora espaços e aspas
-        while (start < json.length() && (json.charAt(start) == ' ' || json.charAt(start) == '\"')) start++;
-        int end = start;
-        while (end < json.length() && json.charAt(end) != '\"' && json.charAt(end) != ',' && json.charAt(end) != '}') end++;
-        return json.substring(start, end);
     }
 }
