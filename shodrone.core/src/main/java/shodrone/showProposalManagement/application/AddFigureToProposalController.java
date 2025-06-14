@@ -2,6 +2,7 @@ package shodrone.showProposalManagement.application;
 
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
+import shodrone.dslPluginManagement.application.DslPluginService;
 import shodrone.figureManagement.application.FigureManagerService;
 import shodrone.figureManagement.domain.Figure;
 import shodrone.figureManagement.repositories.FigureRepository;
@@ -26,6 +27,7 @@ public class AddFigureToProposalController {
     private final AuthorizationService authz;
     private final ShowProposalManagementService showProposalSvc;
     private final FigureManagerService figureSvc;
+    private final DslPluginService dslPluginSvc;
 
     /**
      * Constructs a new {@code AddFigureToProposalController}, initializing the show proposal and figure management services
@@ -38,6 +40,7 @@ public class AddFigureToProposalController {
         this.authz = AuthzRegistry.authorizationService();
         this.showProposalSvc = new ShowProposalManagementService(null, showRepository);
         this.figureSvc = new FigureManagerService(null, figureRepository, null);
+        this.dslPluginSvc = new DslPluginService();
     }
 
     /**
@@ -56,7 +59,7 @@ public class AddFigureToProposalController {
 
     public List<String> getFigureDroneTypes(Figure figure) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
-        return List.of("droneTypeA");
+        return dslPluginSvc.extractDroneTypes(figure.dsl().toString(), figure.dslVersion().pluginFile());
     }
 
     public boolean validateFigureCompatibility(ShowProposal proposal, Figure figure) {

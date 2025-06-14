@@ -281,7 +281,7 @@ public class ShowProposal implements AggregateRoot<Long> {
 
         List<String> list = new ArrayList<>();
         for(DroneModelEntry entry : this.modelEntries) {
-            list.add(entry.toString());
+            list.add(entry.droneModel());
         }
         return list;
     }

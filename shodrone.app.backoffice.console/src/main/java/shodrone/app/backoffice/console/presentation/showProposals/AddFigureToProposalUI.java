@@ -41,10 +41,7 @@ public class AddFigureToProposalUI extends AbstractUI {
         Figure figure = displayExclusiveFigures(showProposal);
         if (figure == null) {
             return false;
-        }        System.out.println("Show Proposal: ");
-        new ShowProposalPrinter().visit(showProposal);
-        System.out.println("\nFigure: ");
-        new FigurePrinter().visit(figure);
+        }
 
         List<String> droneTypes = controller.getFigureDroneTypes(figure);
 
@@ -65,8 +62,8 @@ public class AddFigureToProposalUI extends AbstractUI {
 
         } while (!verifyMapping(showProposal.modelsWithoutQuantities(), modelTypeMap));
 
-        System.out.println("----- SUMMARY -----");
-        System.out.println("Show Proposal: ");
+        System.out.println("\n\n-------- SUMMARY --------");
+        System.out.println("\nShow Proposal: ");
         new ShowProposalPrinter().visit(showProposal);
         System.out.println("\nFigure: ");
         new FigurePrinter().visit(figure);
@@ -174,14 +171,14 @@ public class AddFigureToProposalUI extends AbstractUI {
     private Map<String, String> mapModelsToTypes(ShowProposal showProposal, List<String> droneTypes) {
         Map<String, String> mapping = new HashMap<>();
 
-        System.out.println("\n----- DRONE MODEL TO TYPE MAPPING -----");
-        System.out.println("All drone models must be mapped to at least one drone type.");
+        System.out.println("\n-------- DRONE MODEL TO TYPE MAPPING --------");
+        System.out.println("\nAll drone models must be mapped to at least one drone type!");
 
-        SelectWidget<String> modelWidget = new SelectWidget<>("Select a drone model", showProposal.modelsWithoutQuantities());
+        SelectWidget<String> modelWidget = new SelectWidget<>("",showProposal.modelsWithoutQuantities());
 
         for (String type : droneTypes) {
 
-            System.out.println("For drone type '" + type + "':");
+            System.out.printf("Select a drone model for '" + type + "':");
 
             String selectedModel;
 
@@ -189,8 +186,8 @@ public class AddFigureToProposalUI extends AbstractUI {
                 modelWidget.show();
                 selectedModel = modelWidget.selectedElement();
 
-                if(modelWidget.selectedOption() != 0) System.out.println("Please select a drone model.");
-            }while(modelWidget.selectedOption() != 0);
+                if(selectedModel == null && modelWidget.selectedOption() != 0) System.out.println("Please select a drone model.");
+            }while(selectedModel == null && modelWidget.selectedOption() != 0);
 
             if(selectedModel == null) {
                 return null;
