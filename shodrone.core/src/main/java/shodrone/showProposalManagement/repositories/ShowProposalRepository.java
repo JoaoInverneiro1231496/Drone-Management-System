@@ -12,4 +12,6 @@ public interface ShowProposalRepository extends DomainRepository<Long, ShowPropo
     Iterable<ShowProposal> findTestedShowProposals();
 
     Iterable<ShowProposal> findTestedAndWithDocumentShowProposals();
+
+    Iterable<ShowProposal> findScheduledShows(String string);
 }

@@ -1,11 +1,13 @@
 package shodrone.infrastructure.persistence.inmemory;
 
 import eapli.framework.infrastructure.repositories.impl.inmemory.InMemoryDomainRepository;
-import jakarta.persistence.TypedQuery;
 import shodrone.showProposalManagement.domain.ShowProposal;
-import shodrone.showProposalManagement.domain.ShowProposalStatus;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -66,5 +68,33 @@ public class InMemoryShowProposalRepository extends InMemoryDomainRepository<Sho
         }
 
         return testedWithDocument;
+    }
+
+    @Override
+    public Iterable<ShowProposal> findScheduledShows(String string) {
+        List<ShowProposal> scheduledShows = new ArrayList<>();
+        LocalDate today = LocalDate.now();
+        LocalTime nowTime = LocalTime.now();
+
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
+
+        for (ShowProposal proposal : findAll()) {
+            if (proposal.status().equalsIgnoreCase("SCHEDULED")) {
+                try {
+                    LocalDate proposalDate = LocalDate.parse(proposal.date(), dateFormatter);
+                    LocalTime proposalTime = LocalTime.parse(proposal.time(), timeFormatter);
+
+                    if (proposalDate.isAfter(today) ||
+                            (proposalDate.isEqual(today) && !proposalTime.isBefore(nowTime))) {
+                        scheduledShows.add(proposal);
+                    }
+
+                } catch (DateTimeParseException e) {
+                }
+            }
+        }
+
+        return scheduledShows;
     }
 }

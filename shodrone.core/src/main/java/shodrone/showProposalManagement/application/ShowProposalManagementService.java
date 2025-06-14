@@ -143,6 +143,16 @@ public class ShowProposalManagementService {
     }
 
     /**
+     * Retrieves only scheduled shows (to be done) made by the given customer.
+     *
+     * @param customer the customer whose shows are queried
+     * @return an iterable of {@link ShowProposal} instances of shows
+     */
+    public Iterable<ShowProposal> scheduledShows(Customer customer) {
+        return proposalRepository.findScheduledShows(customer.identity().toString());
+    }
+
+    /**
      * Retrieves all proposals with status open made by the given customer.
      *
      * @param customer the customer whose shows are queried

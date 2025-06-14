@@ -9,6 +9,9 @@ import shodrone.showProposalManagement.domain.ShowProposal;
 import shodrone.showProposalManagement.domain.ShowProposalStatus;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+
 public class JpaShowProposalRepository extends JpaAutoTxRepository<ShowProposal, Long, Long>
     implements ShowProposalRepository {
 
@@ -65,6 +68,26 @@ public class JpaShowProposalRepository extends JpaAutoTxRepository<ShowProposal,
                 ShowProposal.class
         );
         query.setParameter("status", ShowProposalStatus.TESTED);
+        return query.getResultList();
+    }
+
+    @Override
+    public Iterable<ShowProposal> findScheduledShows(String ignored) {
+        final TypedQuery<ShowProposal> query = createQuery(
+                "SELECT p FROM ShowProposal p " +
+                        "WHERE p.status = :status AND " +
+                        "(p.date.date > :today OR " +
+                        "(p.date.date = :today AND p.date.time >= :nowTime))",
+                ShowProposal.class
+        );
+
+        LocalDate today = LocalDate.now();
+        LocalTime nowTime = LocalTime.now();
+
+        query.setParameter("status", ShowProposalStatus.SCHEDULED);
+        query.setParameter("today", today);
+        query.setParameter("nowTime", nowTime);
+
         return query.getResultList();
     }
 }

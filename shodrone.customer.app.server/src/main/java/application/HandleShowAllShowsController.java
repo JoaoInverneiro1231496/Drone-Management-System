@@ -7,6 +7,7 @@ import shodrone.customerManagement.application.CustomerManagementService;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.customerManagement.repositories.CustomerRepository;
 import shodrone.infrastructure.persistence.PersistenceContext;
+import shodrone.showProposalManagement.application.ShowInfoController;
 import shodrone.showProposalManagement.application.ShowProposalManagementService;
 import shodrone.showProposalManagement.domain.ShowProposal;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
@@ -23,18 +24,10 @@ public class HandleShowAllShowsController implements HTTPServerHandler {
 
     protected void showProposals(OutputStream outputStream) {
         try {
-            AuthorizationService authz = AuthzRegistry.authorizationService();
-            ShowProposalRepository repo = PersistenceContext.repositories().showProposals();
-            ShowProposalManagementService svc = new ShowProposalManagementService(null, repo);
-            CustomerRepository crepo = PersistenceContext.repositories().customers();
-            CustomerManagementService csvc = new CustomerManagementService(null, crepo);
 
-            authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
+            ShowInfoController showInfoController = new ShowInfoController();
 
-            SystemUser author = authz.session().get().authenticatedUser();
-            Customer customer = csvc.customerByUser(author);
-            Iterable<ShowProposal> showProposals = svc.proposalsByCustomerAndStatus(customer, "SCHEDULED");
-
+            Iterable<ShowProposal> showProposals = showInfoController.getProposals();
             List<ShowProposal> all = new ArrayList<>();
             showProposals.forEach(all::add);
 
