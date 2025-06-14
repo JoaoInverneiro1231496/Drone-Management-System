@@ -38,17 +38,6 @@ public class HandleShowShowProposalsController implements HTTPServerHandler {
             List<ShowProposal> all = new ArrayList<>();
             showProposals.forEach(all::add);
 
-            // Debug de cada proposta para identificar problemas
-            for (ShowProposal proposal : all) {
-                System.out.println("[DEBUG] Proposal ID: " + proposal.identity());
-                System.out.println("[DEBUG] Date: " + proposal.date());
-                System.out.println("[DEBUG] Time: " + proposal.time());
-                System.out.println("[DEBUG] Address: " + proposal.address());
-                System.out.println("[DEBUG] Height: " + proposal.height());
-                System.out.println("[DEBUG] Coordinates: " + proposal.coordinates());
-                System.out.println("---");
-            }
-
             String json = all.stream()
                     .map(d -> {
                         // Converter para string com verificação de null

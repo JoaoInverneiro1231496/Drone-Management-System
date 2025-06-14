@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="login-container">
+    <h1>Login</h1>
+    <form id="login-form">
+        <label>
+            Email:
+            <input type="text" name="email" placeholder="Email" required>
+        </label>
+        <label>
+            Password:
+            <input type="password" name="password" placeholder="Password" required>
+        </label>
+        <button type="submit">Login</button>
+    </form>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    // Check if user is already logged in
+    document.addEventListener('DOMContentLoaded', function() {
+        const token = sessionStorage.getItem('authToken');
+        if (token) {
+            // User already has a token, redirect to customer page
+            window.location.href = "/customerPage.html";
+        }
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async function(e) {
+        e.preventDefault();
+
+        const submitButton = e.target.querySelector('button[type="submit"]');
+        const originalText = submitButton.textContent;
+        submitButton.textContent = "Logging in...";
+        submitButton.disabled = true;
+
+        try {
+            const formData = new FormData(e.target);
+            const data = {
+                email: formData.get("email"),
+                password: formData.get("password")
+            };
+
+            const response = await fetch("/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            const resultText = await response.text();
+            const resultDiv = document.getElementById("result");
+
+            if (response.ok) {
+                resultDiv.style.color = "#90e0ef";
+                resultDiv.innerText = "Login successful! Redirecting...";
+                // Store the token in sessionStorage
+                sessionStorage.setItem('authToken', resultText);
+                setTimeout(() => {
+                    window.location.href = "/customerPage.html";
+                }, 1000);
+            } else {
+                resultDiv.style.color = "#ff6b6b";
+                resultDiv.innerText = resultText;
+            }
+        } catch (error) {
+            const resultDiv = document.getElementById("result");
+            resultDiv.style.color = "#ff6b6b";
+            resultDiv.innerText = "Connection error. Please try again.";
+        } finally {
+            submitButton.textContent = originalText;
+            submitButton.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

@@ -304,4 +304,9 @@ shodrone.simulator/*/tests/test_dir/
 
 !libs/*
 
+!shodrone.customer.app/*
+!shodrone.customer.app/**/*.html
+!shodrone.customer.app/**/*.css
+!shodrone.customer.app/**/*.js
+
 # End of https://www.toptal.com/developers/gitignore/api/maven,intellij+all,eclipse,git,netbeans,java,visualstudiocode,c

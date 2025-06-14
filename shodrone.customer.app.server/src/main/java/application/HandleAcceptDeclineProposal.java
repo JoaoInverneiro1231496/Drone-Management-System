@@ -10,7 +10,6 @@ import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.showProposalManagement.application.ShowProposalManagementService;
 import shodrone.showProposalManagement.domain.ShowProposal;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
-import shodrone.userManagement.domain.ShodroneRoles;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -20,7 +19,6 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
 
     protected void handleProposalAction(String path, OutputStream outputStream) {
         try {
-            System.out.println("[handleProposalAction] Processing path: " + path);
 
             String[] pathParts = path.split("/");
             if (pathParts.length != 4) {
@@ -45,7 +43,6 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
                 return;
             }
 
-            System.out.println("[handleProposalAction] Proposal ID: " + proposalId + ", Action: " + action);
 
             // Get services and repositories
             AuthorizationService authz = AuthzRegistry.authorizationService();
@@ -54,20 +51,8 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
             CustomerRepository crepo = PersistenceContext.repositories().customers();
             CustomerManagementService csvc = new CustomerManagementService(null, crepo);
 
-            System.out.println("[handleProposalAction] Services initialized");
-
-            // Ensure user is authenticated and has proper role
-            try {
-                authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CUSTOMER);
-                System.out.println("[handleProposalAction] User authentication verified");
-            } catch (Exception e) {
-                System.out.println("[handleProposalAction] ERROR: Authentication failed: " + e.getMessage());
-                sendResponse(outputStream, "403 Forbidden", "application/json", "{\"error\":\"Authentication failed: " + escapeJsonString(e.getMessage()) + "\"}");
-                return;
-            }
 
             SystemUser author = authz.session().get().authenticatedUser();
-            System.out.println("[handleProposalAction] Authenticated user: " + author.username());
 
             Customer customer = csvc.customerByUser(author);
             if (customer == null) {
@@ -75,8 +60,6 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
                 sendResponse(outputStream, "403 Forbidden", "application/json", "{\"error\":\"No customer associated with user\"}");
                 return;
             }
-
-            System.out.println("[handleProposalAction] Customer found: " + customer.identity());
 
             // Find the proposal
             Optional<ShowProposal> proposalOpt = repo.ofIdentity(proposalId);
@@ -87,11 +70,9 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
             }
 
             ShowProposal proposal = proposalOpt.get();
-            System.out.println("[handleProposalAction] Proposal found: " + proposal.identity());
-            System.out.println("[handleProposalAction] Current proposal status: " + proposal.status());
-
-            // Check if proposal is TESTED
             String currentStatus = proposal.status();
+
+            // Check if proposal is SENT
             if (!"Sent".equals(currentStatus)) {
                 System.out.println("[handleProposalAction] ERROR: Proposal is not in OPEN/TESTED status. Current: " + currentStatus);
                 sendResponse(outputStream, "400 Bad Request", "application/json",
@@ -99,32 +80,22 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
                 return;
             }
 
-            System.out.println("[handleProposalAction] Proposal status check passed");
-
 
             // Perform the action
             try {
-                System.out.println("[handleProposalAction] Attempting to " + action + " proposal...");
 
                 if ("accept".equals(action)) {
                     svc.acceptProposal(proposal);
-                    System.out.println("[handleProposalAction] Proposal.accept() called successfully");
                 } else {
                     svc.declineProposal(proposal);
-                    System.out.println("[handleProposalAction] Proposal.decline() called successfully");
                 }
 
-                System.out.println("[handleProposalAction] New proposal status: " + proposal.status());
-
-                // Save the updated proposal
-                System.out.println("[handleProposalAction] Saving proposal to repository...");
                 repo.save(proposal);
-                System.out.println("[handleProposalAction] Proposal saved successfully");
 
                 // Send success response
                 String response = String.format("{\"message\":\"Proposal %d has been %s successfully\",\"status\":\"%s\"}",
                         proposalId, action + "ed", proposal.status());
-                System.out.println("[handleProposalAction] Sending success response: " + response);
+
                 sendResponse(outputStream, "200 OK", "application/json", response);
 
             } catch (Exception e) {

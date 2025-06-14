@@ -139,7 +139,7 @@ public class ShowProposalManagementService {
      * @return an iterable of {@link ShowProposal} instances of shows
      */
     public Iterable<ShowProposal> shows(Customer customer) {
-        return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), "ACCEPTED");
+        return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), "SCHEDULED");
     }
 
     /**

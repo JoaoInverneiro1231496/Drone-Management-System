@@ -14,10 +14,7 @@ public class HandleDocumentDownloadController implements HTTPServerHandler {
 
     protected void handleDocumentDownload(String path, OutputStream outputStream) {
         try {
-            System.out.println("[handleDocumentDownload] Processing path: " + path);
 
-            // Extract proposal ID from path
-            // Path format: /showProposals/{id}/download
             String[] pathParts = path.split("/");
             if (pathParts.length != 4) {
                 sendResponse(outputStream, "400 Bad Request", "application/json", "{\"error\":\"Invalid path format\"}");
@@ -56,7 +53,6 @@ public class HandleDocumentDownloadController implements HTTPServerHandler {
             }
 
             // Construct the full file path
-            // Adjust this path according to your project structure
             String basePath = "shodrone.core/src/main/resources/txtFiles/showProposalFiles/";
             File documentFile = new File(basePath + documentFilename);
 

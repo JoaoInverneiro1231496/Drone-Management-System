@@ -1,27 +1,10 @@
 package application;
 
-import eapli.framework.infrastructure.authz.application.AuthorizationService;
-import eapli.framework.infrastructure.authz.domain.model.SystemUser;
-import shodrone.customerManagement.domain.Customer;
-import shodrone.customerManagement.repositories.CustomerRepository;
-import shodrone.customerManagement.application.CustomerManagementService;
-import shodrone.droneModelManagement.application.DroneModelManagementService;
-import shodrone.droneModelManagement.domain.DroneModel;
-import shodrone.droneModelManagement.repositories.DroneModelRepository;
-import shodrone.infrastructure.persistence.PersistenceContext;
-import eapli.framework.infrastructure.authz.application.Authenticator;
-import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import shodrone.showProposalManagement.application.ShowProposalManagementService;
-import shodrone.showProposalManagement.domain.ShowProposal;
-import shodrone.showProposalManagement.repositories.ShowProposalRepository;
-import shodrone.userManagement.domain.ShodroneRoles;
-
 import java.io.*;
 import java.net.Socket;
 import java.nio.file.Files;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 public class ClientHandler implements Runnable {
     private final Socket socket;
@@ -71,6 +54,24 @@ public class ClientHandler implements Runnable {
                 }
             }
 
+            if (path.equals("/showProposals")) {
+                HandleShowShowProposalsController handleShowShowProposalsController = new HandleShowShowProposalsController();
+                handleShowShowProposalsController.showProposals(outputStream);
+                return;
+            }
+
+            if (path.equals("/scheduledShows")) {
+                HandleShowScheduledShowsController handleShowScheduledShowsController = new HandleShowScheduledShowsController();
+                handleShowScheduledShowsController.showProposals(outputStream);
+                return;
+            }
+
+            if (path.equals("/allShows")) {
+                HandleShowAllShowsController handleShowAllShowsController = new HandleShowAllShowsController();
+                handleShowAllShowsController.showProposals(outputStream);
+                return;
+            }
+
             // Handle proposal accept/reject endpoints
             if (path.matches("/showProposals/\\d+/(accept|reject)") && "POST".equalsIgnoreCase(method)) {
                 HandleAcceptDeclineProposal handleAcceptDeclineProposal = new HandleAcceptDeclineProposal();
@@ -78,12 +79,7 @@ public class ClientHandler implements Runnable {
                 return;
             }
 
-            if (path.equals("/showProposals")) {
-                HandleShowShowProposalsController handleShowShowProposalsController = new HandleShowShowProposalsController();
-                handleShowShowProposalsController.showProposals(outputStream);
-                return;
-            }
-
+            // Handle proposal document download endpoints
             if (path.matches("/showProposals/\\d+/download") && "GET".equalsIgnoreCase(method)) {
                 HandleDocumentDownloadController handleDocumentDownloadController = new HandleDocumentDownloadController();
                 handleDocumentDownloadController.handleDocumentDownload(path, outputStream);
@@ -104,9 +100,11 @@ public class ClientHandler implements Runnable {
 
 
     private boolean isProtectedPath(String path) {
-        // Protect API endpoints and proposal actions
+        // Protect endpoints and proposal actions
         return
                 path.equals("/showProposals") ||
+                path.equals("/scheduledShows") ||
+                path.equals("/allShows") ||
                 path.matches("/showProposals/\\d+/(accept|reject)") ||
                 path.matches("/showProposals/\\d+/download");
     }

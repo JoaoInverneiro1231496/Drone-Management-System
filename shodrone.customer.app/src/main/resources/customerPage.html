@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Page</title>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        // Verify authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = sessionStorage.getItem('authToken');
+            if (!token) {
+                console.log('No auth token found, redirecting to login');
+                window.location.href = "/index.html";
+                return;
+            }
+
+            // Optional: Verify token is still valid by making a test request
+            verifyTokenValidity(token);
+        });
+
+        function verifyTokenValidity(token) {
+            // Make a test request to verify the token is still valid
+            fetch("/customers", {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => {
+                    if (response.status === 401) {
+                        console.log('Token is invalid, redirecting to login');
+                        sessionStorage.removeItem('authToken');
+                        window.location.href = "/index.html";
+                    }
+                    // Se chegou aqui, o token é válido
+                    console.log('Token is valid');
+                })
+                .catch(error => {
+                    console.error('Error verifying token:', error);
+                });
+        }
+
+        function logout() {
+            sessionStorage.removeItem('authToken');
+            window.location.href = "/index.html";
+        }
+
+        function showSection(sectionId) {
+            // Hide all content sections
+            const sections = ['showProposals', 'scheduledShows', 'allShows'];
+            sections.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.style.display = 'none';
+                    element.innerHTML = '';
+                }
+            });
+
+            // Show the selected section
+            const selectedSection = document.getElementById(sectionId);
+            if (selectedSection) {
+                selectedSection.style.display = 'block';
+            }
+
+            // Update button states
+            const buttons = document.querySelectorAll('.nav-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+    </script>
+</head>
+
+<body>
+<div class="page-container">
+    <div class="content-box">
+        <div class="nav-buttons">
+            <button class="nav-button" onclick="showSection('showProposals'); loadCustomerProposals();">Show Proposals</button>
+            <button class="nav-button" onclick="showSection('scheduledShows'); loadScheduledShows();">Scheduled Shows</button>
+            <button class="nav-button" onclick="showSection('allShows'); loadAllScheduledShows();">All Shows</button>
+            <button class="nav-button logout-button" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="content-area">
+            <div id="showProposals" class="content-section"></div>
+            <div id="scheduledShows" class="content-section"></div>
+            <div id="allShows" class="content-section"></div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
