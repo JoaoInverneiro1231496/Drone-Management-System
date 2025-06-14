@@ -93,6 +93,8 @@ public class ShowProposalFillerVisitor extends ShowProposalBaseVisitor<String> {
 
     private void writeToFile(String content) {
         try {
+            System.out.println(outFile);
+            System.out.println(content);
             Files.writeString(outFile, content);
         } catch (IOException e) {
             throw new RuntimeException("Failed to write to file: " + outFile, e);

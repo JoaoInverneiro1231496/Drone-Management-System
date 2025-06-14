@@ -83,6 +83,34 @@ public class AddFigureToProposalUI extends AbstractUI {
         }
 
         return false;
+
+//        List<Figure> figures = new ArrayList<>();
+//
+//        do {
+//            Figure figure = displayExclusiveFigures(showProposal);
+//            if (figure == null) {
+//                return false;
+//            }
+//
+//            System.out.println("Show Proposal: ");
+//            new ShowProposalPrinter().visit(showProposal);
+//            System.out.println("\nFigure: ");
+//            new FigurePrinter().visit(figure);
+//
+//            boolean confirm = Console.readBoolean("\nConfirm figure addition? (y/n): ");
+//            if (confirm) {
+//                figures.add(figure);
+//                System.out.println("Figure added successfully!");
+//            }
+//
+//        } while(Console.readBoolean("Do you wish to add another figure? (y/n): "));
+//
+//        boolean addedFigures = controller.addFigureToProposal(showProposal, figures);
+//        if (!addedFigures) {
+//            return false;
+//        }
+//        System.out.println("Figure(s) successfully added to the Show Proposal");
+//        return false;
     }
 
     /**

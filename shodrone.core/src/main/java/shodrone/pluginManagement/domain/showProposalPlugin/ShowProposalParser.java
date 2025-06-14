@@ -28,7 +28,7 @@ public class ShowProposalParser extends Parser {
 		PTREFERENCE=59, ENREFERENCE=60, PTDURATION=61, DRONEUNITS=62, PTDRONEUNITS=63, 
 		ENDURATION=64, ENDRONEUNITS=65, ENVIPBODY=66, PHPROPOSALNUMBER=67, PHDATE=68, 
 		PHDURATION=69, PHDRONEUNITS=70, COMPANYNAME=71, PHMODELNAME=72, PHPOSITION=73, 
-		PHLINK=74, COMPANYCODE=75, MODELNAME=76, STREET=77, CITY=78, DATE=79, 
+		PHLINK=74, COMPANYCODE=75, MODELFIGURESNAME=76, STREET=77, CITY=78, DATE=79, 
 		TIME=80, LETTER=81, DIGIT=82, WS=83, NEWLINE=84;
 	public static final int
 		RULE_start = 0, RULE_ptVersion = 1, RULE_enVersion = 2, RULE_enVIPVersion = 3, 
@@ -98,8 +98,8 @@ public class ShowProposalParser extends Parser {
 			"ENSURANCEPRICE", "PTREFERENCE", "ENREFERENCE", "PTDURATION", "DRONEUNITS", 
 			"PTDRONEUNITS", "ENDURATION", "ENDRONEUNITS", "ENVIPBODY", "PHPROPOSALNUMBER", 
 			"PHDATE", "PHDURATION", "PHDRONEUNITS", "COMPANYNAME", "PHMODELNAME", 
-			"PHPOSITION", "PHLINK", "COMPANYCODE", "MODELNAME", "STREET", "CITY", 
-			"DATE", "TIME", "LETTER", "DIGIT", "WS", "NEWLINE"
+			"PHPOSITION", "PHLINK", "COMPANYCODE", "MODELFIGURESNAME", "STREET", 
+			"CITY", "DATE", "TIME", "LETTER", "DIGIT", "WS", "NEWLINE"
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
@@ -2821,7 +2821,7 @@ public class ShowProposalParser extends Parser {
 		public TerminalNode DRONEUNITS() { return getToken(ShowProposalParser.DRONEUNITS, 0); }
 		public TerminalNode NEWLINE() { return getToken(ShowProposalParser.NEWLINE, 0); }
 		public TerminalNode NAME() { return getToken(ShowProposalParser.NAME, 0); }
-		public TerminalNode MODELNAME() { return getToken(ShowProposalParser.MODELNAME, 0); }
+		public TerminalNode MODELFIGURESNAME() { return getToken(ShowProposalParser.MODELFIGURESNAME, 0); }
 		public TerminalNode PHMODELNAME() { return getToken(ShowProposalParser.PHMODELNAME, 0); }
 		public DroneLineContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
@@ -2972,6 +2972,7 @@ public class ShowProposalParser extends Parser {
 		public TerminalNode DIGITS() { return getToken(ShowProposalParser.DIGITS, 0); }
 		public TerminalNode PHPOSITION() { return getToken(ShowProposalParser.PHPOSITION, 0); }
 		public TerminalNode NAME() { return getToken(ShowProposalParser.NAME, 0); }
+		public TerminalNode MODELFIGURESNAME() { return getToken(ShowProposalParser.MODELFIGURESNAME, 0); }
 		public TerminalNode NEWLINE() { return getToken(ShowProposalParser.NEWLINE, 0); }
 		public FigureLineContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
@@ -3013,7 +3014,7 @@ public class ShowProposalParser extends Parser {
 			match(T__50);
 			setState(423);
 			_la = _input.LA(1);
-			if ( !(_la==T__52 || _la==NAME) ) {
+			if ( !(((((_la - 53)) & ~0x3f) == 0 && ((1L << (_la - 53)) & 8388625L) != 0)) ) {
 			_errHandler.recoverInline(this);
 			}
 			else {
@@ -3186,39 +3187,39 @@ public class ShowProposalParser extends Parser {
 		"88JJ\u0002\u0000\u0011\u0011::\u0002\u0000\u0014\u0014::\u0002\u0000\u0019"+
 		"\u001999\u0001\u0000\u001f \u0002\u0000\"\"66\u0002\u0000$$77\u0002\u0000"+
 		"&&OO\u0002\u0000((PP\u0002\u0000@@EE\u0003\u000099HHLL\u0002\u000066I"+
-		"I\u0002\u00005599\u01ae\u0000W\u0001\u0000\u0000\u0000\u0002[\u0001\u0000"+
-		"\u0000\u0000\u0004`\u0001\u0000\u0000\u0000\u0006e\u0001\u0000\u0000\u0000"+
-		"\bj\u0001\u0000\u0000\u0000\nz\u0001\u0000\u0000\u0000\f\u008c\u0001\u0000"+
-		"\u0000\u0000\u000e\u0094\u0001\u0000\u0000\u0000\u0010\u00a4\u0001\u0000"+
-		"\u0000\u0000\u0012\u00b6\u0001\u0000\u0000\u0000\u0014\u00be\u0001\u0000"+
-		"\u0000\u0000\u0016\u00ce\u0001\u0000\u0000\u0000\u0018\u00e0\u0001\u0000"+
-		"\u0000\u0000\u001a\u00e2\u0001\u0000\u0000\u0000\u001c\u00e4\u0001\u0000"+
-		"\u0000\u0000\u001e\u00e9\u0001\u0000\u0000\u0000 \u00f1\u0001\u0000\u0000"+
-		"\u0000\"\u00f3\u0001\u0000\u0000\u0000$\u00f5\u0001\u0000\u0000\u0000"+
-		"&\u00f7\u0001\u0000\u0000\u0000(\u00f9\u0001\u0000\u0000\u0000*\u00fb"+
-		"\u0001\u0000\u0000\u0000,\u00fd\u0001\u0000\u0000\u0000.\u00ff\u0001\u0000"+
-		"\u0000\u00000\u0101\u0001\u0000\u0000\u00002\u0107\u0001\u0000\u0000\u0000"+
-		"4\u010b\u0001\u0000\u0000\u00006\u010f\u0001\u0000\u0000\u00008\u0113"+
-		"\u0001\u0000\u0000\u0000:\u0117\u0001\u0000\u0000\u0000<\u011b\u0001\u0000"+
-		"\u0000\u0000>\u0131\u0001\u0000\u0000\u0000@\u0147\u0001\u0000\u0000\u0000"+
-		"B\u0157\u0001\u0000\u0000\u0000D\u015d\u0001\u0000\u0000\u0000F\u0171"+
-		"\u0001\u0000\u0000\u0000H\u0185\u0001\u0000\u0000\u0000J\u018c\u0001\u0000"+
-		"\u0000\u0000L\u0193\u0001\u0000\u0000\u0000N\u0199\u0001\u0000\u0000\u0000"+
-		"P\u01a5\u0001\u0000\u0000\u0000R\u01ac\u0001\u0000\u0000\u0000TX\u0003"+
-		"\u0002\u0001\u0000UX\u0003\u0004\u0002\u0000VX\u0003\u0006\u0003\u0000"+
-		"WT\u0001\u0000\u0000\u0000WU\u0001\u0000\u0000\u0000WV\u0001\u0000\u0000"+
-		"\u0000XY\u0001\u0000\u0000\u0000YZ\u0005\u0000\u0000\u0001Z\u0001\u0001"+
-		"\u0000\u0000\u0000[\\\u0003\b\u0004\u0000\\]\u0003\n\u0005\u0000]^\u0003"+
-		"B!\u0000^_\u0003\f\u0006\u0000_\u0003\u0001\u0000\u0000\u0000`a\u0003"+
-		"\u000e\u0007\u0000ab\u0003\u0010\b\u0000bc\u0003B!\u0000cd\u0003\u0012"+
-		"\t\u0000d\u0005\u0001\u0000\u0000\u0000ef\u0003\u0014\n\u0000fg\u0003"+
-		"\u0016\u000b\u0000gh\u0003B!\u0000hi\u0003\u0012\t\u0000i\u0007\u0001"+
-		"\u0000\u0000\u0000jk\u0003\u0018\f\u0000kl\u0005T\u0000\u0000ln\u0003"+
-		"\u001e\u000f\u0000mo\u0005T\u0000\u0000nm\u0001\u0000\u0000\u0000op\u0001"+
-		"\u0000\u0000\u0000pn\u0001\u0000\u0000\u0000pq\u0001\u0000\u0000\u0000"+
-		"qr\u0001\u0000\u0000\u0000rs\u0003(\u0014\u0000st\u0005T\u0000\u0000t"+
-		"v\u0003,\u0016\u0000uw\u0005T\u0000\u0000vu\u0001\u0000\u0000\u0000wx"+
-		"\u0001\u0000\u0000\u0000xv\u0001\u0000\u0000\u0000xy\u0001\u0000\u0000"+
+		"I\u0003\u00005599LL\u01ae\u0000W\u0001\u0000\u0000\u0000\u0002[\u0001"+
+		"\u0000\u0000\u0000\u0004`\u0001\u0000\u0000\u0000\u0006e\u0001\u0000\u0000"+
+		"\u0000\bj\u0001\u0000\u0000\u0000\nz\u0001\u0000\u0000\u0000\f\u008c\u0001"+
+		"\u0000\u0000\u0000\u000e\u0094\u0001\u0000\u0000\u0000\u0010\u00a4\u0001"+
+		"\u0000\u0000\u0000\u0012\u00b6\u0001\u0000\u0000\u0000\u0014\u00be\u0001"+
+		"\u0000\u0000\u0000\u0016\u00ce\u0001\u0000\u0000\u0000\u0018\u00e0\u0001"+
+		"\u0000\u0000\u0000\u001a\u00e2\u0001\u0000\u0000\u0000\u001c\u00e4\u0001"+
+		"\u0000\u0000\u0000\u001e\u00e9\u0001\u0000\u0000\u0000 \u00f1\u0001\u0000"+
+		"\u0000\u0000\"\u00f3\u0001\u0000\u0000\u0000$\u00f5\u0001\u0000\u0000"+
+		"\u0000&\u00f7\u0001\u0000\u0000\u0000(\u00f9\u0001\u0000\u0000\u0000*"+
+		"\u00fb\u0001\u0000\u0000\u0000,\u00fd\u0001\u0000\u0000\u0000.\u00ff\u0001"+
+		"\u0000\u0000\u00000\u0101\u0001\u0000\u0000\u00002\u0107\u0001\u0000\u0000"+
+		"\u00004\u010b\u0001\u0000\u0000\u00006\u010f\u0001\u0000\u0000\u00008"+
+		"\u0113\u0001\u0000\u0000\u0000:\u0117\u0001\u0000\u0000\u0000<\u011b\u0001"+
+		"\u0000\u0000\u0000>\u0131\u0001\u0000\u0000\u0000@\u0147\u0001\u0000\u0000"+
+		"\u0000B\u0157\u0001\u0000\u0000\u0000D\u015d\u0001\u0000\u0000\u0000F"+
+		"\u0171\u0001\u0000\u0000\u0000H\u0185\u0001\u0000\u0000\u0000J\u018c\u0001"+
+		"\u0000\u0000\u0000L\u0193\u0001\u0000\u0000\u0000N\u0199\u0001\u0000\u0000"+
+		"\u0000P\u01a5\u0001\u0000\u0000\u0000R\u01ac\u0001\u0000\u0000\u0000T"+
+		"X\u0003\u0002\u0001\u0000UX\u0003\u0004\u0002\u0000VX\u0003\u0006\u0003"+
+		"\u0000WT\u0001\u0000\u0000\u0000WU\u0001\u0000\u0000\u0000WV\u0001\u0000"+
+		"\u0000\u0000XY\u0001\u0000\u0000\u0000YZ\u0005\u0000\u0000\u0001Z\u0001"+
+		"\u0001\u0000\u0000\u0000[\\\u0003\b\u0004\u0000\\]\u0003\n\u0005\u0000"+
+		"]^\u0003B!\u0000^_\u0003\f\u0006\u0000_\u0003\u0001\u0000\u0000\u0000"+
+		"`a\u0003\u000e\u0007\u0000ab\u0003\u0010\b\u0000bc\u0003B!\u0000cd\u0003"+
+		"\u0012\t\u0000d\u0005\u0001\u0000\u0000\u0000ef\u0003\u0014\n\u0000fg"+
+		"\u0003\u0016\u000b\u0000gh\u0003B!\u0000hi\u0003\u0012\t\u0000i\u0007"+
+		"\u0001\u0000\u0000\u0000jk\u0003\u0018\f\u0000kl\u0005T\u0000\u0000ln"+
+		"\u0003\u001e\u000f\u0000mo\u0005T\u0000\u0000nm\u0001\u0000\u0000\u0000"+
+		"op\u0001\u0000\u0000\u0000pn\u0001\u0000\u0000\u0000pq\u0001\u0000\u0000"+
+		"\u0000qr\u0001\u0000\u0000\u0000rs\u0003(\u0014\u0000st\u0005T\u0000\u0000"+
+		"tv\u0003,\u0016\u0000uw\u0005T\u0000\u0000vu\u0001\u0000\u0000\u0000w"+
+		"x\u0001\u0000\u0000\u0000xv\u0001\u0000\u0000\u0000xy\u0001\u0000\u0000"+
 		"\u0000y\t\u0001\u0000\u0000\u0000z|\u00030\u0018\u0000{}\u0005T\u0000"+
 		"\u0000|{\u0001\u0000\u0000\u0000}~\u0001\u0000\u0000\u0000~|\u0001\u0000"+
 		"\u0000\u0000~\u007f\u0001\u0000\u0000\u0000\u007f\u0080\u0001\u0000\u0000"+

@@ -166,7 +166,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      *
      * @return the coordinates
      */
-    public String coordinates() { return this.coordinates();}
+    public String coordinates() { return this.coordinates.toString();}
 
     /**
      * Retrieves the height in meters at which the show will take place.
@@ -321,6 +321,9 @@ public class ShowProposal implements AggregateRoot<Long> {
     public int totalDroneModelQuantity() {
         return modelEntries.stream().mapToInt(DroneModelEntry::quantity).sum();
     }
+
+
+    public String document() {return this.document.toString();}
 
     /**
      * Marks the proposal as being tested.
@@ -540,4 +543,5 @@ public class ShowProposal implements AggregateRoot<Long> {
     public Long identity() {
         return this.id;
     }
+
 }

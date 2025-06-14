@@ -16,12 +16,14 @@ import shodrone.showProposalManagement.application.AddDronesController;
 import shodrone.showProposalManagement.application.AddFigureToProposalController;
 import shodrone.showProposalManagement.application.AddVideoController;
 import shodrone.showProposalManagement.application.RegisterProposalController;
+import shodrone.showProposalManagement.domain.FigureEntry;
 import shodrone.showProposalManagement.domain.ShowProposal;
 import shodrone.showRequestManagement.application.ListShowRequestController;
 import shodrone.showRequestManagement.application.RegisterShowRequestController;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -85,7 +87,7 @@ public class ShowBootstrapper implements Action {
                 "12/09/2030", "21:00", 10, "nutriEvent.pdf",
                 CustomerMembership.REGULAR, template2, "www.shodrone.com/simulation-video/nutriShowTeaser",
                 List.of(Pair.of(model1, 5)),
-                List.of(figure1, figure2, figure3), Map.of(model1.getName(), "droneTypeA")
+                figure1, Map.of(model1.getName(), "droneTypeA")
         );
 
         return false;
@@ -150,7 +152,7 @@ public class ShowBootstrapper implements Action {
             Customer customer, String address, int height, String coordinates, int duration,
             String date, String time, int droneQtd, String descriptionFile,
             CustomerMembership customerMembership, ShowProposalTemplate template, String video,
-            List<Pair<DroneModel, Integer>> models, List<Figure> figures, Map<String, String> modelTypeMap
+            List<Pair<DroneModel, Integer>> models, Figure figure, Map<String, String> modelTypeMap
     ) {
         // Add the show
         registerWithDroneModels(
@@ -158,11 +160,9 @@ public class ShowBootstrapper implements Action {
                 models
         );
 
-        /*for(Figure figure : figures) {
             // Add the last data
             ShowProposal proposal = BootstrapperHelper.getLastElement(addDronesController.getShowProposals(customer));
             addFigureController.addFigureToProposal(proposal, figure, modelTypeMap);
-        }*/
     }
 
 }

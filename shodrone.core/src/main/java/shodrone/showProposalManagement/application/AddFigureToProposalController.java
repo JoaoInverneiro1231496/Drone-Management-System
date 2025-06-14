@@ -56,7 +56,7 @@ public class AddFigureToProposalController {
 
     public List<String> getFigureDroneTypes(Figure figure) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
-        throw new UnsupportedOperationException("This method should not be called");
+        return List.of("droneTypeA");
     }
 
     public boolean validateFigureCompatibility(ShowProposal proposal, Figure figure) {

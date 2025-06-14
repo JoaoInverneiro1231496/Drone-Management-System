@@ -102,7 +102,7 @@ public class ShowProposalManagementService {
     }
 
     public boolean validateFigureCompatibility(ShowProposal proposal, List<String> droneTypes) {
-        return droneTypes.size() > proposal.models().size();
+        return droneTypes.size() >= proposal.models().size();
     }
 
     public List<DroneTypeModel> getDroneTypeModels(ShowProposal proposal, Map<String, String> modelTypeMap) {
@@ -184,6 +184,11 @@ public class ShowProposalManagementService {
         return this.proposalRepository.save(proposal);
     }
 
+    public ShowProposal declineProposal(ShowProposal proposal) {
+        proposal.decline();
+        return this.proposalRepository.save(proposal);
+    }
+
     /**
      * Schedule the given {@link ShowProposal} by updating its status and persisting the change.
      * <p>
@@ -217,6 +222,7 @@ public class ShowProposalManagementService {
 
     public void send(ShowProposal proposal) {
         proposal.send();
+        this.proposalRepository.save(proposal);
     }
 
     public Iterable<ShowProposal> getTestedAndWithDocumentShowProposals() {
