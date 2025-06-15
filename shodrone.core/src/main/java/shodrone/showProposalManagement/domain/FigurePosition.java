@@ -36,6 +36,7 @@ public class FigurePosition implements ValueObject {
      */
     protected FigurePosition(int position) {
         Preconditions.nonNull(position, "Position cannot be null");
+        Preconditions.ensure(position >= 0, "Position cannot be negative");
         this.position = position;
     }
 

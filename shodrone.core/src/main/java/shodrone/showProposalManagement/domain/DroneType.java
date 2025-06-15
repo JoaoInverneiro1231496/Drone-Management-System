@@ -28,6 +28,8 @@ public class DroneType implements ValueObject {
      * @return a new {@code DroneType} instance
      */
     public static DroneType valueOf(String type) {
+        Preconditions.nonNull(type);
+        Preconditions.nonEmpty(type);
         return new DroneType(type);
     }
 

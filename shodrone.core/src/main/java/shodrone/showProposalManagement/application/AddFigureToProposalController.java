@@ -59,13 +59,13 @@ public class AddFigureToProposalController {
 
     public List<String> getFigureDroneTypes(Figure figure) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
-        return dslPluginSvc.extractDroneTypes(figure.dsl().toString(), figure.dslVersion().pluginFile());
+        return dslPluginSvc.extractDroneTypes(figure);
     }
 
-    public boolean validateFigureCompatibility(ShowProposal proposal, Figure figure) {
+    public boolean validateFigureCompatibility(ShowProposal proposal, List<String> droneTypes) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
 
-        return showProposalSvc.validateFigureCompatibility(proposal, getFigureDroneTypes(figure));
+        return showProposalSvc.validateFigureCompatibility(proposal, droneTypes);
     }
 
     /**
@@ -96,7 +96,7 @@ public class AddFigureToProposalController {
      * @param figure  the figure to add
      * @return {@code true} if the figure was successfully added; {@code false} otherwise
      */
-    public boolean addFigureToProposal(ShowProposal proposal, Figure figure, Map<String, String> modelTypeMap) {
+    public boolean addFigureToProposal(ShowProposal proposal, Figure figure, Map<String, List<String>> modelTypeMap) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
 
         try {

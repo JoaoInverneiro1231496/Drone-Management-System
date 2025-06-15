@@ -91,7 +91,7 @@ public class ShowProposalManagementService {
      * @return the updated {@link ShowProposal} with the figure added
      * @throws IllegalArgumentException if the proposal is {@code null} or the figure is {@code null}
      */
-    public ShowProposal addFigureToProposal(ShowProposal proposal, Figure figure, Map<String, String> modelTypeMap, List<String> droneTypes) {
+    public ShowProposal addFigureToProposal(ShowProposal proposal, Figure figure, Map<String, List<String>> modelTypeMap, List<String> droneTypes) {
             List<DroneTypeModel> droneTypeModels = getDroneTypeModels(proposal, modelTypeMap);
             FigureEntry entry = FigureEntryFactory.makeFigureEntry(figure, proposal.lastFigurePosition() + 1, droneTypeModels);
 
@@ -107,11 +107,13 @@ public class ShowProposalManagementService {
         return droneTypes.size() >= proposal.models().size();
     }
 
-    public List<DroneTypeModel> getDroneTypeModels(ShowProposal proposal, Map<String, String> modelTypeMap) {
+    public List<DroneTypeModel> getDroneTypeModels(ShowProposal proposal, Map<String, List<String>> modelTypeMap) {
         List<DroneTypeModel> droneTypeModels = new ArrayList<>();
-        modelTypeMap.forEach((k, v) -> {
-            DroneTypeModel droneTypeModel = DroneTypeModelFactory.makeDroneTypeModel(proposal.getDroneModelEntry(k), v);
-            droneTypeModels.add(droneTypeModel);
+        modelTypeMap.forEach((k, vList) -> {
+            vList.forEach(v -> {
+                DroneTypeModel droneTypeModel = DroneTypeModelFactory.makeDroneTypeModel(proposal.getDroneModelEntry(k), v);
+                droneTypeModels.add(droneTypeModel);
+            });
         });
         return droneTypeModels;
     }

@@ -2,6 +2,7 @@ package shodrone.dslPluginManagement.application;
 
 import org.antlr.v4.runtime.*;
 import org.apache.commons.io.FilenameUtils;
+import shodrone.figureManagement.domain.Figure;
 import shodrone.pluginManagement.application.PluginService;
 import shodrone.pluginManagement.application.RunPluginValidation;
 
@@ -21,8 +22,27 @@ public class DslPluginService implements RunPluginValidation {
 
     }
 
-    public List<String> extractDroneTypes(String fileToBeUsed, String pluginGrammar) {
-        String grammar = FilenameUtils.getBaseName(pluginGrammar);
+    /**
+     * Extracts drone types from a DSL file using the specified grammar plugin.
+     * <p>
+     * This method loads a DSL file, applies the grammar-specific lexer and parser,
+     * and uses a visitor pattern to extract all drone types defined in the file.
+     * The method dynamically loads the lexer and parser classes generated from the
+     * specified grammar using reflection.
+     * </p>
+     *
+     * @param figure the figure from which the list of drones will be extracted, containing
+     *               the filename of the DSL file to parse, located in the
+     *                       {@code shodrone.core/src/main/resources/txtFiles/dslFiles} directory and
+     *               the filename of the grammar plugin to use for parsing
+     *                       (the base name without extension will be used to identify the lexer and parser classes)
+     * @return a list of drone type identifiers extracted from the DSL file, or an empty list if
+     *         parsing fails or no drone types are found
+     * @throws RuntimeException if class loading, instantiation, or parsing errors occur (wrapped in the caught exception)
+     */
+    public List<String> extractDroneTypes(Figure figure) {
+        String fileToBeUsed = figure.dsl().toString();
+        String grammar = FilenameUtils.getBaseName(figure.dslVersion().pluginFile());
         Path outputDirPath = Path.of("shodrone.core/src/main/java/shodrone/pluginManagement/domain", pluginType + "Plugin");
         Path fileToBeUsedPath = Path.of("shodrone.core/src/main/resources/txtFiles", pluginType + "Files");;
 

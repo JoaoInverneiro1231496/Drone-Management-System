@@ -87,7 +87,7 @@ public class ShowBootstrapper implements Action {
                 "12/09/2030", "21:00", 10, "nutriEvent.pdf",
                 CustomerMembership.REGULAR, template2, "www.shodrone.com/simulation-video/nutriShowTeaser",
                 List.of(Pair.of(model1, 5)),
-                figure1, Map.of(model1.getName(), "droneTypeA")
+                figure1, Map.of(model1.getName(), List.of("droneTypeA"))
         );
 
         return false;
@@ -152,7 +152,7 @@ public class ShowBootstrapper implements Action {
             Customer customer, String address, int height, String coordinates, int duration,
             String date, String time, int droneQtd, String descriptionFile,
             CustomerMembership customerMembership, ShowProposalTemplate template, String video,
-            List<Pair<DroneModel, Integer>> models, Figure figure, Map<String, String> modelTypeMap
+            List<Pair<DroneModel, Integer>> models, Figure figure, Map<String, List<String>> modelTypeMap
     ) {
         // Add the show
         registerWithDroneModels(

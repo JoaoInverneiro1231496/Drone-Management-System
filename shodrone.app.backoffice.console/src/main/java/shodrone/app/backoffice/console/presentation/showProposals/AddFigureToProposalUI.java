@@ -9,6 +9,7 @@ import shodrone.showProposalManagement.application.AddFigureToProposalController
 import shodrone.showProposalManagement.application.ShowProposalPrinter;
 import shodrone.showProposalManagement.domain.ShowProposal;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -45,12 +46,12 @@ public class AddFigureToProposalUI extends AbstractUI {
 
         List<String> droneTypes = controller.getFigureDroneTypes(figure);
 
-        if (!controller.validateFigureCompatibility(showProposal, figure)) {
-            System.out.printf("Error: The Figure has %d drone type(s), which are insufficient to utilize all %d drone models in the Proposal.", droneTypes.size(), showProposal.models().size());
+        if (!controller.validateFigureCompatibility(showProposal, droneTypes)) {
+            System.out.printf("Error: The Figure has %d drone type(s), which are insufficient to utilize all %d drone models in the Proposal.", droneTypes.size(), showProposal.modelsWithoutQuantities().size());
             return false;
         }
 
-        Map<String, String> modelTypeMap;
+        Map<String, List<String>> modelTypeMap;
 
         do {
              modelTypeMap = mapModelsToTypes(showProposal, droneTypes);
@@ -168,8 +169,8 @@ public class AddFigureToProposalUI extends AbstractUI {
      * @param droneTypes the list of drone types from the figure
      * @return a map of drone model names to drone type names, or null if cancelled
      */
-    private Map<String, String> mapModelsToTypes(ShowProposal showProposal, List<String> droneTypes) {
-        Map<String, String> mapping = new HashMap<>();
+    private Map<String, List<String>> mapModelsToTypes(ShowProposal showProposal, List<String> droneTypes) {
+        Map<String, List<String>> mapping = new HashMap<>();
 
         System.out.println("\n-------- DRONE MODEL TO TYPE MAPPING --------");
         System.out.println("\nAll drone models must be mapped to at least one drone type!");
@@ -194,14 +195,14 @@ public class AddFigureToProposalUI extends AbstractUI {
             }
 
 
-            mapping.put(selectedModel, type);
+            mapping.computeIfAbsent(selectedModel, k -> new ArrayList<>()).add(type);
             System.out.printf("Mapped: %s -> %s", selectedModel, type);
         }
 
         return mapping;
     }
 
-    public boolean verifyMapping(List<String> models, Map<String, String> mapping) {
+    public boolean verifyMapping(List<String> models, Map<String, List<String>> mapping) {
         if(!models.stream().allMatch(mapping::containsKey)) {
             System.out.println("Error: Drone model exclusion. All drone models must be mapped to at least one drone type.");
             System.out.println("Restarting mapping procedure...");
