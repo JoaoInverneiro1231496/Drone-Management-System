@@ -1,5 +1,6 @@
 package shodrone.showProposalManagement.application;
 
+import org.springframework.data.util.Pair;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.droneModelManagement.domain.DroneModel;
 import shodrone.figureManagement.domain.Figure;
@@ -11,9 +12,7 @@ import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Application service responsible for managing {@link ShowProposal} instances.
@@ -237,5 +236,9 @@ public class ShowProposalManagementService {
 
     public Iterable<ShowProposal> getTestedAndWithDocumentShowProposals() {
         return proposalRepository.findTestedAndWithDocumentShowProposals();
+    }
+
+    public List<Pair<Integer, String>> getShowFigures(ShowProposal proposal) {
+        return proposal.figures();
     }
 }

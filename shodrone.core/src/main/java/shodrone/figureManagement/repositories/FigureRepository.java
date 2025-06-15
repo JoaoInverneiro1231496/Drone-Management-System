@@ -16,4 +16,6 @@ public interface FigureRepository extends DomainRepository<Long, Figure> {
     List<Figure> publicAndActiveCatalogWithCategory(Category category);
 
     List<Figure> exclusiveCatalogue(Customer customer);
+
+   Figure findByName(String name);
 }

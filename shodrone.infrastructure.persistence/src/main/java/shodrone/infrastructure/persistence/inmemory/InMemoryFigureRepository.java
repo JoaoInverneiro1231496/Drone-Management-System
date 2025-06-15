@@ -89,4 +89,16 @@ public class InMemoryFigureRepository extends InMemoryDomainRepository<Figure, L
         String normalized = Normalizer.normalize(input.toLowerCase(), Normalizer.Form.NFD);
         return normalized.replaceAll("\\p{M}", "");
     }
+
+    @Override
+    public Figure findByName(String name) {
+        List<Figure> figures = (List<Figure>) findAll();
+
+        for (Figure figure : figures) {
+            if(figure.name().equals(name)) {
+                return figure;
+            }
+        }
+        return null;
+    }
 }

@@ -68,4 +68,8 @@ public class FigureManagerService {
 
         return true;
     }
+
+    public Figure getFigureByName(String name) {
+        return figureRepository.findByName(name);
+    }
 }
