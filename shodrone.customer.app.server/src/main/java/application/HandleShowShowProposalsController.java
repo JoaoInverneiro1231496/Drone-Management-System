@@ -1,6 +1,6 @@
 package application;
 
-import shodrone.showProposalManagement.application.ShowsToBeAorDController;
+import shodrone.showProposalManagement.application.ShowProposalInfoController;
 import shodrone.showProposalManagement.domain.ShowProposal;
 
 import java.io.IOException;
@@ -13,7 +13,7 @@ public class HandleShowShowProposalsController implements HTTPServerHandler {
 
     protected void showProposals(OutputStream outputStream) {
         try {
-            ShowsToBeAorDController controller = new ShowsToBeAorDController();
+            ShowProposalInfoController controller = new ShowProposalInfoController();
 
             Iterable<ShowProposal> showProposals = controller.getProposals();
 
@@ -26,8 +26,8 @@ public class HandleShowShowProposalsController implements HTTPServerHandler {
                         String time = d.time() != null ? d.time().toString() : "";
                         String address = d.address() != null ? d.address().toString() : "";
                         int height = d.height() != 0 ? d.height() : 0;
+                        int duration = d.duration();
                         String coordinates = d.coordinates() != null ? d.coordinates().toString() : "";
-
 
                         date = escapeJsonString(date);
                         time = escapeJsonString(time);
@@ -35,8 +35,8 @@ public class HandleShowShowProposalsController implements HTTPServerHandler {
                         coordinates = escapeJsonString(coordinates);
 
                         String jsonObj = String.format(
-                                "{\"id\":%d,\"date\":\"%s\",\"time\":\"%s\",\"address\":\"%s\",\"height\":%d,\"coordinates\":\"%s\"}",
-                                d.identity(), date, time, address, height, coordinates);
+                                "{\"id\":%d,\"date\":\"%s\",\"time\":\"%s\",\"duration\":%d,\"address\":\"%s\",\"height\":%d,\"coordinates\":\"%s\"}",
+                                d.identity(), date, time, duration, address, height, coordinates);
 
                         return jsonObj;
                     })

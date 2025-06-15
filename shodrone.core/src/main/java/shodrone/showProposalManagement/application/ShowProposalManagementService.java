@@ -4,6 +4,7 @@ import org.springframework.data.util.Pair;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.droneModelManagement.domain.DroneModel;
 import shodrone.figureManagement.domain.Figure;
+import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.showProposalManagement.domain.DroneModelEntry;
 import shodrone.showProposalManagement.domain.*;
 import shodrone.showProposalManagement.repositories.ShowProposalRepository;
@@ -13,6 +14,7 @@ import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
 import java.util.*;
+import java.util.Optional;
 
 /**
  * Application service responsible for managing {@link ShowProposal} instances.
@@ -193,9 +195,31 @@ public class ShowProposalManagementService {
         return this.proposalRepository.save(proposal);
     }
 
+    public void acceptProposal(Long showProposalId) {
+        Optional<ShowProposal> proposalOpt = proposalRepository.ofIdentity(showProposalId);
+
+        if (proposalOpt.isEmpty()) {
+            throw new IllegalArgumentException("ShowProposal not found");
+        }
+        ShowProposal proposal = proposalOpt.get();
+
+        acceptProposal(proposal);
+    }
+
     public ShowProposal declineProposal(ShowProposal proposal) {
         proposal.decline();
         return this.proposalRepository.save(proposal);
+    }
+
+    public void declineProposal(Long showProposalId) {
+        Optional<ShowProposal> proposalOpt = proposalRepository.ofIdentity(showProposalId);
+
+        if (proposalOpt.isEmpty()) {
+            throw new IllegalArgumentException("ShowProposal not found");
+        }
+        ShowProposal proposal = proposalOpt.get();
+
+        declineProposal(proposal);
     }
 
     /**
@@ -236,9 +260,5 @@ public class ShowProposalManagementService {
 
     public Iterable<ShowProposal> getTestedAndWithDocumentShowProposals() {
         return proposalRepository.findTestedAndWithDocumentShowProposals();
-    }
-
-    public List<Pair<Integer, String>> getShowFigures(ShowProposal proposal) {
-        return proposal.figures();
     }
 }

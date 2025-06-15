@@ -481,6 +481,7 @@ input[type="password"]::placeholder {
     position: sticky;
     top: 0;
     z-index: 10;
+    TEXT-ALIGN: center;
 }
 
 .proposals-table tr:nth-child(even) {
