@@ -26,6 +26,14 @@ activate CRM
     CRM -> sys: Selects a figure
     activate sys
 
+    loop for each drone type in figure
+        sys --> CRM: Displays proposal's drone models and asks to map one to a drone type
+    deactivate sys
+
+    CRM -> sys: Selects drone model
+    activate sys
+    end loop
+
         sys --> CRM: Asks for confirmation
     deactivate sys
 

@@ -1,5 +1,7 @@
 @startuml
 
+    skinparam linetype ortho
+
     package presentation
     {
         class AddFigureToProposalUI{}
@@ -10,9 +12,10 @@
         class AddFigureToProposalController{
             + AddFigureToProposalController()
             + getAllProposals() : Iterable<ShowProposal>
-            + getAllDroneModels() : Iterable<DroneModel>
-            + getDronesByModel(Model) : Iterable<Drone>
-            + addDronesToProposal(ShowProposal, DroneModel, Drone) : boolean
+            + getFigureDroneTypes() : List<String>
+            + validateFigureCompatibility(ShowProposal, List<String>) : boolean
+            + getExclusiveCatalogue(ShowProposal) : List<Figure>
+            + addFigureToProposal(ShowProposal, Figure, Map<String, List<String>>) : boolean
         }
 
         class AuthzRegistry{
@@ -26,20 +29,61 @@
         class ShowProposalManagementService{
             + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
             + allProposals() : Iterable<ShowProposal>
-            + addFigureToProposal(ShowProposal, Figure) : showProposal
+            + addFigureToProposal(ShowProposal, Figure, Map<String, List<String>>, List<String>) : ShowProposal
+            + validateFigureCompatibility(ShowProposal, List<String>) : boolean
+            + getDroneTypeModels(ShowProposal, Map<String, List<String>>) : List<DroneTypeModel>
         }
 
         class FigureManagerService{
             + FigureManagerService(FigureBuilder, FigureRepository, ShodroneUserRepository)
-            + exclusiveCatalogue(Customer) : List<Figure>
+            + exclusiveCatalogue(ShowProposal) : List<Figure>
+        }
+
+        class DslPluginService {
+            + extractDroneTypes(Figure) : List<String>
         }
     }
 
     package domain
     {
+        package factories {
+
+            class FigureEntryFactory{
+                + makeFigureEntry(Figure, int, List<String) : FigureEntry
+            }
+
+            class DroneTypeModelFactory{}
+        }
+
         package model
         {
-            class Figure {}
+
+
+            class ShowProposal{
+                - figureEntries : Set<FigureEntry>
+                + modelsWithoutQuantities() : List<String>
+                + checkIdenticalAdjacent(FigureEntry) : boolean
+                + addFigureEntry(FigureEntry)
+            }
+
+            class FigureEntry {
+                - figurePosition : FigurePosition
+                + FigureEntry(Figure, FigurePosition, List<DroneTypeModel>)
+            }
+
+            class Figure{
+                + dsl() : FigureDSL
+                + dslVersion() : DSLVersion
+            }
+
+            class DroneTypeModel {
+                - droneType : DroneType
+                + DroneTypeModel(DroneModelEntry, DroneType)
+            }
+
+            class DroneModelEntry{
+                + droneModel() : String
+            }
 
             class Customer {}
         }
@@ -117,12 +161,24 @@
     AddFigureToProposalController ..> PersistenceContext
     AddFigureToProposalController ..> RepositoryFactory
 
-    AddFigureToProposalController --> "1" ShowProposalManagementService : showService
-    AddFigureToProposalController --> "1" FigureManagerService : droneService
+    AddFigureToProposalController --> "1" ShowProposalManagementService : showProposalSvc
+    AddFigureToProposalController --> "1" FigureManagerService : figureSvc
+    AddFigureToProposalController --> "1" DslPluginService : dslPluginSvc
 
     ShowProposalManagementService --> "1" ShowProposalRepository : proposalRepository
+    ShowProposalManagementService ...> FigureEntryFactory
+    ShowProposalManagementService ...> DroneTypeModelFactory
+    ShowProposalManagementService ..> ShowProposal
+    ShowProposalManagementService ..> FigureEntry
+    ShowProposalManagementService ..> DroneTypeModel
+    ShowProposalManagementService ..> Figure
+    ShowProposalManagementService ..> DroneModelEntry
 
     FigureManagerService --> "1" FigureRepository : figureRepository
+    FigureManagerService .> Figure
+    FigureManagerService .> Customer
+
+    DslPluginService ..> Figure
 
     PersistenceContext -> "1" RepositoryFactory : theFactory
 
@@ -137,8 +193,19 @@
 
     ShowProposalRepository <|. JpaShowProposalRepository
     ShowProposalRepository <|. InMemoryShowProposalRepository
+    ShowProposalRepository -> ShowProposal
 
     FigureRepository <|. JpaFigureRepository
     FigureRepository <|. InMemoryFigureRepository
+    FigureRepository -> Figure
 
+    FigureEntryFactory ..> FigureEntry
+    DroneTypeModelFactory ..> DroneTypeModel
+
+    ShowProposal --> "1..*" FigureEntry : "figureEntries"
+
+    FigureEntry --> "1" Figure : " figure"
+    FigureEntry --> "1..*" DroneTypeModel : " droneTypeModels"
+
+    DroneTypeModel --> "1" DroneModelEntry : "droneModelEntry"
 @enduml

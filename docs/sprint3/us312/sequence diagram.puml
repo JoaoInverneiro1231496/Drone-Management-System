@@ -17,8 +17,17 @@ participant "AuthorizationService" as AUS <<service>>
 
 participant "ShowProposalManagementService" as SPMS <<service>>
 participant "FigureManagerService" as FMS <<service>>
+participant "DslPluginService" as DPS <<service>>
+
 
 participant "showProposal\n:ShowProposal" as SP <<domain>>
+participant "showRequest\n:ShowRequest" as SR <<domain>>
+
+participant "DroneTypeModelFactory" as DTMF <<factory>>
+participant "droneTypeModel\n:DroneTypeModel" as DTM <<domain>>
+
+participant "FigureEntryFactory" as FEF <<factory>>
+participant "figureEntry\n:FigureEntry" as FE <<domain>>
 
 database "ShowProposalRepository" as SPR <<repository>>
 database "FigureRepository" as FR <<repository>>
@@ -58,6 +67,7 @@ activate crm
 
             CTRL -> SPMS**: create(null, showProposalRepository)
             CTRL -> FMS**: create(null, figureRepository, null)
+            CTRL -> DPS**: create()
         deactivate CTRL
 
         UI -> CTRL: getAllProposals()
@@ -85,12 +95,24 @@ activate crm
     crm -> UI: Selects a show proposal
     activate UI
 
-        UI -> CTRL: getExclusiveCatalogue(customer)
+        UI -> CTRL: getExclusiveCatalogue(showProposal)
         activate CTRL
 
             CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-            CTRL -> FMS: exclusiveCatalogue(customer)
+            CTRL -> FMS: exclusiveCatalogue(showProposal)
             activate FMS
+
+                FMS -> SP: showRequest()
+                activate SP
+
+                    SP --> FMS: showRequest
+                deactivate SP
+
+                FMS -> SR: getCustomer()
+                activate SR
+
+                    SR --> FMS: customer
+                deactivate SR
 
                 FMS -> FR: exclusiveCatalogue(customer)
                 activate FR
@@ -106,9 +128,44 @@ activate crm
 
         UI --> crm: Displays list of figures
     deactivate UI
-loop until exit
+
     crm -> UI: Selects a figure
     activate UI
+
+        UI -> CTRL: getFigureDroneTypes(figure)
+        activate CTRL
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+            CTRL -> DPS: extractDroneTypes(figure)
+            activate DPS
+
+                DPS --> CTRL: droneTypes
+            deactivate DPS
+
+            CTRL --> UI: droneTypes
+        deactivate CTRL
+
+        UI -> CTRL: validateFigureCompatability(showProposal, droneTypes)
+        activate CTRL
+
+            CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
+            CTRL -> SPMS : validateFigureCompatability(showProposal, droneTypes)
+            activate SPMS
+
+                SPMS --> CTRL: true/false
+            deactivate SPMS
+
+            CTRL --> UI : true/false
+        deactivate CTRL
+
+loop for each drone type in figure
+        UI --> crm: Displays proposal's drone models and asks to map one to a drone type
+    deactivate UI
+
+    crm -> UI: Selects drone model
+    activate UI
+
+end loop
 
         UI --> crm: Asks for confirmation
     deactivate UI
@@ -116,14 +173,42 @@ loop until exit
     crm -> UI: Confirms data
     activate UI
 
-        UI -> CTRL: addFigureToProposal(showProposal, figure)
+        UI -> CTRL: addFigureToProposal(showProposal, figure, modelTypeMap)
         activate CTRL
 
             CTRL -> AUS : ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
-            CTRL -> SPMS: addFigureToProposal(showProposal, figure)
+            CTRL -> DPS: extractDroneTypes(figure)
+                activate DPS
+
+                    DPS --> CTRL: droneTypes
+                deactivate DPS
+            CTRL -> SPMS: addFigureToProposal(showProposal, figure, modelTypeMap, droneTypes)
             activate SPMS
 
-                SPMS -> SP: addFigure(figure)
+loop for each droneType in modelTypeMap
+
+                SPMS -> DTMF: makeDroneTypeModel(droneModelEntry, droneType)
+                activate DTMF
+
+                    DTMF -> DTM**: create(droneModelEntry, droneType)
+                    DTMF --> SPMS : droneTypeModel
+                deactivate DTMF
+end loop
+
+                SPMS -> SP: lastFigurePosition()
+                activate SP
+
+                    SP --> SPMS: lastFigurePosition
+                deactivate SP
+
+                SPMS -> FEF: makeFigureEntry(figure, figurePosition, droneTypeModels)
+                activate FEF
+
+                    FEF -> FE**: create(figure, figurePosition, droneTypeModels)
+                    FEF --> SPMS: figureEntry
+                deactivate FEF
+
+                SPMS -> SP: addFigureEntry(figureEntry)
 
                 SPMS -> SPR: save(showProposal)
                 activate SPR
@@ -139,7 +224,7 @@ loop until exit
 
         UI --> crm: Display operation success
     deactivate UI
-end loop
+
 deactivate crm
 
 
