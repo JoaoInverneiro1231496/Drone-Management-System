@@ -14,8 +14,6 @@ participant "PersistenceContext" as PC <<persistence>>
 participant "RepositoryFactory" as RF <<factory>>
 
 participant "AuthorizationService" as AUS <<service>>
-participant "UserSession" as US <<application>>
-
 
 participant "ShowProposalManagementService" as SPMS <<service>>
 participant "CustomerManagementService" as CMS <<service>>
@@ -59,30 +57,18 @@ activate cp
             controller -> CMS**: create (customerBuilder, customerRepository)
         deactivate controller
 
-        UI -> controller : getProposals()
+        UI -> controller : getProposals(currentUserEmail)
         activate controller
 
             controller -> AUS : ensureAuthenticatedUserHasAnyOf(POWER_USER, CUSTOMER)
-            controller -> AUS : session()
-            activate AUS
 
-                AUS -> US : get()
-                AUS -> US : authenticatedUser()
-                activate US
-
-                    US --> AUS : systemUser
-                deactivate US
-
-                AUS --> controller : systemUser
-            deactivate AUS
-
-            controller -> CMS : customerByUser(systemUser)
+            controller -> CMS : customerByEmail(currentUserEmail)
             activate CMS
 
                 CMS --> controller : customer
             deactivate CMS
 
-            controller -> SPMS : proposalsByCustomerAndStatus(customer, status)
+            controller -> SPMS : sentShows(customer)
             activate SPMS
 
                 SPMS -> SPR : findShowByCustomerAndStatus(customerIdentity, status)

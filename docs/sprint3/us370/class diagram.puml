@@ -23,19 +23,14 @@
             + session() : UserSession
         }
 
-        class UserSession{
-            + get() : Optional<T>
-            + authenticatedUser() : System User
-        }
-
         class ShowProposalManagementService{
             + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
-            + proposalsByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
+            + sentShows(Customer) : Iterable<ShowProposal>
         }
 
         class CustomerManagementService{
             + CustomerManagementService(CustomerBuilder, CustomerRepository)
-            + customerByUser(SystemUser) : Customer
+            + customerByEmail(String) : Customer
         }
     }
 
@@ -45,7 +40,6 @@
         {
             interface ShowProposalRepository{
                 + findShowByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
-                + save(ShowProposal) : ShowProposal
             }
 
             interface CustomerRepository{
@@ -62,7 +56,6 @@
             {
                 class JpaShowProposalRepository{
                     + findShowByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
-                    + save(ShowProposal) : ShowProposal
                 }
 
                 class JpaCustomerRepository{
@@ -79,7 +72,6 @@
             {
                 class InMemoryShowProposalRepository{
                     + findShowByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
-                    + save(ShowProposal) : ShowProposal
                 }
 
                 class InMemoryCustomerRepository{
@@ -111,8 +103,6 @@
     AuthzRegistry --> "1" AuthorizationService : authorizationSvc
 
     ShowProposalInfoController --> "1" AuthorizationService : authz
-
-    AuthorizationService .> UserSession
 
     ShowProposalInfoController ..> PersistenceContext
     ShowProposalInfoController ..> RepositoryFactory

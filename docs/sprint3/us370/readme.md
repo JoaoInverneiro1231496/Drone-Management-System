@@ -53,15 +53,80 @@ a link/code to download the file.
 
 ### 4.4. Acceptance Tests
 
-**Test 1:** *Verifies that it is not possible to ...*
+**Test 1:** Verifies that retrieves the provided address.
 
-**Refers to Acceptance Criteria:** US101.1
+````java
+@Test
+void proposalShouldContainProvidedAddress() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(place.getAddress().toString(), proposal.address());
+}
+````
+
+**Test 2:** Verifies that retrieves the provided height.
+
+````java
+@Test
+void proposalShouldContainProvidedHeight() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(place.getHeight(), proposal.height());
+}
+````
+
+**Test 3:** Verifies that retrieves the provided duration.
+
+````java
+@Test
+void proposalShouldContainProvidedDuration() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(duration.value(), proposal.duration());
+}
+````
 
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+**Test 4:** Verifies that retrieves the provided date.
+
+````java
+@Test
+void proposalShouldContainProvidedDate() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(date.dateToString(), proposal.date());
+}
+````
+
+**Test 5:** Verifies that retrieves the provided time.
+
+````java
+@Test
+void proposalShouldContainProvidedTime() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(date.timeToString(), proposal.time());
+}
+````
+
+**Test 6:** Verifies that retrieves the provided drone quantity.
+
+````java
+@Test
+void proposalShouldContainProvidedDroneQuantity() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(droneQtd.value(), proposal.droneQtd());
+}
+````
+
+**Test 7:** Verifies that retrieves the provided template.
+
+````java
+@Test
+void proposalShouldContainProvidedTemplateName() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(template.name().toString(), proposal.templateName());
+}
+
+@Test
+void proposalShouldContainProvidedTemplateFile() {
+    ShowProposal proposal = createOpenProposal();
+    assertEquals(template.format().toString(), proposal.templateFileName());
 }
 ````
 

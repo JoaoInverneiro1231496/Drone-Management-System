@@ -38,7 +38,7 @@ activate crm
             controller -> PC: repositories()
             activate PC
 
-                PC -> RF**: crate
+                PC -> RF**: create
                 PC --> controller: factory
             deactivate PC
 
