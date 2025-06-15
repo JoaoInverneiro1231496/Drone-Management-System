@@ -261,4 +261,19 @@ public class ShowProposalManagementService {
     public Iterable<ShowProposal> getTestedAndWithDocumentShowProposals() {
         return proposalRepository.findTestedAndWithDocumentShowProposals();
     }
+
+    public String getDocumentByProposalId(Long showProposalId) {
+
+        Optional<ShowProposal> proposalOpt = proposalRepository.ofIdentity(showProposalId);
+        if (proposalOpt.isEmpty()) {
+            throw new IllegalArgumentException("ShowProposal not found");
+        }
+        ShowProposal proposal = proposalOpt.get();
+
+        return proposal.document();
+    }
+
+    public List<Pair<Integer, String>> getShowFigures(ShowProposal proposal) {
+        return proposal.figures();
+    }
 }

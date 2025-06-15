@@ -91,6 +91,16 @@ public class DslPluginService implements RunPluginValidation {
         }
     }
 
+    public boolean generateShowDocument(ShowProposal proposal, Set<String> dslFiles, String id) {
+        ShowDslGenerator generator = new ShowDslGenerator();
 
+        if(proposal.isScheduled()){
+            generator.generateCompleteShowDSL(dslFiles, id);
+            return true;
+        }else{
+            System.out.println("The given show proposal is not scheduled!\n");
+            return false;
+        }
+    }
 
 }
