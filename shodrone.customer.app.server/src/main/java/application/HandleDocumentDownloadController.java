@@ -1,15 +1,11 @@
 package application;
 
-import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.showProposalManagement.application.ShowProposalInfoController;
-import shodrone.showProposalManagement.domain.ShowProposal;
-import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
-import java.util.Optional;
 
 public class HandleDocumentDownloadController implements HTTPServerHandler {
 

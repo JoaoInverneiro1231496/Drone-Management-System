@@ -56,4 +56,12 @@ public class ShowInfoController {
         // Get the customer's shows
         return showService.shows(customer);
     }
+
+
+    public Iterable<ShowProposal> getProposals(String currentUserEmail) {
+        Customer customer = customerSvc.customerByEmail(currentUserEmail);
+
+        // Get the customer's shows
+        return showService.shows(customer);
+    }
 }

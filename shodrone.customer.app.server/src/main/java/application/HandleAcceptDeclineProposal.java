@@ -45,8 +45,7 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
                     controller.decline(proposalId);
                 }
 
-                // CORREÇÃO: Enviar resposta de sucesso após a operação ser completada
-                String successMessage = "{\"success\":true,\"message\":\"Proposal " + action + "ed successfully\",\"proposalId\":" + proposalId + "}";
+                 String successMessage = "{\"success\":true,\"message\":\"Proposal " + action + "ed successfully\",\"proposalId\":" + proposalId + "}";
                 sendResponse(outputStream, "200 OK", "application/json", successMessage);
                 System.out.println("[handleProposalAction] SUCCESS: Proposal " + proposalId + " " + action + "ed successfully");
 

@@ -7,7 +7,9 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ClientHandler implements Runnable {
+
     private final Socket socket;
+    private static final Map<String, String> tokenToUser = new ConcurrentHashMap<>();
     private static final Set<String> validTokens = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     public ClientHandler(Socket socket) {
@@ -42,48 +44,49 @@ public class ClientHandler implements Runnable {
             // Handle login
             if (path.equals("/login") && "POST".equalsIgnoreCase(method)) {
                 HandleLoginController handleLoginController = new HandleLoginController();
-                handleLoginController.handleLogin(in, headers, outputStream, validTokens);
+                handleLoginController.handleLogin(in, headers, outputStream, validTokens, tokenToUser);
                 return;
             }
 
             // Check authentication for protected resources
             if (isProtectedPath(path)) {
-                if (!isAuthenticated(headers)) {
+                String currentUser = getCurrentUser(headers);
+                if (currentUser == null) {
                     sendUnauthorized(outputStream);
                     return;
                 }
-            }
 
-            if (path.equals("/showProposals")) {
-                HandleShowShowProposalsController handleShowShowProposalsController = new HandleShowShowProposalsController();
-                handleShowShowProposalsController.showProposals(outputStream);
-                return;
-            }
+                if (path.equals("/showProposals")) {
+                    HandleShowShowProposalsController handleShowShowProposalsController = new HandleShowShowProposalsController();
+                    handleShowShowProposalsController.showProposals(outputStream, currentUser);
+                    return;
+                }
 
-            if (path.equals("/scheduledShows")) {
-                HandleShowScheduledShowsController handleShowScheduledShowsController = new HandleShowScheduledShowsController();
-                handleShowScheduledShowsController.showProposals(outputStream);
-                return;
-            }
+                if (path.equals("/scheduledShows")) {
+                    HandleShowScheduledShowsController handleShowScheduledShowsController = new HandleShowScheduledShowsController();
+                    handleShowScheduledShowsController.showProposals(outputStream, currentUser);
+                    return;
+                }
 
-            if (path.equals("/allShows")) {
-                HandleShowAllShowsController handleShowAllShowsController = new HandleShowAllShowsController();
-                handleShowAllShowsController.showProposals(outputStream);
-                return;
-            }
+                if (path.equals("/allShows")) {
+                    HandleShowAllShowsController handleShowAllShowsController = new HandleShowAllShowsController();
+                    handleShowAllShowsController.showProposals(outputStream, currentUser);
+                    return;
+                }
 
-            // Handle proposal accept/reject endpoints
-            if (path.matches("/showProposals/\\d+/(accept|reject)") && "POST".equalsIgnoreCase(method)) {
-                HandleAcceptDeclineProposal handleAcceptDeclineProposal = new HandleAcceptDeclineProposal();
-                handleAcceptDeclineProposal.handleProposalAction(path, outputStream);
-                return;
-            }
+                // Handle proposal accept/reject endpoints
+                if (path.matches("/showProposals/\\d+/(accept|reject)") && "POST".equalsIgnoreCase(method)) {
+                    HandleAcceptDeclineProposal handleAcceptDeclineProposal = new HandleAcceptDeclineProposal();
+                    handleAcceptDeclineProposal.handleProposalAction(path, outputStream);
+                    return;
+                }
 
-            // Handle proposal document download endpoints
-            if (path.matches("/showProposals/\\d+/download") && "GET".equalsIgnoreCase(method)) {
-                HandleDocumentDownloadController handleDocumentDownloadController = new HandleDocumentDownloadController();
-                handleDocumentDownloadController.handleDocumentDownload(path, outputStream);
-                return;
+                // Handle proposal document download endpoints
+                if (path.matches("/showProposals/\\d+/download") && "GET".equalsIgnoreCase(method)) {
+                    HandleDocumentDownloadController handleDocumentDownloadController = new HandleDocumentDownloadController();
+                    handleDocumentDownloadController.handleDocumentDownload(path, outputStream);
+                    return;
+                }
             }
 
             // Serve static files
@@ -98,15 +101,13 @@ public class ClientHandler implements Runnable {
         }
     }
 
-
     private boolean isProtectedPath(String path) {
-        // Protect endpoints and proposal actions
         return
                 path.equals("/showProposals") ||
-                path.equals("/scheduledShows") ||
-                path.equals("/allShows") ||
-                path.matches("/showProposals/\\d+/(accept|reject)") ||
-                path.matches("/showProposals/\\d+/download");
+                        path.equals("/scheduledShows") ||
+                        path.equals("/allShows") ||
+                        path.matches("/showProposals/\\d+/(accept|reject)") ||
+                        path.matches("/showProposals/\\d+/download");
     }
 
     private boolean isAuthenticated(Map<String, String> headers) {
@@ -115,7 +116,28 @@ public class ClientHandler implements Runnable {
             return false;
         }
         String token = authHeader.substring("Bearer ".length());
-        return validTokens.contains(token);
+        return tokenToUser.containsKey(token);
+    }
+
+
+    private String getCurrentUser(Map<String, String> headers) {
+        String authHeader = headers.get("authorization");
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return null;
+        }
+        String token = authHeader.substring("Bearer ".length());
+        return tokenToUser.get(token);
+    }
+
+
+    public static void removeToken(String token) {
+        validTokens.remove(token);
+        tokenToUser.remove(token);
+    }
+
+
+    public static void logout(String token) {
+        removeToken(token);
     }
 
     private void serveStaticFile(String path, Map<String, String> headers, OutputStream outputStream) throws IOException {
@@ -164,10 +186,6 @@ public class ClientHandler implements Runnable {
             case "html": return "text/html";
             case "css":  return "text/css";
             case "js":   return "application/javascript";
-            case "png":  return "image/png";
-            case "jpg":
-            case "jpeg": return "image/jpeg";
-            case "gif":  return "image/gif";
             default:     return "application/octet-stream";
         }
     }
