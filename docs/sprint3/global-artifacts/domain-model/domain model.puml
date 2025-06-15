@@ -76,8 +76,6 @@ package "ShowProposalAggregate" {
     class ShowDuration << (V,#FFAAAA) >>{}
     class ShowDroneQtd << (V,#FFAAAA) >>{}
 
-    class AcceptanceEmail << (V,#FFAAAA) >>{}
-
     entity DroneModelEntry {}
 
     entity FigureEntry {}
@@ -96,7 +94,6 @@ ShowProposal "1" --> "1" ShowProposalStatus
 ShowProposal "1" --> "0..1" ShowProposalVideo
 ShowProposal "1" --> "1" ShowProposalAggregate.ShowDroneQtd
 
-AcceptanceEmail "0..1" <-- "1" ShowProposal
 
 FigurePosition "1" <- "1" FigureEntry
 
