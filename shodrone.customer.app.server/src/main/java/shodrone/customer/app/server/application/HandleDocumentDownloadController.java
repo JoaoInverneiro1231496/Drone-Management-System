@@ -1,15 +1,11 @@
-package application;
+package shodrone.customer.app.server.application;
 
-import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.showProposalManagement.application.ShowProposalInfoController;
-import shodrone.showProposalManagement.domain.ShowProposal;
-import shodrone.showProposalManagement.repositories.ShowProposalRepository;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
-import java.util.Optional;
 
 public class HandleDocumentDownloadController implements HTTPServerHandler {
 
@@ -18,7 +14,7 @@ public class HandleDocumentDownloadController implements HTTPServerHandler {
 
             String[] pathParts = path.split("/");
             if (pathParts.length != 4) {
-                sendResponse(outputStream, "400 Bad Request", "application/json", "{\"error\":\"Invalid path format\"}");
+                sendResponse(outputStream, "400 Bad Request", "shodrone/customer/app/server/application/json", "{\"error\":\"Invalid path format\"}");
                 return;
             }
 
@@ -26,7 +22,7 @@ public class HandleDocumentDownloadController implements HTTPServerHandler {
             try {
                 proposalId = Long.parseLong(pathParts[2]);
             } catch (NumberFormatException e) {
-                sendResponse(outputStream, "400 Bad Request", "application/json", "{\"error\":\"Invalid proposal ID\"}");
+                sendResponse(outputStream, "400 Bad Request", "shodrone/customer/app/server/application/json", "{\"error\":\"Invalid proposal ID\"}");
                 return;
             }
 
@@ -36,7 +32,7 @@ public class HandleDocumentDownloadController implements HTTPServerHandler {
 
             if (documentFilename == null || documentFilename.trim().isEmpty()) {
                 System.out.println("[handleDocumentDownload] No document filename available");
-                sendResponse(outputStream, "404 Not Found", "application/json",
+                sendResponse(outputStream, "404 Not Found", "shodrone/customer/app/server/application/json",
                         "{\"error\":\"No document available for this proposal\"}");
                 return;
             }
@@ -49,7 +45,7 @@ public class HandleDocumentDownloadController implements HTTPServerHandler {
             if (!documentFile.exists() || !documentFile.isFile()) {
 
                 System.out.println("[handleDocumentDownload] File not found in any location");
-                sendResponse(outputStream, "404 Not Found", "application/json",
+                sendResponse(outputStream, "404 Not Found", "shodrone/customer/app/server/application/json",
                         "{\"error\":\"Document file not found: " + documentFilename + "\"}");
                 return;
             }
@@ -60,13 +56,13 @@ public class HandleDocumentDownloadController implements HTTPServerHandler {
                 documentContent = new String(Files.readAllBytes(documentFile.toPath()), "UTF-8");
             } catch (IOException e) {
                 System.err.println("[handleDocumentDownload] Error reading file: " + e.getMessage());
-                sendResponse(outputStream, "500 Internal Server Error", "application/json",
+                sendResponse(outputStream, "500 Internal Server Error", "shodrone/customer/app/server/application/json",
                         "{\"error\":\"Error reading document file: " + escapeJsonString(e.getMessage()) + "\"}");
                 return;
             }
 
             if (documentContent.trim().isEmpty()) {
-                sendResponse(outputStream, "404 Not Found", "application/json",
+                sendResponse(outputStream, "404 Not Found", "shodrone/customer/app/server/application/json",
                         "{\"error\":\"Document file is empty\"}");
                 return;
             }
@@ -89,7 +85,7 @@ public class HandleDocumentDownloadController implements HTTPServerHandler {
             System.err.println("[handleDocumentDownload] Exception: " + e.getMessage());
             e.printStackTrace();
             try {
-                sendResponse(outputStream, "500 Internal Server Error", "application/json",
+                sendResponse(outputStream, "500 Internal Server Error", "shodrone/customer/app/server/application/json",
                         "{\"error\":\"Internal server error: " + escapeJsonString(e.getMessage()) + "\"}");
             } catch (IOException ioException) {
                 System.err.println("[handleDocumentDownload] Error sending error response: " + ioException.getMessage());

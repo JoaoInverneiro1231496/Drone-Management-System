@@ -1,4 +1,6 @@
-import application.ClientHandler;
+package shodrone.customer.app.server;
+
+import shodrone.customer.app.server.application.ClientHandler;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.userManagement.domain.PasswordHasher;
@@ -31,8 +33,12 @@ public class HttpServer {
 
 
     public static void main(String[] args) throws IOException {
+
         AuthzRegistry.configure(PersistenceContext.repositories().users(), new ShodronePasswordPolicy(),
                 new PasswordHasher());
+
+        // ----------------------------
+
         int port = 8081;
         new HttpServer(port).start();
     }

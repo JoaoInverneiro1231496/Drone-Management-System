@@ -524,6 +524,15 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Checks if the show proposal is scheduled.
+     *
+     * @return {@code true} if the proposal was scheduled, {@code false} otherwise
+     */
+    public boolean isScheduled() {
+        return this.status.isScheduled();
+    }
+
+    /**
      * Compares this proposal to another domain object by identity.
      *
      * @param other the object to compare

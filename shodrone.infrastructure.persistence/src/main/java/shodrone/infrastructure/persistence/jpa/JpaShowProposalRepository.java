@@ -72,10 +72,13 @@ public class JpaShowProposalRepository extends JpaAutoTxRepository<ShowProposal,
     }
 
     @Override
-    public Iterable<ShowProposal> findScheduledShows(String ignored) {
+    public Iterable<ShowProposal> findScheduledShows(String customerVAT) {
         final TypedQuery<ShowProposal> query = createQuery(
                 "SELECT p FROM ShowProposal p " +
+                        "JOIN p.showRequest r " +
+                        "JOIN r.customer c " +
                         "WHERE p.status = :status AND " +
+                        "c.vat = :customerVAT AND" +
                         "(p.date.date > :today OR " +
                         "(p.date.date = :today AND p.date.time >= :nowTime))",
                 ShowProposal.class
@@ -87,6 +90,7 @@ public class JpaShowProposalRepository extends JpaAutoTxRepository<ShowProposal,
         query.setParameter("status", ShowProposalStatus.SCHEDULED);
         query.setParameter("today", today);
         query.setParameter("nowTime", nowTime);
+        query.setParameter("customerVAT", VATNumber.valueOf(customerVAT));
 
         return query.getResultList();
     }

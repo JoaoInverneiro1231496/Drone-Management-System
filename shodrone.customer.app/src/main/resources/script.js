@@ -367,8 +367,7 @@ function downloadDocument(proposalId) {
         headers: {
             'Authorization': 'Bearer ' + token
         }
-    })
-        .then(response => {
+    }).then(response => {
             if (response.status === 401) {
                 alert("Session expired. Please login again.");
                 sessionStorage.removeItem('authToken');

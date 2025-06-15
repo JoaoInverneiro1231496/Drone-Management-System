@@ -1,5 +1,6 @@
 package shodrone.showProposalManagement.application;
 
+import org.springframework.data.util.Pair;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.droneModelManagement.domain.DroneModel;
 import shodrone.figureManagement.domain.Figure;
@@ -12,9 +13,7 @@ import shodrone.showProposalPluginManagement.domain.ShowProposalPlugin;
 import shodrone.showRequestManagement.domain.ShowRequest;
 import shodrone.templateManagement.domain.ShowProposalTemplate;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.Optional;
 
 /**
@@ -146,6 +145,10 @@ public class ShowProposalManagementService {
         return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), "SCHEDULED");
     }
 
+    public Iterable<ShowProposal> sentShows(Customer customer) {
+        return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), "SENT");
+    }
+
     /**
      * Retrieves only scheduled shows (to be done) made by the given customer.
      *
@@ -274,5 +277,9 @@ public class ShowProposalManagementService {
         ShowProposal proposal = proposalOpt.get();
 
         return proposal.document();
+    }
+
+    public List<Pair<Integer, String>> getShowFigures(ShowProposal proposal) {
+        return proposal.figures();
     }
 }

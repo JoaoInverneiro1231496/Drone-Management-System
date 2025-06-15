@@ -1,6 +1,6 @@
-package application;
+package shodrone.customer.app.server.application;
 
-import shodrone.showProposalManagement.application.ScheduledShowsInfoController;
+import shodrone.showProposalManagement.application.ShowProposalInfoController;
 import shodrone.showProposalManagement.domain.ShowProposal;
 
 import java.io.IOException;
@@ -9,12 +9,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class HandleShowScheduledShowsController implements HTTPServerHandler {
+public class HandleShowShowProposalsController implements HTTPServerHandler {
 
-    protected void showProposals(OutputStream outputStream) {
+    protected void showProposals(OutputStream outputStream, String currentUserEmail) {
         try {
-            ScheduledShowsInfoController controller = new ScheduledShowsInfoController();
-            Iterable<ShowProposal> showProposals = controller.getProposals();
+            ShowProposalInfoController controller = new ShowProposalInfoController();
+
+            Iterable<ShowProposal> showProposals = controller.getProposals(currentUserEmail);
 
             List<ShowProposal> all = new ArrayList<>();
             showProposals.forEach(all::add);
@@ -24,7 +25,7 @@ public class HandleShowScheduledShowsController implements HTTPServerHandler {
                         String date = d.date() != null ? d.date().toString() : "";
                         String time = d.time() != null ? d.time().toString() : "";
                         String address = d.address() != null ? d.address().toString() : "";
-                        int height = d.height();
+                        int height = d.height() != 0 ? d.height() : 0;
                         int duration = d.duration();
                         String coordinates = d.coordinates() != null ? d.coordinates().toString() : "";
 
@@ -33,11 +34,14 @@ public class HandleShowScheduledShowsController implements HTTPServerHandler {
                         address = escapeJsonString(address);
                         coordinates = escapeJsonString(coordinates);
 
-                        return String.format(
+                        String jsonObj = String.format(
                                 "{\"id\":%d,\"date\":\"%s\",\"time\":\"%s\",\"duration\":%d,\"address\":\"%s\",\"height\":%d,\"coordinates\":\"%s\"}",
                                 d.identity(), date, time, duration, address, height, coordinates);
+
+                        return jsonObj;
                     })
                     .collect(Collectors.joining(",", "[", "]"));
+
 
             String header =
                     "HTTP/1.1 200 OK\r\n" +
@@ -54,7 +58,7 @@ public class HandleShowScheduledShowsController implements HTTPServerHandler {
             e.printStackTrace();
             try {
                 String error = "{\"error\":\"" + escapeJsonString(e.getMessage()) + "\"}";
-                sendResponse(outputStream, "500 Internal Server Error", "application/json", error);
+                sendResponse(outputStream, "500 Internal Server Error", "shodrone/customer/app/server/application/json", error);
             } catch (IOException ioException) {
                 System.err.println("[showProposals] Error sending error response: " + ioException.getMessage());
             }
@@ -62,7 +66,7 @@ public class HandleShowScheduledShowsController implements HTTPServerHandler {
     }
 
     public void sendResponse(OutputStream outputStream, String status, String contentType, String body) throws IOException {
-        sendResponse(outputStream, status, contentType, body.getBytes("UTF-8"));
+        sendResponse(outputStream, status, contentType, body.getBytes());
     }
 
     public void sendResponse(OutputStream outputStream, String status, String contentType, byte[] content) throws IOException {
@@ -70,7 +74,7 @@ public class HandleShowScheduledShowsController implements HTTPServerHandler {
                 "Content-Type: " + contentType + "\r\n" +
                 "Content-Length: " + content.length + "\r\n" +
                 "Access-Control-Allow-Origin: *\r\n\r\n";
-        outputStream.write(header.getBytes("UTF-8"));
+        outputStream.write(header.getBytes());
         outputStream.write(content);
         outputStream.flush();
     }
@@ -78,14 +82,14 @@ public class HandleShowScheduledShowsController implements HTTPServerHandler {
     public String escapeJsonString(String input) {
         if (input == null) return "";
 
-        return input.replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r")
-                .replace("\t", "\\t")
-                .replace("\b", "\\b")
-                .replace("\f", "\\f")
-                .replace("/", "\\/");
+        return input.replace("\\", "\\\\")    // Escape backslashes first
+                .replace("\"", "\\\"")        // Escape double quotes
+                .replace("\n", "\\n")         // Escape newlines
+                .replace("\r", "\\r")         // Escape carriage returns
+                .replace("\t", "\\t")         // Escape tabs
+                .replace("\b", "\\b")         // Escape backspace
+                .replace("\f", "\\f")         // Escape form feed
+                .replace("/", "\\/");         // Escape forward slash (optional but safe)
     }
 
     public String extractJsonValue(String json, String key) {
@@ -96,4 +100,5 @@ public class HandleShowScheduledShowsController implements HTTPServerHandler {
         }
         return null;
     }
+
 }

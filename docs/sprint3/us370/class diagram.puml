@@ -1,0 +1,139 @@
+@startuml
+
+@startuml
+
+    package presentation
+    {
+        class ShowProposalInfoUI
+    }
+
+    package application
+    {
+        class ShowProposalInfoController{
+            + ShowProposalInfoController()
+            + getProposals() : Iterable<ShowProposal>
+        }
+
+        class AuthzRegistry{
+            + authorizationService() : AuthorizationService
+        }
+
+        class AuthorizationService{
+            + ensureAuthenticatedUserHasAnyOf(Role...) : void
+            + session() : UserSession
+        }
+
+        class ShowProposalManagementService{
+            + ShowProposalManagementService(ShowProposalBuilder, ShowProposalRepository)
+            + sentShows(Customer) : Iterable<ShowProposal>
+        }
+
+        class CustomerManagementService{
+            + CustomerManagementService(CustomerBuilder, CustomerRepository)
+            + customerByEmail(String) : Customer
+        }
+    }
+
+    package domain
+    {
+        package repositories
+        {
+            interface ShowProposalRepository{
+                + findShowByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
+            }
+
+            interface CustomerRepository{
+                + findByUser(String) : Customer
+            }
+        }
+    }
+
+    package persistence
+    {
+        package impl
+        {
+            package jpa
+            {
+                class JpaShowProposalRepository{
+                    + findShowByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
+                }
+
+                class JpaCustomerRepository{
+                    + findByUser(String) : Customer
+                }
+
+                class JpaRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                    + customers()
+                }
+            }
+
+            package inmemory
+            {
+                class InMemoryShowProposalRepository{
+                    + findShowByCustomerAndStatus(Customer, String) : Iterable<ShowProposal>
+                }
+
+                class InMemoryCustomerRepository{
+                    + findByUser(String) : Customer
+
+                }
+
+                class InMemoryRepositoryFactory{
+                    + showProposals() : ShowProposalRepository
+                    + customers() : CustomerRepository
+                }
+            }
+        }
+
+        class PersistenceContext{
+            + repositories() : RepositoryFactory
+        }
+
+        interface RepositoryFactory{
+            + showProposals() : ShowProposalRepository
+            + customers() : CustomerRepository
+        }
+    }
+
+    ShowProposalInfoUI ..> ShowProposalInfoController
+
+    ShowProposalInfoController ..> AuthzRegistry
+
+    AuthzRegistry --> "1" AuthorizationService : authorizationSvc
+
+    ShowProposalInfoController --> "1" AuthorizationService : authz
+
+    ShowProposalInfoController ..> PersistenceContext
+    ShowProposalInfoController ..> RepositoryFactory
+
+    ShowProposalInfoController --> "1" ShowProposalManagementService : showService
+
+    ShowProposalManagementService --> "1" ShowProposalRepository : proposalRepository
+
+    ShowProposalInfoController --> "1" CustomerManagementService : customerService
+
+    CustomerManagementService --> "1" CustomerRepository : customerRepository
+
+    PersistenceContext -> "1" RepositoryFactory : theFactory
+
+    RepositoryFactory <|.. InMemoryRepositoryFactory
+    RepositoryFactory <|.. JpaRepositoryFactory
+
+    JpaRepositoryFactory ..> JpaShowProposalRepository
+
+    InMemoryRepositoryFactory ..> InMemoryShowProposalRepository
+
+    ShowProposalRepository <|. JpaShowProposalRepository
+    ShowProposalRepository <|. InMemoryShowProposalRepository
+
+    JpaRepositoryFactory ..> JpaCustomerRepository
+
+    InMemoryRepositoryFactory ..> InMemoryCustomerRepository
+
+    CustomerRepository <|. JpaCustomerRepository
+    CustomerRepository <|. InMemoryCustomerRepository
+
+@enduml
+
+@enduml

@@ -2,11 +2,13 @@ package shodrone.infrastructure.persistence.jpa;
 
 import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
+import jakarta.persistence.TypedQuery;
 import shodrone.categoryManagement.domain.Category;
 import shodrone.customerManagement.domain.Customer;
 import shodrone.figureManagement.domain.Figure;
 import shodrone.figureManagement.domain.FigureCategory;
 import shodrone.figureManagement.domain.FigureKeyword;
+import shodrone.figureManagement.domain.FigureName;
 import shodrone.figureManagement.repositories.FigureRepository;
 import shodrone.infrastructure.Application;
 import shodrone.userManagement.domain.ShodroneUser;
@@ -90,6 +92,16 @@ public class JpaFigureRepository extends JpaAutoTxRepository<Figure, Long, Long>
         }
 
         return filteredFigures;
+    }
+
+    @Override
+    public Figure findByName(String name) {
+        final TypedQuery<Figure> query = createQuery(
+                "SELECT f FROM Figure f" +
+                        " WHERE f.name = :name", Figure.class
+        );
+        query.setParameter("name", FigureName.valueOf(name));
+        return query.getSingleResult();
     }
 
     private String normalize(String input) {

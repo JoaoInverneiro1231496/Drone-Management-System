@@ -1,0 +1,90 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Customer\nRepresentative" as cp
+participant "ShowProposalInfoUI" as UI <<presentation>>
+participant "ShowProposalInfoController" as controller <<application>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+
+participant "AuthorizationService" as AUS <<service>>
+
+participant "ShowProposalManagementService" as SPMS <<service>>
+participant "CustomerManagementService" as CMS <<service>>
+
+database "ShowProposalRepository" as SPR <<repository>>
+
+activate cp
+
+    cp -> UI : asks to see the proposals
+    activate UI
+
+        UI -> controller**: create
+        activate controller
+
+            controller -> AR: authorizationService()
+            activate AR
+
+                AR --> controller: authorizationService
+            deactivate AR
+
+            controller -> PC: repositories()
+            activate PC
+
+                PC -> RF**: crate
+                PC --> controller: factory
+            deactivate PC
+
+            controller -> RF: showProposals()
+            activate RF
+
+                RF --> controller: showProposalRepository()
+            deactivate RF
+
+            controller -> RF : customers()
+            activate RF
+
+                RF --> controller : customerRepository
+            deactivate RF
+
+            controller -> SPMS**: create(showProposalBuilder, showProposalRepository)
+            controller -> CMS**: create (customerBuilder, customerRepository)
+        deactivate controller
+
+        UI -> controller : getProposals(currentUserEmail)
+        activate controller
+
+            controller -> AUS : ensureAuthenticatedUserHasAnyOf(POWER_USER, CUSTOMER)
+
+            controller -> CMS : customerByEmail(currentUserEmail)
+            activate CMS
+
+                CMS --> controller : customer
+            deactivate CMS
+
+            controller -> SPMS : sentShows(customer)
+            activate SPMS
+
+                SPMS -> SPR : findShowByCustomerAndStatus(customerIdentity, status)
+                activate SPR
+
+                    SPR --> SPMS : showProposals
+                deactivate SPR
+
+                SPMS --> controller : showProposals
+            deactivate SPMS
+
+            controller --> UI : showProposals
+        deactivate controller
+
+        UI --> cp : List of proposals
+
+
+
+@enduml

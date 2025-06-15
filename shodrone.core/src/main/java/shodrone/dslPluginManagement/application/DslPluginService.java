@@ -5,6 +5,9 @@ import org.apache.commons.io.FilenameUtils;
 import shodrone.figureManagement.domain.Figure;
 import shodrone.pluginManagement.application.PluginService;
 import shodrone.pluginManagement.application.RunPluginValidation;
+import shodrone.showProposalManagement.domain.ShowProposal;
+
+import java.util.Set;
 
 import java.lang.reflect.Method;
 import java.net.URL;
@@ -104,6 +107,18 @@ public class DslPluginService implements RunPluginValidation {
             return success;
 
         } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public boolean generateShowDocument(ShowProposal proposal, Set<String> dslFiles, String id) {
+        ShowDslGenerator generator = new ShowDslGenerator();
+
+        if(proposal.isScheduled()){
+            generator.generateCompleteShowDSL(dslFiles, id);
+            return true;
+        }else{
+            System.out.println("The given show proposal is not scheduled!\n");
             return false;
         }
     }

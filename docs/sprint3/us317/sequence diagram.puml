@@ -38,7 +38,7 @@ activate crm
             controller -> PC: repositories()
             activate PC
 
-                PC -> RF**: crate
+                PC -> RF**: create
                 PC --> controller: factory
             deactivate PC
 
@@ -77,6 +77,8 @@ activate crm
 
         UI -> controller: acceptProposal(showProposal)
         activate controller
+
+            controller -> AUS: ensureAuthenticatedUserHasAnyOf(CRMCollaboratorRole)
 
             controller -> SPMS: acceptProposal(showProposal)
             activate SPMS

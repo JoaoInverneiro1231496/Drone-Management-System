@@ -1,17 +1,7 @@
-package application;
+package shodrone.customer.app.server.application;
 
-import eapli.framework.infrastructure.authz.application.AuthorizationService;
-import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.domain.model.SystemUser;
-import shodrone.customerManagement.application.CustomerManagementService;
-import shodrone.customerManagement.domain.Customer;
-import shodrone.customerManagement.repositories.CustomerRepository;
-import shodrone.infrastructure.persistence.PersistenceContext;
 import shodrone.showProposalManagement.application.ShowInfoController;
-import shodrone.showProposalManagement.application.ShowProposalManagementService;
 import shodrone.showProposalManagement.domain.ShowProposal;
-import shodrone.showProposalManagement.repositories.ShowProposalRepository;
-import shodrone.userManagement.domain.ShodroneRoles;
 import org.springframework.data.util.Pair;
 
 import java.io.IOException;
@@ -22,12 +12,12 @@ import java.util.stream.Collectors;
 
 public class HandleShowAllShowsController implements HTTPServerHandler {
 
-    protected void showProposals(OutputStream outputStream) {
+    protected void showProposals(OutputStream outputStream, String currentUserEmail) {
         try {
 
             ShowInfoController showInfoController = new ShowInfoController();
 
-            Iterable<ShowProposal> showProposals = showInfoController.getProposals();
+            Iterable<ShowProposal> showProposals = showInfoController.getProposals(currentUserEmail);
             List<ShowProposal> all = new ArrayList<>();
             showProposals.forEach(all::add);
 
@@ -107,7 +97,7 @@ public class HandleShowAllShowsController implements HTTPServerHandler {
             e.printStackTrace();
             try {
                 String error = "{\"error\":\"" + escapeJsonString(e.getMessage()) + "\"}";
-                sendResponse(outputStream, "500 Internal Server Error", "application/json", error);
+                sendResponse(outputStream, "500 Internal Server Error", "shodrone/customer/app/server/application/json", error);
             } catch (IOException ioException) {
                 System.err.println("[showProposals] Error sending error response: " + ioException.getMessage());
             }
