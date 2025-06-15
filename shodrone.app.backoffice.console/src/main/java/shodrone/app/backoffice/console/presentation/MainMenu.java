@@ -43,6 +43,7 @@ import shodrone.app.backoffice.console.presentation.categories.ToggleCategorySta
 import shodrone.app.backoffice.console.presentation.customers.RegisterCustomerUI;
 import shodrone.app.backoffice.console.presentation.droneModels.RegisterDroneModelUI;
 import shodrone.app.backoffice.console.presentation.drones.RegisterDroneUI;
+import shodrone.app.backoffice.console.presentation.dsl.GenerateShowFileUI;
 import shodrone.app.backoffice.console.presentation.dsl.RegisterDSLUI;
 import shodrone.app.backoffice.console.presentation.figures.CatalogUI;
 import shodrone.app.backoffice.console.presentation.figures.DecommissionFigureUI;
@@ -247,6 +248,7 @@ public class MainMenu extends AbstractUI {
         droneTechMenu.addItem(++menuOption, "Register Drone Model", new RegisterDroneModelUI()::show);
         droneTechMenu.addItem(++menuOption, "Register Drone", new RegisterDroneUI()::show);
         droneTechMenu.addItem(++menuOption, "Register DSL", new RegisterDSLUI()::show);
+        droneTechMenu.addItem(++menuOption, "Generate Show File", new GenerateShowFileUI()::show);
         droneTechMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Leaving Drone Tech Menu..."));
 
         return droneTechMenu;
