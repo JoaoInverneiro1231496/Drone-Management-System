@@ -11,11 +11,11 @@ import java.util.stream.Collectors;
 
 public class HandleShowShowProposalsController implements HTTPServerHandler {
 
-    protected void showProposals(OutputStream outputStream) {
+    protected void showProposals(OutputStream outputStream, String currentUserEmail) {
         try {
             ShowProposalInfoController controller = new ShowProposalInfoController();
 
-            Iterable<ShowProposal> showProposals = controller.getProposals();
+            Iterable<ShowProposal> showProposals = controller.getProposals(currentUserEmail);
 
             List<ShowProposal> all = new ArrayList<>();
             showProposals.forEach(all::add);

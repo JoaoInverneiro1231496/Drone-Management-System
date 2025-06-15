@@ -31,8 +31,12 @@ public class HttpServer {
 
 
     public static void main(String[] args) throws IOException {
+
         AuthzRegistry.configure(PersistenceContext.repositories().users(), new ShodronePasswordPolicy(),
                 new PasswordHasher());
+
+        // ----------------------------
+
         int port = 8081;
         new HttpServer(port).start();
     }

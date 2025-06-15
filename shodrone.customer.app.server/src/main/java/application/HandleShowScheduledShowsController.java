@@ -11,10 +11,11 @@ import java.util.stream.Collectors;
 
 public class HandleShowScheduledShowsController implements HTTPServerHandler {
 
-    protected void showProposals(OutputStream outputStream) {
+    protected void showProposals(OutputStream outputStream, String currentUserEmail) {
+
         try {
             ScheduledShowsInfoController controller = new ScheduledShowsInfoController();
-            Iterable<ShowProposal> showProposals = controller.getProposals();
+            Iterable<ShowProposal> showProposals = controller.getProposals(currentUserEmail);
 
             List<ShowProposal> all = new ArrayList<>();
             showProposals.forEach(all::add);

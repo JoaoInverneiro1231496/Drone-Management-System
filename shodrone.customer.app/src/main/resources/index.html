@@ -25,11 +25,11 @@
 </div>
 
 <script>
-    // Check if user is already logged in
+
     document.addEventListener('DOMContentLoaded', function() {
         const token = sessionStorage.getItem('authToken');
         if (token) {
-            // User already has a token, redirect to customer page
+
             window.location.href = "/customerPage.html";
         }
     });

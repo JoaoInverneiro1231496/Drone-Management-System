@@ -77,4 +77,8 @@ public class CustomerManagementService {
     public Customer customerByUser(SystemUser systemUser) {
         return customerRepository.findByUser(systemUser.email().toString());
     }
+
+    public Customer customerByEmail(String email) {
+        return customerRepository.findByUser(email);
+    }
 }

@@ -2,7 +2,7 @@ package application;
 
 import eapli.framework.infrastructure.authz.application.Authenticator;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.domain.model.Role;
+import shodrone.userManagement.domain.ShodroneRoles;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -13,7 +13,8 @@ import java.util.UUID;
 
 public class HandleLoginController implements HTTPServerHandler {
 
-    protected void handleLogin(BufferedReader in, Map<String, String> headers, OutputStream outputStream, Set<String> validTokens) throws IOException {
+    protected void handleLogin(BufferedReader in, Map<String, String> headers, OutputStream outputStream,
+                               Set<String> validTokens, Map<String, String> tokenToUser) throws IOException {
         int contentLength = Integer.parseInt(headers.getOrDefault("content-length", "0"));
         char[] body = new char[contentLength];
         in.read(body);
@@ -22,16 +23,24 @@ public class HandleLoginController implements HTTPServerHandler {
         String email = extractJsonValue(requestBody, "email");
         String password = extractJsonValue(requestBody, "password");
 
-        Authenticator authenticator = AuthzRegistry.authenticationService();
-        boolean success = authenticator.authenticate(email, password, new Role[0]).isPresent();
+        CustomerAppLoginController controller = new CustomerAppLoginController();
+        boolean success = controller.customerLoggedIn(email, password);
 
         if (success) {
             String token = UUID.randomUUID().toString();
+
             validTokens.add(token);
+
+            tokenToUser.put(token, email);
+
             sendResponse(outputStream, "200 OK", "text/plain", token);
         } else {
             sendResponse(outputStream, "401 Unauthorized", "text/plain", "Invalid credentials");
         }
+    }
+
+    protected void handleLogin(BufferedReader in, Map<String, String> headers, OutputStream outputStream, Set<String> validTokens) throws IOException {
+        throw new UnsupportedOperationException("Deve usar a versão com tokenToUser map");
     }
 
     public void sendResponse(OutputStream outputStream, String status, String contentType, String body) throws IOException {

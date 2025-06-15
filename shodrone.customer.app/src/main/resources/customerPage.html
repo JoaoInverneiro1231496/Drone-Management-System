@@ -5,7 +5,7 @@
     <title>Customer Page</title>
     <link rel="stylesheet" href="style.css">
     <script>
-        // Verify authentication on page load
+
         document.addEventListener('DOMContentLoaded', function() {
             const token = sessionStorage.getItem('authToken');
             if (!token) {
@@ -14,12 +14,11 @@
                 return;
             }
 
-            // Optional: Verify token is still valid by making a test request
             verifyTokenValidity(token);
         });
 
         function verifyTokenValidity(token) {
-            // Make a test request to verify the token is still valid
+
             fetch("/customers", {
                 method: 'GET',
                 headers: {
@@ -33,7 +32,6 @@
                         sessionStorage.removeItem('authToken');
                         window.location.href = "/index.html";
                     }
-                    // Se chegou aqui, o token é válido
                     console.log('Token is valid');
                 })
                 .catch(error => {

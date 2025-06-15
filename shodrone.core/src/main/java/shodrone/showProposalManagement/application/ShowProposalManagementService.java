@@ -143,6 +143,10 @@ public class ShowProposalManagementService {
         return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), "SCHEDULED");
     }
 
+    public Iterable<ShowProposal> sentShows(Customer customer) {
+        return proposalRepository.findShowByCustomerAndStatus(customer.identity().toString(), "SENT");
+    }
+
     /**
      * Retrieves only scheduled shows (to be done) made by the given customer.
      *

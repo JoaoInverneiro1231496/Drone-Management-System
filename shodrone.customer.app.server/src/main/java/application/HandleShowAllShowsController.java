@@ -22,12 +22,12 @@ import java.util.stream.Collectors;
 
 public class HandleShowAllShowsController implements HTTPServerHandler {
 
-    protected void showProposals(OutputStream outputStream) {
+    protected void showProposals(OutputStream outputStream, String currentUserEmail) {
         try {
 
             ShowInfoController showInfoController = new ShowInfoController();
 
-            Iterable<ShowProposal> showProposals = showInfoController.getProposals();
+            Iterable<ShowProposal> showProposals = showInfoController.getProposals(currentUserEmail);
             List<ShowProposal> all = new ArrayList<>();
             showProposals.forEach(all::add);
 
