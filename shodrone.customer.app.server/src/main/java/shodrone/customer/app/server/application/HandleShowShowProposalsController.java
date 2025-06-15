@@ -1,4 +1,4 @@
-package application;
+package shodrone.customer.app.server.application;
 
 import shodrone.showProposalManagement.application.ShowProposalInfoController;
 import shodrone.showProposalManagement.domain.ShowProposal;
@@ -58,7 +58,7 @@ public class HandleShowShowProposalsController implements HTTPServerHandler {
             e.printStackTrace();
             try {
                 String error = "{\"error\":\"" + escapeJsonString(e.getMessage()) + "\"}";
-                sendResponse(outputStream, "500 Internal Server Error", "application/json", error);
+                sendResponse(outputStream, "500 Internal Server Error", "shodrone/customer/app/server/application/json", error);
             } catch (IOException ioException) {
                 System.err.println("[showProposals] Error sending error response: " + ioException.getMessage());
             }

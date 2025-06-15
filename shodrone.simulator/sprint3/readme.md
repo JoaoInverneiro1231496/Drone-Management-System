@@ -78,7 +78,7 @@ Upon completion of the simulation, the report thread uses this data to generate 
 
 | Elements of the group: | 1231493 | 1231496 | 1222065 | 1230975 |
 |------------------------|---------|---------|---------|---------|
-| Contribution (%):      | 25      | 25      | 25      | 25      |
+| Contribution (%):      | 25      | 35      | 25      | 15      |
 
 
 

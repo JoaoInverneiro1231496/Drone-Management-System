@@ -1,8 +1,4 @@
-package application;
-
-import eapli.framework.infrastructure.authz.application.Authenticator;
-import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import shodrone.userManagement.domain.ShodroneRoles;
+package shodrone.customer.app.server.application;
 
 import java.io.BufferedReader;
 import java.io.IOException;

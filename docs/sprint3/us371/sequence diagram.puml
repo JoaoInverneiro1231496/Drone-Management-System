@@ -1,0 +1,93 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Customer\nRepresentative" as cp
+participant "ShowProposalInfoUI" as UI <<presentation>>
+participant "ShowProposalInfoController" as CTRL <<application>>
+
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+
+participant "ShowProposalManagementService" as SPMS <<service>>
+participant "CustomerManagementService" as CMS <<service>>
+
+database "ShowProposalRepository" as SPR <<repository>>
+participant "ShowProposal" as SP <<domain>>
+
+activate cp
+
+    cp -> UI : asks to see the proposals
+    activate UI
+
+        UI -> CTRL**: create
+        activate CTRL
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF**: crate
+                PC --> CTRL: factory
+            deactivate PC
+
+            CTRL -> RF: showProposals()
+            activate RF
+
+                RF --> CTRL: showProposalRepository()
+            deactivate RF
+
+            CTRL -> RF : customers()
+            activate RF
+
+                RF --> CTRL : customerRepository
+            deactivate RF
+
+            CTRL -> SPMS**: create(showProposalBuilder, showProposalRepository)
+            CTRL -> CMS**: create (customerBuilder, customerRepository)
+        deactivate CTRL
+
+        UI -> CTRL : getProposals()
+        activate CTRL
+
+       
+
+            CTRL -> SPMS : proposalsByCustomerAndStatus(customer, status)
+            activate SPMS
+
+                SPMS -> SPR : findShowByCustomerAndStatus(customerIdentity, status)
+                activate SPR
+
+                    SPR --> SPMS : showProposals
+                deactivate SPR
+
+                SPMS --> CTRL : showProposals
+            deactivate SPMS
+
+            CTRL --> UI : showProposals
+        deactivate CTRL
+
+        UI --> cp : List of proposals
+        
+        cp -> UI: Accept/reject a proposal
+        
+        UI -> CTRL: acceptProposal(proposal) / declineProposal(proposal)
+        activate CTRL
+
+        CTRL -> SPMS: acceptProposal(proposal) / declineProposal(proposal)
+        activate SPMS
+
+        SPMS -> SP : proposal.accept() / proposal.decline()
+        activate SP
+
+        SP --> SPMS : showProposal
+        deactivate SP
+
+        SPMS -> SPR: save(showProposal)
+        activate SPR
+
+
+
+@enduml

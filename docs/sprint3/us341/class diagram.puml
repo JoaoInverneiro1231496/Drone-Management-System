@@ -5,8 +5,6 @@ package presentation{
 
 }
 
-package figureManagement{
-
     package domain{
 
         package model{
@@ -53,45 +51,26 @@ package figureManagement{
               + getExclusivityStatus() : exclusivityStatus
               + getStatus() : status
             }
-        }
-
-
-        package repositories{
-            interface FigureRepository {
-                + save(figure): Figure
-            }
-        }
-    }
-
-}
-
-
-
-package dslVersionManagement{
-
-    package domain{
-
-        package model{
 
             class DSLVersion {
-              - version: Version
+                - version: Version
             }
 
 
             class Version {
                 - version: String
             }
-
-
         }
+
 
         package repositories{
             interface DSLVersionRepository {
+                + findAll() : Iterable<DSLVersion>
             }
         }
     }
 
-}
+
 
 
 
@@ -99,15 +78,20 @@ package application{
 
 
     class RegisterFigureController {
-        + registerFigure(...)
+        + RegisterFigureController()
+        + getVersions() : Iterable<DSLVersion>
+        + registerFigure(String, String, String, String,\n Set<String>, Set<Category>, Customer,\n SystemUser String, DSLVersion)
     }
 
-    class FigureManagerService {
-        + registerNewFigure(...)
+
+    class DSLVersionService {
+        + DSLVersionService(DslVersionRepository)
+        + getVersions()
     }
 
-    class DSLVersionManagerService {
-        + getDSLVersions()
+    class DSLPluginService{
+        + DSLPluginService()
+        + runPluginValidation(String, String)
     }
 
     class AuthzRegistry{
@@ -128,11 +112,8 @@ package persistence
             package jpa
             {
 
-                class JpaFigureRepository{
-                    + save(figure): Figure
-                }
-
                 class JpaDSLVersionRepository{
+                    + findAll() : Iterable <DSLVersion>
                 }
 
                 class JpaRepositoryFactory{
@@ -144,16 +125,12 @@ package persistence
             package inmemory
             {
 
-                class InMemoryFigureRepository{
-                    + save(figure): Figure
-                }
-
                 class InMemoryDSLVersionRepository{
+                    + findAll() : Iterable <DSLVersion>
                 }
 
 
                 class InMemoryRepositoryFactory{
-                    + figures() : FigureRepository
                     + dslVersions() : DSLVersionRepository
                 }
             }
@@ -165,7 +142,6 @@ package persistence
         }
 
         interface RepositoryFactory{
-            + figures() : FigureRepository
             + dslVersions() : DSLVersionRepository
         }
     }
@@ -179,14 +155,12 @@ Figure "1" --> "1" FigureDSL
 
 RegisterFigureUI --> RegisterFigureController
 
-RegisterFigureController ...> PersistenceContext
+RegisterFigureController ..> PersistenceContext
 RegisterFigureController ..> RepositoryFactory
 
 JpaRepositoryFactory ..|> RepositoryFactory
 InMemoryRepositoryFactory ..|> RepositoryFactory
 
-InMemoryFigureRepository <.. InMemoryRepositoryFactory
-JpaFigureRepository <.. JpaRepositoryFactory
 
 InMemoryDSLVersionRepository <.. InMemoryRepositoryFactory
 JpaDSLVersionRepository <.. JpaRepositoryFactory
@@ -194,23 +168,15 @@ JpaDSLVersionRepository <.. JpaRepositoryFactory
 
 PersistenceContext -> "1" RepositoryFactory : theFactory
 
-
-FigureRepository <|.. InMemoryFigureRepository
-FigureRepository <|.. JpaFigureRepository
-
-
 DSLVersionRepository <|... InMemoryDSLVersionRepository
 DSLVersionRepository <|... JpaDSLVersionRepository
 
 
-Figure <-- FigureRepository
-
-RegisterFigureController ----> "1" FigureManagerService : figureSvc
-RegisterFigureController ----> "1" DSLVersionManagerService : dslVersionSvc
+RegisterFigureController ----> "1" DSLVersionService : dslVersionSvc
+RegisterFigureController ----> "1" DSLPluginService : dslPluginSvc
 
 
-FigureManagerService ----> "1" FigureRepository
-DSLVersionManagerService -----> "1" DSLVersionRepository
+DSLVersionService -----> "1" DSLVersionRepository
 
 AuthzRegistry <. RegisterFigureController
 AuthzRegistry --> "1" AuthorizationService : authz

@@ -2,13 +2,14 @@
 
     package presentation
     {
-        class RegisterProposalTemplateUI{}
+        class RegisterShowProposalTemplateUI{}
     }
 
     package application
     {
-        class RegisterProposalTemplateController{
-            + registerProposalTemplate(String name, String fileName): boolean
+        class RegisterTemplateController{
+            + getPlugins() : Iterable <ShowProposalPlugin>
+            + registerProposalTemplate(String, String, ShowProposalPlugin): boolean
         }
 
         class AuthzRegistry{
@@ -19,28 +20,32 @@
             + ensureAuthenticatedUserHasAnyOf(Role...) : void
         }
 
-        class ProposalTemplateService {
-            + save(proposalTemplate): ProposalTemplate
+        class TemplateManagementService {
+            + registerProposalTemplate(String, String, ShowProposalPlugin): boolean
             + send(ProposalTemplate): boolean
         }
 
-
+        class ShowProposalPluginService{
+            + allPlugins() : Iterable <ShowProposalPlugin>
+            + runPlugin(String) : boolean
+        }
     }
 
     package domain
     {
         package model
         {
-            class ProposalTemplate {
+            class ShowProposalTemplate {
                 - name : ProposalTemplateName
                 - templateFormat : TemplateFormat
+                + makeTemplate(String, String, ShowProposalPlugin)
             }
         }
 
         package repositories {
 
-            interface ProposalTemplateRepository {
-                + save(proposalTemplate): ProposalTemplate
+            interface TemplateRepository {
+                + save(ShowProposalTemplate): ShowProposalTemplate
             }
         }
     }
@@ -52,24 +57,24 @@
             package jpa
             {
 
-                class JpaProposalTemplateRepository {
-                    + save(proposalTemplate): ProposalTemplate
+                class JpaTemplateRepository {
+                    + save(ShowProposalTemplate): ShowProposalTemplate
                 }
 
                 class JpaRepositoryFactory {
-                    + proposalTemplates() : ProposalTemplateRepository
+                    + templates() : TemplateRepository
                 }
             }
 
             package inmemory
             {
 
-                class InMemoryProposalTemplateRepository {
+                class InMemoryTemplateRepository {
                     + getTestedShowProposal(): Iterable<ShowProposal>
                 }
 
                 class InMemoryRepositoryFactory{
-                    + proposalTemplates() : ProposalTemplateRepository
+                    + templates() : TemplateRepository
                 }
             }
         }
@@ -79,18 +84,18 @@
         }
 
         interface RepositoryFactory{
-            + proposalTemplates() : ProposalTemplateRepository
+            + templates() : TemplateRepository
         }
     }
 
-    RegisterProposalTemplateUI ..> RegisterProposalTemplateController
+    RegisterShowProposalTemplateUI ..> RegisterTemplateController
 
-    RegisterProposalTemplateController ..> AuthzRegistry
+    RegisterTemplateController ..> AuthzRegistry
 
-    RegisterProposalTemplateController --> "1" AuthorizationService : authz
+    RegisterTemplateController --> "1" AuthorizationService : authz
 
-    RegisterProposalTemplateController ..> PersistenceContext
-    RegisterProposalTemplateController ..> RepositoryFactory
+    RegisterTemplateController ..> PersistenceContext
+    RegisterTemplateController ..> RepositoryFactory
 
     AuthzRegistry --> "1" AuthorizationService : authorizationSvc
 
@@ -99,16 +104,17 @@
     RepositoryFactory <|.. InMemoryRepositoryFactory
     RepositoryFactory <|.. JpaRepositoryFactory
 
-    JpaRepositoryFactory ..> JpaProposalTemplateRepository
+    JpaRepositoryFactory ..> JpaTemplateRepository
 
-    InMemoryRepositoryFactory ..> InMemoryProposalTemplateRepository
+    InMemoryRepositoryFactory ..> InMemoryTemplateRepository
 
-    RegisterProposalTemplateController --> "1" ProposalTemplateService : proposalTemplateService
+    RegisterTemplateController --> "1" TemplateManagementService : templateManagementService
+    RegisterTemplateController --> "1" ShowProposalPluginService : showProposalPluginService
 
-    ProposalTemplateService --> "1" ProposalTemplateRepository : proposalTemplateRepository
+    TemplateManagementService --> "1" TemplateRepository : templateRepository
 
-    ProposalTemplateRepository <|. JpaProposalTemplateRepository
-    ProposalTemplateRepository <|. InMemoryProposalTemplateRepository
+    TemplateRepository <|. JpaTemplateRepository
+    TemplateRepository <|. InMemoryTemplateRepository
 
-    ProposalTemplateRepository -> ProposalTemplate
+    TemplateRepository -> ShowProposalTemplate
 @enduml
