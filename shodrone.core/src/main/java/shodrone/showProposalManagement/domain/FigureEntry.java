@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import shodrone.figureManagement.domain.Figure;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Represents an entry of a {@link Figure} with an associated {@link FigurePosition} in a proposal.
@@ -94,6 +95,15 @@ public class FigureEntry implements AggregateRoot<Long> {
      */
     public int figurePosition() {
         return this.figurePosition.position();
+    }
+
+    /**
+     * Returns the drone type models of the figure.
+     *
+     * @return the drone type models list of String
+     */
+    public List<DroneTypeModel> droneTypeModels() {
+        return this.models;
     }
 
     /**

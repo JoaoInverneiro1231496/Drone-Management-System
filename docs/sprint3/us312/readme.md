@@ -107,10 +107,15 @@ Include here the main tests used to validate the functionality. Focus on how the
 **Refers to Acceptance Criteria:** US312.1
 
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+```java
+@Test
+void constructorShouldCreateValidFigureEntry() {
+    FigureEntry figureEntry = new FigureEntry(testFigure, testPosition, testDroneTypeModels);
+
+    assertNotNull(figureEntry);
+    assertEquals(testFigure.name().toString(), figureEntry.figure());
+    assertEquals(testPosition.position(), figureEntry.figurePosition());
+    assertEquals(testDroneTypeModels, figureEntry.droneTypeModels());
 }
 ````
 
