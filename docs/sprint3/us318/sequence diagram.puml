@@ -17,7 +17,9 @@ participant "AuthorizationService" as AS <<service>>
 
 participant "ProposalTemplatePlugin" as PLGIN <<plugin>>
 
-participant "ProposalTemplateService" as PTS <<service>>
+participant "TemplateManagementService" as PTS <<service>>
+
+participant "ShowProposalPluginService" as SPPS <<service>>
 
 participant "ProposalTemplate" as PT <<domain>>
 
@@ -45,11 +47,21 @@ activate CRMMan
                 PC --> CTRL :factory
             deactivate PC
 
-            CTRL -> RF : proposalTemplates()
+            CTRL -> RF : templates()
             activate RF
 
-                RF --> CTRL : proposalTemplateRepository
+                RF --> CTRL : templateRepository
             deactivate RF
+
+            CTRL -> RF : showProposalPlugins()
+            activate RF
+
+                RF --> CTRL : showProposalPluginRepository
+            deactivate RF
+
+            CTRL -> PTS** : create(templateRepository)
+            CTRL -> SPPS** : create(showProposalPluginRepository)
+
             deactivate CTRL
 
         UI --> CRMMan: Asks for the name and the template file
@@ -58,29 +70,47 @@ activate CRMMan
     CRMMan -> UI: Provides the requested data
     activate UI
 
-    UI -> UI: keep data
+    UI -> CTRL : getPlugins()
+    activate CTRL
 
-        UI --> CRMMan: Displays the provided information for \nconfirmation
+        CTRL -> SPPS : allPlugins()
+        activate SPPS
+
+            SPPS --> CTRL: plugins
+        deactivate SPPS
+
+        CTRL --> UI : plugins
+    deactivate CTRL
+
+    UI --> CRMMan : List of plugins
+    deactivate UI
+
+    CRMMan -> UI : Selects plugin
+
+    activate UI
+
+    UI --> CRMMan: Displays the provided information for \nconfirmation
     deactivate UI
 
     CRMMan -> UI: Confirms the data
     activate UI
 
-    UI -> CTRL: registerProposalTemplate(name, fileName)
+    UI -> CTRL: registerTemplate(templateName, fileName, plugin)
     activate CTRL
 
     CTRL -> AS: ensureAuthenticatedUserHasAnyOf(CRMManagerRole)
 
-    CTRL -> PLGIN: test(templateFormat)
-    activate PLGIN
 
-    PLGIN --> CTRL: true/false
-    deactivate PLGIN
-
-    CTRL -> PTS: createTemplate(name, templateFormat)
+    CTRL -> PTS: registerTemplate(name, templateFormat, plugin)
     activate PTS
 
-    PTS -> PT**: create(name, fileInfo)
+    PTS -> PT**: makeTemplate(name, fileInfo, plugin)
+
+    PTS -> SPPS : runPlugin(fileName)
+    activate SPPS
+
+        SPPS --> PTS : true/false
+    deactivate SPPS
 
     PTS -> SPTR: save(createdProposalTemplate)
     activate SPTR

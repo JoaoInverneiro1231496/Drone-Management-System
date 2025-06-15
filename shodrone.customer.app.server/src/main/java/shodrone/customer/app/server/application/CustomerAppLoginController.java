@@ -1,4 +1,4 @@
-package application;
+package shodrone.customer.app.server.application;
 
 import eapli.framework.infrastructure.authz.application.AuthenticationService;
 import eapli.framework.infrastructure.authz.application.Authenticator;

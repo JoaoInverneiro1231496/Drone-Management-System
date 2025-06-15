@@ -1,4 +1,4 @@
-package application;
+package shodrone.customer.app.server.application;
 
 import java.io.*;
 import java.net.Socket;
@@ -185,8 +185,8 @@ public class ClientHandler implements Runnable {
         switch (fname.substring(fname.lastIndexOf('.') + 1)) {
             case "html": return "text/html";
             case "css":  return "text/css";
-            case "js":   return "application/javascript";
-            default:     return "application/octet-stream";
+            case "js":   return "shodrone/customer/app/server/application/javascript";
+            default:     return "shodrone/customer/app/server/application/octet-stream";
         }
     }
 }

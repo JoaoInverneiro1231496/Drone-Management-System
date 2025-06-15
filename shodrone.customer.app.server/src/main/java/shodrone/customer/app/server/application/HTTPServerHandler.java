@@ -1,4 +1,4 @@
-package application;
+package shodrone.customer.app.server.application;
 
 import java.io.IOException;
 import java.io.OutputStream;

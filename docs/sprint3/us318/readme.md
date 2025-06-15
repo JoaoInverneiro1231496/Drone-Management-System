@@ -47,13 +47,23 @@ The plugin (already registered in the system) will validate the template before 
 
 ### 4.1. Realization
 
+![Sequence Diagram](sequence%20diagram.svg)
+
+### 4.2. Class Diagram
+
 ![a class diagram](class%20diagram.svg "A Class Diagram")
 
 ### 4.3. Applied Patterns
 
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
+
 ### 4.4. Acceptance Tests
 
-Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
 
 **Test 1:** *Verifies that it is not possible to ...*
 
@@ -69,9 +79,188 @@ public void ensureXxxxYyyy() {
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**RegisterTemplateController**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+````java
+public class RegisterTemplateController {
+    private final AuthorizationService authz;
+    private final TemplateManagementService templateService;
+    private final ShowProposalPluginService showProposalPluginService;
+
+    public RegisterTemplateController() {
+        TemplateRepository templateRepo = PersistenceContext.repositories().templates();
+        ShowProposalPluginRepository pluginRepository = PersistenceContext.repositories().showProposalPlugins();
+
+        authz = AuthzRegistry.authorizationService();
+        templateService = new TemplateManagementService(templateRepo);
+        showProposalPluginService = new ShowProposalPluginService(pluginRepository);
+    }
+
+    public Iterable<ShowProposalPlugin> getPlugins(){
+        return showProposalPluginService.allplugins();
+    }
+
+    public boolean registerTemplate(String templateName, String fileName, ShowProposalPlugin plugin) {
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_MANAGER);
+
+        return templateService.registerTemplate(templateName, fileName, plugin);
+
+    }
+}
+````
+
+**TemplateManagementService**
+
+````java
+public class TemplateManagementService {
+    private final TemplateRepository templateRepository;
+
+    public TemplateManagementService(TemplateRepository templateRepository) {
+        this.templateRepository = templateRepository;
+    }
+
+    public boolean registerTemplate(String templateName, String fileName, ShowProposalPlugin plugin) {
+        ShowProposalTemplate template = TemplateFactory.makeTemplate(templateName, fileName, plugin);
+
+        PluginService pluginService = new PluginService("showProposal", plugin.pluginFile());
+
+        try {
+            boolean success = pluginService.runPlugin("templateFiles/" + fileName);
+            if (success) {
+                return (this.templateRepository.save(template) != null);
+            }
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
+
+    }
+    
+    public Iterable<ShowProposalTemplate> allTemplates() {
+        return this.templateRepository.findAll();
+    }
+}
+````
+
+**ShowProposalPluginService**
+
+````java
+public class ShowProposalPluginService implements RunPluginValidation {
+
+    private final AuthorizationService authz;
+    private final ShowProposalPluginRepository showProposalPluginRepository;
+    private final TemplateRepository templateRepository;
+
+    private final String pluginType = "showProposal";
+
+    public ShowProposalPluginService(ShowProposalPluginRepository showProposalPluginRepository) {
+        this.authz = AuthzRegistry.authorizationService();
+        this.showProposalPluginRepository = showProposalPluginRepository;
+        this.templateRepository = PersistenceContext.repositories().templates();
+    }
+
+    public ShowProposalPlugin registerPlugin(String pluginName, String fileName) {
+        ShowProposalPlugin plugin = new ShowProposalPlugin(PluginName.valueOf(pluginName), PluginFileName.valueOf(fileName));
+        return this.showProposalPluginRepository.save(plugin);
+    }
+
+    public Iterable<ShowProposalPlugin> allplugins() {
+        return this.showProposalPluginRepository.findAll();
+    }
+
+    public String generateDocument(ShowProposal showProposal){
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_MANAGER);
+
+        SystemUser author = authz.session().get().authenticatedUser();
+        DocumentGenerator generator = new DocumentGenerator();
+        return generator.generate(showProposal, author.name().toString());
+    }
+
+    public boolean runPlugin(String fileToBeTested, ShowProposal proposal) {
+        ShowProposalPlugin plugin = getPluginByTemplateName(proposal.templateName());
+        return runPluginValidation(fileToBeTested, plugin.pluginFile());
+    }
+
+    @Override
+    public boolean runPluginValidation(String fileToBeTested, String pluginGrammar) {
+
+        PluginService pluginService = new PluginService(pluginType, pluginGrammar);
+
+        try {
+
+            System.out.println("\nTesting if the generated Show Proposal Document is valid according to the plugin...\n");
+
+            // Run parsers
+            boolean success = pluginService.runPlugin(fileToBeTested);
+
+            if(success) {
+                System.out.println("The generated Show Proposal Document pass the plugin as expected!\n");
+            } else {
+                System.out.println("The generated Show Proposal Document didn't pass the plugin as expected!\n");
+            }
+
+            return success;
+
+        } catch (Exception e) {
+            return false;
+        }
+
+    }
+
+    public ShowProposalPlugin getPluginByTemplateName(String templateName) {
+        return this.templateRepository.findShowProposalPluginByTemplateName(templateName);
+    }
+}
+````
+
+**ShowProposalTemplate**
+
+````java
+public class ShowProposalTemplate implements AggregateRoot<Long> {
+
+    private Long id;
+
+    private TemplateName name;
+
+    private TemplateFormat format;
+
+    private ShowProposalPlugin plugin;
+    
+    private Long version;
+
+    public ShowProposalTemplate(TemplateName name, TemplateFormat format, ShowProposalPlugin plugin) {
+        Preconditions.noneNull(name, format, plugin);
+        this.name = name;
+        this.format = format;
+        this.plugin = plugin;
+    }
+
+    protected ShowProposalTemplate() {
+        // for ORM only
+    }
+
+    public TemplateName name() {
+        return this.name;
+    }
+
+    public TemplateFormat format() {return this.format;}
+
+    @Override
+    public boolean sameAs(Object other) {
+        if (!(other instanceof ShowProposalTemplate)) return false;
+        return this.name.equals(((ShowProposalTemplate) other).name);
+    }
+
+    @Override
+    public Long identity() {
+        return this.id;
+    }
+
+    //Created to be called only in InMemoryTemplateRepository
+    public ShowProposalPlugin plugin() { return this.plugin; }
+}
+````
 
 ## 6. Integration/Demonstration
 

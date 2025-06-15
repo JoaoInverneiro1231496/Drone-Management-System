@@ -62,31 +62,184 @@ proposal and formatted using a predefined template (validated with a plugin).*
 
 ### 4.1. Realization
 
+![Sequence Diagram](sequence%20diagram.svg)
+
+### 4.2. Class Diagram
+
 ![a class diagram](class%20diagram.svg "A Class Diagram")
 
 ### 4.3. Applied Patterns
 
+- Aggregate
+- Entity
+- Value Object
+- Service
+- MVC
+- Layered Architecture
+
 ### 4.4. Acceptance Tests
 
-Include here the main tests used to validate the functionality. Focus on how they relate to the acceptance criteria. May be automated or manual tests.
 
-**Test 1:** *Verifies that it is not possible to ...*
-
-**Refers to Acceptance Criteria:** US101.1
+**Test 1:** *Verifies that it is possible set status as SENT*
 
 
-```
-@Test(expected = IllegalArgumentException.class)
-public void ensureXxxxYyyy() {
-	...
+
+```java
+@Test
+void sendShouldSetStatusToSent() {
+  ShowProposal proposal = createOpenProposal();
+  completeShowProposal(proposal);
+  proposal.test();
+  proposal.addDocument(document);
+  proposal.send();
+  assertEquals(ShowProposalStatus.SENT.toString(), proposal.status());
+}
+````
+**Test 2:** *Verifies that it shouldn't send if the show is not TESTED*
+
+**Refers to Acceptance Criteria:** US316.2
+
+````java
+@Test
+void sendShouldThrowIfNotTested() {
+    ShowProposal proposal = createOpenProposal();
+    assertThrows(IllegalStateException.class, proposal::send);
+}
+````
+
+**Test 3:** *Verifies that it shouldn't send if the show does not have a document*
+
+
+````java
+@Test
+void sendShouldThrowIfDoesntHaveDocument() {
+  ShowProposal proposal = createOpenProposal();
+  completeShowProposal(proposal);
+  proposal.test();
+  proposal.addDocument(document);
+  proposal.send();
+  assertThrows(IllegalStateException.class, proposal::send);
 }
 ````
 
 ## 5. Implementation
 
-*In this section the team should present, if necessary, some evidencies that the implementation is according to the design. It should also describe and explain other important artifacts necessary to fully understand the implementation like, for instance, configuration files.*
+**SendShowProposalController**
 
-*It is also a best practice to include a listing (with a brief summary) of the major commits regarding this requirement.*
+````java
+public class SendShowProposalController {
+
+    private final AuthorizationService authz;
+    private final ShowProposalManagementService showService;
+
+    public SendShowProposalController() {
+        ShowProposalRepository showRepository = PersistenceContext.repositories().showProposals();
+        this.authz = AuthzRegistry.authorizationService();
+        this.showService = new ShowProposalManagementService(new ShowProposalBuilder(), showRepository);
+    }
+
+    public Iterable<ShowProposal> getShowProposals() {
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        return showService.getTestedAndWithDocumentShowProposals();
+    }
+
+    public boolean addDocument(ShowProposal proposal) {
+        // Ensure the user performing the action has the proper privileges
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.CRM_COLLABORATOR);
+
+        try {
+            showService.send(proposal);
+            return true;
+        }catch (IllegalArgumentException e){
+            return false;
+        }
+    }
+
+    public void send(ShowProposal proposal) {
+        showService.send(proposal);
+    }
+
+}
+````
+
+**ShowProposalManagementService**
+
+````java
+public class ShowProposalManagementService {
+    private final ShowProposalRepository proposalRepository;
+    private final ShowProposalBuilder proposalBuilder;
+
+    public ShowProposalManagementService(ShowProposalBuilder proposalBuilder, ShowProposalRepository proposalRepository) {
+        this.proposalBuilder = proposalBuilder;
+        this.proposalRepository = proposalRepository;
+    }
+
+    public void send(ShowProposal proposal) {
+        proposal.send();
+    }
+
+    public Iterable<ShowProposal> getTestedAndWithDocumentShowProposals() {
+        return proposalRepository.findTestedAndWithDocumentShowProposals();
+    }
+}
+````
+
+**ShowProposal**
+
+````java
+public class ShowProposal implements AggregateRoot<Long> {
+
+    private Long id;
+
+    private ShowPlace place;
+
+    private Coordinates coordinates;
+
+    private ShowDuration duration;
+
+    private ShowDate date;
+
+    private ShowDroneQtd droneQtd;
+
+    private ShowProposalStatus status;
+
+    private ShowProposalTemplate template;
+
+    private ShowRequest showRequest;
+
+    private Set<FigureEntry> figureEntries = new HashSet<>();
+    ;
+
+    private ShowProposalVideo video;
+
+    private List<DroneModelEntry> modelEntries = new ArrayList<>();
+
+    private ShowProposalDocument document;
+
+    private Long version;
+
+    public ShowProposal(ShowRequest request, ShowPlace place, Coordinates coordinates, ShowDuration duration,
+                        ShowDate date, ShowDroneQtd quantity, ShowProposalTemplate template) {
+        Preconditions.noneNull(request, place, coordinates, duration, date, quantity, template);
+        this.showRequest = request;
+        this.place = place;
+        this.coordinates = coordinates;
+        this.duration = duration;
+        this.date = date;
+        this.droneQtd = quantity;
+        this.template = template;
+        this.status = ShowProposalStatus.OPEN;
+    }
+
+    public void send() {
+        if (!status.isTested()) throw new IllegalStateException("Only tested proposals can be sent.");
+        if (document == null) throw new IllegalStateException("Only proposals with generated document can be sent.");
+        this.status = ShowProposalStatus.SENT;
+    }
+}
+````
 
 ## 6. Integration/Demonstration
 

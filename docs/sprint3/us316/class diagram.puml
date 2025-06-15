@@ -8,7 +8,7 @@
     package application
     {
         class SendShowProposalController{
-            + getTestedShowProposal(): Iterable<ShowProposal>
+            + getShowProposals(): Iterable<ShowProposal>
             + send(ShowProposal): boolean
         }
 
@@ -21,7 +21,7 @@
         }
 
         class ShowProposalManagementService {
-            + getTestedShowProposal(): Iterable<ShowProposal>
+            + getTestedAndWithDocumentShowProposals(): Iterable<ShowProposal>
             + send(ShowProposal): boolean
         }
 
@@ -47,7 +47,7 @@
         package repositories {
 
             interface ShowProposalRepository {
-                + getTestedShowProposal(): Iterable<ShowProposal>
+                + findTestedAndWithDocumentShowProposals(): Iterable<ShowProposal>
             }
         }
     }
@@ -60,7 +60,7 @@
             {
 
                 class JpaShowProposalRepository {
-                    + getTestedShowProposal(): Iterable<ShowProposal>
+                    + findTestedAndWithDocumentShowProposals(): Iterable<ShowProposal>
                 }
 
                 class JpaRepositoryFactory {
@@ -72,7 +72,7 @@
             {
 
                 class InMemoryShowProposalRepository {
-                    + getTestedShowProposal(): Iterable<ShowProposal>
+                    + findTestedAndWithDocumentShowProposals(): Iterable<ShowProposal>
                 }
 
                 class InMemoryRepositoryFactory{

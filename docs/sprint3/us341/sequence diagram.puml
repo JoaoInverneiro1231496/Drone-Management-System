@@ -8,16 +8,18 @@ autonumber
 actor "Show \nDesigner" as SD
 participant ":RegisterFigureUI" as UI <<presentation>>
 participant "RegisterFigureController" as CTRL <<application>>
-participant "PersistenceContext" as PS <<persistence>>
+
+participant "AuthzRegistry" as AR <<application>>
+participant "AuthorizationService" as AUS <<service>>
+
+
+participant "PersistenceContext" as PC <<persistence>>
 participant "RepositoryFactory" as RF <<factory>>
 
-participant "DSLVersionManagerService" as DSLVS <<service>>
+participant "DSLVersionService" as DSLVS <<service>>
+participant "DSLPluginService" as DSLPS <<service>>
 
-database FigureRepository as FR <<repository>>
 database DSLVersionRepository as DSLVR <<repository>>
-database DSLPluginRepository as DSLPR <<repository>>
-
-participant "DSLPlugin" as DSLP <<plugin>>
 
 
 activate SD
@@ -26,46 +28,31 @@ activate SD
     activate UI
 
     UI -> CTRL** : create
-                activate CTRL
+    activate CTRL
 
-                    CTRL -> PS: repositories()
-                    activate PS
+        CTRL -> AR: authorizationService()
+        activate AR
 
-                        PS -> RF: create()
-                        activate RF
+            AR --> CTRL: authorizationService
+        deactivate AR
 
-                            RF -> FR: create()
-                            activate FR
-                            deactivate FR
+        CTRL -> PC: repositories()
+        activate PC
 
-                        deactivate RF
+            PC -> RF**: create
+            PC --> CTRL: factory
+        deactivate PC
 
-                        PS --> CTRL: FigureRepository
+        CTRL -> RF: dslVersions()
+        activate RF
 
-                        PS -> RF: create()
-                        activate RF
+            RF --> CTRL: dslVersionRepository()
+        deactivate RF
 
-                            RF -> DSLVR: create()
-                            activate DSLVR
-                            deactivate DSLVR
+        CTRL -> DSLVS**: create(dslVersionRepository)
+        CTRL -> DSLPS**: create()
 
-                        deactivate RF
-
-                        PS --> CTRL: DSLVersionRepository
-
-                        PS -> RF: create()
-                        activate RF
-
-                            RF -> DSLPR: create()
-                            activate DSLPR
-                            deactivate DSLPR
-
-                        deactivate RF
-
-                        PS --> CTRL: DSLPluginRepository
-
-                        deactivate PS
-                        deactivate CTRL
+    deactivate CTRL
 
         UI --> SD: Requests data (name, description, costumer, \nexclusivity status, period date, keywords, categories)
     deactivate UI
@@ -73,76 +60,63 @@ activate SD
     SD -> UI : Provides data
     activate UI
 
-     UI -> UI: keep data
+        UI -> CTRL: getVersions()
+        activate CTRL
 
-     UI -> CTRL: getDSLVersionList()
-     activate CTRL
+            CTRL -> DSLVS: getVersions()
+            activate DSLVS
 
-     CTRL -> DSLVS: getDSLVersionList()
-     activate DSLVS
+                DSLVS -> DSLVR : findAll()
+                activate DSLVR
 
-     DSLVS -> DSLVR : findAll()
-     activate DSLVR
+                    DSLVR --> DSLVS: dslVersionList
+                deactivate DSLVR
 
-     DSLVR --> DSLVS: dslVersionList
-     deactivate DSLVR
+                DSLVS --> CTRL: dslVersionList
+             deactivate DSLVS
 
-     DSLVS --> CTRL: dslVersionList
-     deactivate DSLVS
+            CTRL --> UI: dslVersionList
+        deactivate CTRL
 
-     CTRL --> UI: dslVersionList
-     deactivate CTRL
-
-    UI --> SD : Provides a DSL Version list to choose from
+        UI --> SD : Provides a DSL Version list to choose from
     deactivate UI
 
     SD -> UI : Chooses DSL Version
     activate UI
 
-    UI --> SD : Requests .txt DSL File
-        deactivate UI
+        UI --> SD : Requests .txt DSL File
+    deactivate UI
 
     SD -> UI : Provides .txt DSL File
     activate UI
 
-
-    UI --> SD: Requests confirmation of the provided data\n (if the plugin validation was successful)
+        UI --> SD: Requests confirmation of the provided data\n (if the plugin validation was successful)
     deactivate UI
 
     SD -> UI: Confirms data
     activate UI
 
-    UI-> CTRL: testDSL(fileName, dslVersion)
-    activate CTRL
+        UI-> CTRL: registerFigure(name, description, costumer, \nexclusivity status, period date, keywords, \n categories, fileName, dslVersion)
+        activate CTRL
 
-    CTRL -> DSLVS: testDSL(fileName, dslVersion)
-    activate DSLVS
+            CTRL -> AUS: ensureAuthenticatedUserHasAnyOf(POWER_USER, SHOW_DESIGNER)
 
-    DSLVS -> DSLPR: getPluginWithDSLVersion(dslVersion)
-    activate DSLPR
+            CTRL -> DSLPS: runPluginValidation(fileName, dslVersion.pluginFile)
+            activate DSLPS
 
-    DSLPR --> DSLVS: plugin
-    deactivate DSLPR
+                DSLPS --> CTRL: true/false
+            deactivate DSLPS
 
-    DSLVS -> DSLP: test(filename)
-    activate DSLP
+            ref over CTRL
+                Refer to: Sequence Diagram Register Figure
+                (see: docs/us233/sequence diagram.svg)
+            end ref
 
-    DSLP --> DSLVS: true/false
-    deactivate DSLP
-
-    DSLVS --> CTRL: true/false
-        deactivate DSLVS
-
-    group (sprint2/us233/sequence diagram.svg)
-        CTRL -> CTRL : createFigure()
-    end group
-
-    CTRL --> UI: true/false
-    deactivate CTRL
+            CTRL --> UI: true/false
+        deactivate CTRL
 
         UI --> SD: Shows success message
     deactivate UI
-
 
 deactivate SD
 

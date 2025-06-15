@@ -1,4 +1,4 @@
-package application;
+package shodrone.customer.app.server.application;
 
 import shodrone.showProposalManagement.application.ShowProposalInfoController;
 
@@ -15,7 +15,7 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
             String[] pathParts = path.split("/");
             if (pathParts.length != 4) {
                 System.out.println("[handleProposalAction] ERROR: Invalid path format - expected 4 parts, got " + pathParts.length);
-                sendResponse(outputStream, "400 Bad Request", "application/json", "{\"error\":\"Invalid path format\"}");
+                sendResponse(outputStream, "400 Bad Request", "shodrone/customer/app/server/application/json", "{\"error\":\"Invalid path format\"}");
                 return;
             }
 
@@ -25,14 +25,14 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
                 proposalId = Long.parseLong(pathParts[2]);
             } catch (NumberFormatException e) {
                 System.out.println("[handleProposalAction] ERROR: Invalid proposal ID format: " + pathParts[2]);
-                sendResponse(outputStream, "400 Bad Request", "application/json", "{\"error\":\"Invalid proposal ID\"}");
+                sendResponse(outputStream, "400 Bad Request", "shodrone/customer/app/server/application/json", "{\"error\":\"Invalid proposal ID\"}");
                 return;
             }
 
             String action = pathParts[3];
             if (!action.equals("accept") && !action.equals("reject")) {
                 System.out.println("[handleProposalAction] ERROR: Invalid action: " + action);
-                sendResponse(outputStream, "400 Bad Request", "application/json", "{\"error\":\"Invalid action. Use 'accept' or 'reject'\"}");
+                sendResponse(outputStream, "400 Bad Request", "shodrone/customer/app/server/application/json", "{\"error\":\"Invalid action. Use 'accept' or 'reject'\"}");
                 return;
             }
 
@@ -46,13 +46,13 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
                 }
 
                  String successMessage = "{\"success\":true,\"message\":\"Proposal " + action + "ed successfully\",\"proposalId\":" + proposalId + "}";
-                sendResponse(outputStream, "200 OK", "application/json", successMessage);
+                sendResponse(outputStream, "200 OK", "shodrone/customer/app/server/application/json", successMessage);
                 System.out.println("[handleProposalAction] SUCCESS: Proposal " + proposalId + " " + action + "ed successfully");
 
             } catch (Exception e) {
                 System.err.println("[handleProposalAction] ERROR performing action: " + e.getMessage());
                 e.printStackTrace();
-                sendResponse(outputStream, "500 Internal Server Error", "application/json",
+                sendResponse(outputStream, "500 Internal Server Error", "shodrone/customer/app/server/application/json",
                         "{\"error\":\"Failed to " + action + " proposal: " + escapeJsonString(e.getMessage()) + "\"}");
             }
 
@@ -60,7 +60,7 @@ public class HandleAcceptDeclineProposal implements HTTPServerHandler {
             System.err.println("[handleProposalAction] UNEXPECTED Exception: " + e.getMessage());
             e.printStackTrace();
             try {
-                sendResponse(outputStream, "500 Internal Server Error", "application/json",
+                sendResponse(outputStream, "500 Internal Server Error", "shodrone/customer/app/server/application/json",
                         "{\"error\":\"Internal server error: " + escapeJsonString(e.getMessage()) + "\"}");
             } catch (IOException ioException) {
                 System.err.println("[handleProposalAction] Error sending error response: " + ioException.getMessage());
